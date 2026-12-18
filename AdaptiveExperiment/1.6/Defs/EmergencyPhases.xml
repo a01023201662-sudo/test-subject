@@ -3,7 +3,7 @@
   <HediffDef>
     <defName>AE_EmergencyOvercharge</defName>
     <label>과충전</label>
-    <description>비상재생 직후의 대사위기 유예 상태. 3600틱(1배속에서 약 60초) 동안 지속된다. 허기와 영양실조는 이미 발생했지만 대사위기 추가 페널티는 아직 적용되지 않는다.</description>
+    <description>전신을 복원한 뒤 3600틱(1배속에서 약 60초) 지속되는 과충전 상태. 영양실조와 대사위기는 유예되며 종료 시 허기 고갈과 함께 발생한다.</description>
     <hediffClass>AdaptiveExperiment.Hediff_EmergencyPhase</hediffClass>
     <isBad>false</isBad>
     <initialSeverity>1</initialSeverity>
