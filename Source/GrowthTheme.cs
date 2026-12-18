@@ -17,6 +17,7 @@ namespace AdaptiveExperiment
         internal static readonly Color Muted = new Color(.67f,.74f,.80f);
         internal static readonly Color Warning = new Color(.92f,.65f,.38f);
         internal static readonly Color Danger = new Color(.88f,.40f,.40f);
+        internal static readonly Color ReserveColor = new Color(.97f,.77f,.38f);
         internal static void Label(Rect rect, string text, Color color, TextAnchor anchor = TextAnchor.MiddleLeft, GameFont font = GameFont.Small)
         {
             var oldColor = GUI.color; var oldFont = Text.Font; var oldAnchor = Text.Anchor;
@@ -63,6 +64,8 @@ namespace AdaptiveExperiment
             Bar(bar,c.Biomass/capacity,Teal);
             float target = Mathf.Clamp01(c.StabilityReference/capacity);
             Widgets.DrawBoxSolid(new Rect(Mathf.Clamp(bar.x+bar.width*target-1f,bar.x,bar.xMax-2f),bar.y,2f,bar.height),Color.white);
+            float reserveX=Mathf.Clamp(bar.x+bar.width*Mathf.Clamp01(c.ReserveFraction)-1f,bar.x,bar.xMax-2f);
+            Widgets.DrawBoxSolid(new Rect(reserveX,bar.y-2f,2f,bar.height+4f),ReserveColor);
             Label(new Rect(r.x,bar.yMax+3f,r.width,23f),$"안정도 {c.Stability:P0} · {c.StabilityStatus}  ×{c.StabilityFactor:F2}",StabilityColor(c));
         }
         internal static void Metric(Rect r,string name,string value,float fraction,Color color)
@@ -130,17 +133,47 @@ namespace AdaptiveExperiment
     public sealed class Gizmo_Biomass : Gizmo
     {
         private readonly Pawn pawn;
+        private bool dragging;
+        private static Texture2D fill,highlight,empty,targetMarker;
         public Gizmo_Biomass(Pawn pawn) { this.pawn=pawn; Order=-90f; alsoClickIfOtherInGroupClicked=false; }
-        public override float GetWidth(float maxWidth) => Mathf.Min(196f,maxWidth);
+        public override float GetWidth(float maxWidth) => Mathf.Min(218f,maxWidth);
+        private static void Prepare()
+        {
+            if(fill!=null)return;
+            fill=SolidColorMaterials.NewSolidColorTexture(GrowthTheme.Teal);
+            highlight=SolidColorMaterials.NewSolidColorTexture(new Color(.49f,.88f,.75f));
+            empty=SolidColorMaterials.NewSolidColorTexture(GrowthTheme.Track);
+            targetMarker=SolidColorMaterials.NewSolidColorTexture(GrowthTheme.ReserveColor);
+        }
         public override GizmoResult GizmoOnGUI(Vector2 topLeft,float maxWidth,GizmoRenderParms parms)
         {
             var c=Gene_AdaptiveCore.Get(pawn);
             if(c==null)return new GizmoResult(GizmoState.Clear);
+            Prepare();
             Rect r=new Rect(topLeft.x,topLeft.y,GetWidth(maxWidth),75f);
             GrowthTheme.PanelBox(r);
-            GrowthTheme.Resource(r.ContractedBy(6f),c,true);
-            TooltipHandler.TipRegion(r,$"바이오매스 {c.Biomass:F2}/{c.BiomassCapacity:F2}\n안정도 기준량 {c.StabilityReference:F1}\n투자 전 순생성 {c.BiomassDailyRate:+0.00;-0.00;0.00}/일\n흰 표시선: 안정도 100% 기준\n클릭: 자원·대사 관리");
-            if(Widgets.ButtonInvisible(r))return new GizmoResult(GizmoState.Interacted,Event.current);
+            Rect inner=r.ContractedBy(6f);
+            Rect header=new Rect(inner.x,inner.y,inner.width,22f);
+            GrowthTheme.Label(new Rect(header.x,header.y,header.width*.44f,22),"바이오매스",GrowthTheme.Teal);
+            GrowthTheme.Label(new Rect(header.x+header.width*.44f,header.y,header.width*.56f,22),
+                $"{c.Biomass:F1}/{c.BiomassCapacity:F0}",Color.white,TextAnchor.MiddleRight);
+            Rect bar=new Rect(inner.x,inner.y+26f,inner.width,14f);
+            float reserve=Mathf.Clamp01(c.ReserveFraction);
+            float stable=Mathf.Clamp01(c.StabilityReference/Mathf.Max(1f,c.BiomassCapacity));
+            // The same draggable bar used by vanilla gene resources. Only the
+            // growth-investment reserve changes, not the current stock.
+            Widgets.DraggableBar(bar,fill,highlight,empty,targetMarker,ref dragging,
+                Mathf.Clamp01(c.Biomass/Mathf.Max(1f,c.BiomassCapacity)),ref reserve,null,100,0f,1f);
+            c.ReserveFraction=Mathf.Clamp01(reserve);
+            float markerX=Mathf.Clamp(bar.x+3f+(bar.width-8f)*stable,bar.x+2f,bar.xMax-3f);
+            Widgets.DrawBoxSolid(new Rect(markerX,bar.y+bar.height-5f,2f,5f),Color.white);
+            Rect bottom=new Rect(inner.x,bar.yMax+5f,inner.width,20f);
+            GrowthTheme.Label(new Rect(bottom.x,bottom.y,bottom.width*.48f,20),$"비축 {c.ReserveFraction:P0}",GrowthTheme.ReserveColor);
+            GrowthTheme.Label(new Rect(bottom.x+bottom.width*.48f,bottom.y,bottom.width*.52f,20),
+                $"안정도 {c.Stability:P0}",GrowthTheme.StabilityColor(c),TextAnchor.MiddleRight);
+            TooltipHandler.TipRegion(r,$"바이오매스 {c.Biomass:F2}/{c.BiomassCapacity:F2}\n최소 비축량 {c.ReserveAmount:F1} ({c.ReserveFraction:P0})\n안정도 기준량 {c.StabilityReference:F1}\n투자 전 순생성 {c.BiomassDailyRate:+0.00;-0.00;0.00}/일\n노란 선: 드래그하여 최소 성장 투자 비축량 변경\n흰 짧은 선: 안정도 100% 기준\n상단 또는 하단 클릭: 자원·대사 관리\n재생·크로노스 등 능력 비용은 별도입니다.");
+            if(Widgets.ButtonInvisible(header)||Widgets.ButtonInvisible(bottom))
+                return new GizmoResult(GizmoState.Interacted,Event.current);
             return new GizmoResult(Mouse.IsOver(r)?GizmoState.Mouseover:GizmoState.Clear);
         }
         public override void ProcessInput(Event ev)
