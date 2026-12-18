@@ -17,7 +17,7 @@ namespace AdaptiveExperiment
             Rect r = new Rect(12f, 12f, size.x - 24f, size.y - 24f);
             Listing_Standard list = new Listing_Standard();
             list.Begin(r);
-            list.Label("적응형 실패 실험체 · 자연 적응 시험판");
+            list.Label("적응형 실패 실험체 · 행동 적응 시험판");
             list.GapLine();
             list.Label("신체 성장: " + p.RaceProps.body.AllParts.Average(part => core.Efficiency(part)).ToString("P0") + " (평균 기본 효율)");
             list.Label("기술: " + (p.skills?.skills.Sum(s => s.Level) ?? 0) + " 레벨 합계");
@@ -66,14 +66,14 @@ namespace AdaptiveExperiment
         }
         private void DrawBody(Rect r, Gene_AdaptiveCore core)
         {
-            Widgets.Label(new Rect(r.x, r.y, r.width, 30f), "현재 효율 / 적응 한계 · 우선순위 0(중지)~4(최우선), 클릭하여 변경");
+            Widgets.Label(new Rect(r.x, r.y, r.width, 30f), "현재 효율 / 적응 한계 (최대 200%) · 우선순위 0~4");
             float top = 36f;
             if (Prefs.DevMode)
             {
                 if (Widgets.ButtonText(new Rect(r.x, r.y + top, r.width, 30f), core.BypassPhysiology ? "DEV: 생체 효율 보정 다시 적용" : "DEV: 생체 효율 보정 임시 해제"))
                 { core.BypassPhysiology = !core.BypassPhysiology; core.Refresh(); }
                 top += 36f;
-                Widgets.Label(new Rect(r.x, r.y + top, r.width, 30f), "DEV: 각 자연 부위의 - / + 버튼으로 10%p 조정");
+                Widgets.Label(new Rect(r.x, r.y + top, r.width, 30f), "DEV: 효율 ±10%p / 적응 한계는 실제 행동으로 축적");
                 top += 32f;
             }
             var parts = pawn.RaceProps.body.AllParts;
