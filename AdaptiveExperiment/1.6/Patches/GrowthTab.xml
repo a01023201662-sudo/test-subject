@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Human"]/inspectorTabs</xpath>
+    <match Class="PatchOperationAdd"><xpath>Defs/ThingDef[defName="Human"]/inspectorTabs</xpath><value><li>AdaptiveExperiment.ITab_ExperimentGrowth</li></value></match>
+    <nomatch Class="PatchOperationAdd"><xpath>Defs/ThingDef[defName="Human"]</xpath><value><inspectorTabs><li>AdaptiveExperiment.ITab_ExperimentGrowth</li></inspectorTabs></value></nomatch>
+  </Operation>
+</Patch>

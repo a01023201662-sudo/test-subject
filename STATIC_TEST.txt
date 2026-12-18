@@ -1,0 +1,6 @@
+XML/CSProj well-formed: PASS
+Workflow YAML parses: PASS
+PNG valid: PASS
+Own class names referenced in XML present in C#: PASS
+C# compilation: NOT RUN (no compiler/reference assemblies/network)
+RimWorld load and gameplay: NOT RUN

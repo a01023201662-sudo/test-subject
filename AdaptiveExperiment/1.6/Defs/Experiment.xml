@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <GeneDef>
+    <defName>AE_AdaptiveCore</defName>
+    <label>적응형 생체 핵</label>
+    <description>실험체의 고유한 생체 구조. 장기마다 독립된 성장 상태를 기록한다. 초기 생체 효율은 일반적인 인간보다 낮다.</description>
+    <geneClass>AdaptiveExperiment.Gene_AdaptiveCore</geneClass>
+    <iconPath>UI/AdaptiveExperiment/Core</iconPath>
+    <displayCategory>Miscellaneous</displayCategory>
+    <displayOrderInCategory>900</displayOrderInCategory>
+    <biostatCpx>0</biostatCpx><biostatMet>0</biostatMet><biostatArc>0</biostatArc>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <selectionWeight>0</selectionWeight>
+  </GeneDef>
+  <XenotypeDef>
+    <defName>AE_Experiment</defName>
+    <label>적응형 실패 실험체</label>
+    <description>불완전한 생체를 가지고 태어났으나 변화와 적응의 가능성을 지닌 실험체.</description>
+    <iconPath>UI/AdaptiveExperiment/Core</iconPath>
+    <inheritable>false</inheritable>
+    <factionlessGenerationWeight>0</factionlessGenerationWeight>
+    <genes><li>AE_AdaptiveCore</li></genes>
+  </XenotypeDef>
+  <ScenarioDef>
+    <defName>AE_ExperimentStart</defName>
+    <label>버려진 실험체</label>
+    <description>실패로 분류된 하나의 생명. 아무런 장비도, 식량도, 보호자도 없이 홀로 생존해야 한다.</description>
+    <scenario>
+      <summary>세 살 실험체 한 명. 알몸, 시작 물자 없음.</summary>
+      <playerFaction><def>PlayerFaction</def><factionDef>PlayerTribe</factionDef></playerFaction>
+      <parts>
+        <li Class="ScenPart_ConfigPage_ConfigureStartingPawns_Xenotypes">
+          <def>ConfigurePawnsXenotypes</def><pawnChoiceCount>1</pawnChoiceCount>
+          <xenotypeCounts><li><xenotype>AE_Experiment</xenotype><count>1</count><requiredAtStart>true</requiredAtStart><allowedDevelopmentalStages>Child</allowedDevelopmentalStages></li></xenotypeCounts>
+        </li>
+        <li Class="ScenPart_PlayerPawnsArriveMethod"><def>PlayerPawnsArriveMethod</def><method>Standing</method></li>
+        <li Class="ScenPart_Naked"><def>Naked</def><chance>1</chance><context>PlayerStarter</context></li>
+        <li Class="ScenPart_NoPossessions"><def>NoPossessions</def></li>
+        <li Class="ScenPart_GameStartDialog"><def>GameStartDialog</def><text>너는 실패작으로 분류되었다. 이제 살아남는 것부터 시작해야 한다.</text></li>
+      </parts>
+    </scenario>
+  </ScenarioDef>
+</Defs>
