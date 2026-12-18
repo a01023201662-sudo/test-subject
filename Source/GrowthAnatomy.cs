@@ -25,48 +25,91 @@ namespace AdaptiveExperiment
         {float dx=(x-a)/w,dy=(y-b)/h;return dx*dx+dy*dy<=1f;}
         private static bool S(float x,float y,float a,float b,float c,float d,float r)
         {float dx=c-a,dy=d-b,t=Mathf.Clamp01(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy));dx=x-a-t*dx;dy=y-b-t*dy;return dx*dx+dy*dy<=r*r;}
-        private static bool Body(float x,float y)=>E(x,y,120,43,28,35)||S(x,y,120,71,120,95,16)
-            ||E(x,y,120,137,52,55)||E(x,y,120,202,40,45)
-            ||S(x,y,69,111,43,168,15)||S(x,y,43,168,29,225,12)||E(x,y,26,240,12,19)
-            ||S(x,y,171,111,197,168,15)||S(x,y,197,168,211,225,12)||E(x,y,214,240,12,19)
-            ||S(x,y,98,230,91,328,22)||S(x,y,91,328,85,416,15)||E(x,y,80,436,22,9)
-            ||S(x,y,142,230,149,328,22)||S(x,y,149,328,155,416,15)||E(x,y,160,436,22,9);
+        // All artwork is monochrome, with independent tintable silhouettes.
+        private static Func<float,float,bool> P(params float[] xy)
+        {
+            return (x,y)=>{
+                bool inside=false;
+                for(int i=0,j=xy.Length-2;i<xy.Length;j=i,i+=2)
+                    if((xy[i+1]>y)!=(xy[j+1]>y)&&x<(xy[j]-xy[i])*(y-xy[i+1])/(xy[j+1]-xy[i+1])+xy[i])inside=!inside;
+                return inside;
+            };
+        }
+        private static Func<float,float,bool> Mirror(Func<float,float,bool> shape)=> (x,y)=>shape(240-x,y);
+        private static readonly Func<float,float,bool> HeadShape=P(94,19,105,10,120,7,135,10,146,19,150,39,146,58,138,70,130,79,110,79,102,70,94,58,90,39);
+        private static readonly Func<float,float,bool> TorsoShape=P(106,78,134,78,139,92,166,99,178,116,173,144,160,175,157,201,166,228,151,249,120,239,89,249,74,228,83,201,80,175,67,144,62,116,74,99,101,92);
+        private static readonly Func<float,float,bool> RightArm=P(68,103,82,117,71,143,59,166,54,185,44,222,27,220,33,185,39,162,44,143,51,116);
+        private static readonly Func<float,float,bool> RightHand=P(27,218,44,222,45,233,49,246,45,250,38,238,37,259,33,263,30,247,28,267,24,268,23,248,19,263,15,261,17,243,12,251,9,247,17,230);
+        private static readonly Func<float,float,bool> RightLeg=P(77,226,119,236,118,272,109,307,105,331,108,348,103,382,97,423,76,423,75,390,68,357,72,330,68,296,68,261);
+        private static readonly Func<float,float,bool> RightFoot=P(76,420,97,420,101,438,94,447,60,447,56,442,62,435,73,430);
+        private static bool Body(float x,float y)=>HeadShape(x,y)||TorsoShape(x,y)||E(x,y,91,46,5,10)||E(x,y,149,46,5,10)
+            ||RightArm(x,y)||RightArm(240-x,y)||RightHand(x,y)||RightHand(240-x,y)
+            ||RightLeg(x,y)||RightLeg(240-x,y)||RightFoot(x,y)||RightFoot(240-x,y);
+        private static bool Bone(float x,float y,float ax,float ay,float bx,float by,float radius)
+            =>S(x,y,ax,ay,bx,by,radius)||E(x,y,ax,ay,radius*1.5f,radius*1.5f)||E(x,y,bx,by,radius*1.5f,radius*1.5f);
+        private static readonly Func<float,float,bool> RightLung=P(110,110,103,104,93,108,85,120,80,137,79,157,85,170,100,165,110,153,112,132);
+        private static readonly Func<float,float,bool> HeartShape=P(113,134,111,123,116,119,121,130,126,118,131,121,130,133,138,135,143,147,139,160,128,174,118,165,109,153,107,142);
+        private static readonly Func<float,float,bool> LiverShape=P(81,174,96,170,119,173,135,180,127,190,107,195,91,194,82,188);
+        private static readonly Func<float,float,bool> StomachShape=P(137,166,144,165,144,175,154,176,163,183,164,195,157,204,145,210,130,208,124,201,131,196,142,197,149,191,146,183,138,179);
+        private static readonly Func<float,float,bool> RightKidney=(x,y)=>E(x,y,91,207,9,15)&&!E(x,y,97,205,4,6);
+        private static readonly Func<float,float,bool> Gut=(x,y)=>E(x,y,120,226,25,15)&&(!E(x,y,120,226,19,9)||S(x,y,104,220,137,220,3)||S(x,y,103,231,134,231,3)||S(x,y,105,220,105,231,3)||S(x,y,135,220,135,231,3));
+        private static readonly Func<float,float,bool> BrainShape=(x,y)=>
+            (E(x,y,109,29,12,16)||E(x,y,131,29,12,16)||E(x,y,104,37,8,10)||E(x,y,136,37,8,10))
+            &&!(Math.Abs(x-120)<1.3f&&y<43)
+            &&!S(x,y,100,25,109,30,1.2f)&&!S(x,y,109,30,106,38,1.2f)
+            &&!S(x,y,140,25,131,30,1.2f)&&!S(x,y,131,30,134,38,1.2f);
         private static readonly Zone Skin=new Zone("피부","Skin",0,Body);
-        private static readonly Zone[] Zones={
-            Skin,
-            new Zone("오른팔","Arm",2,(x,y)=>S(x,y,69,111,43,168,12)||S(x,y,43,168,29,225,9)),
-            new Zone("왼팔","Arm",1,(x,y)=>S(x,y,171,111,197,168,12)||S(x,y,197,168,211,225,9)),
-            new Zone("오른손","Hand",2,(x,y)=>E(x,y,26,240,11,17)),
-            new Zone("왼손","Hand",1,(x,y)=>E(x,y,214,240,11,17)),
-            new Zone("오른다리","Leg",2,(x,y)=>S(x,y,98,230,91,328,18)||S(x,y,91,328,85,416,12)),
-            new Zone("왼다리","Leg",1,(x,y)=>S(x,y,142,230,149,328,18)||S(x,y,149,328,155,416,12)),
-            new Zone("오른발","Foot",2,(x,y)=>E(x,y,80,436,20,8)),
-            new Zone("왼발","Foot",1,(x,y)=>E(x,y,160,436,20,8)),
-            new Zone("척추","Spine",0,(x,y)=>S(x,y,120,92,120,227,5)),
-            new Zone("오른폐","Lung",2,(x,y)=>E(x,y,98,133,19,34)),
-            new Zone("왼폐","Lung",1,(x,y)=>E(x,y,142,133,19,34)),
-            new Zone("심장","Heart",0,(x,y)=>E(x,y,125,145,12,17)||E(x,y,119,136,8,9)),
-            new Zone("간","Liver",0,(x,y)=>E(x,y,100,179,27,13)),
-            new Zone("위","Stomach",0,(x,y)=>E(x,y,145,184,18,17)),
-            new Zone("오른신장","Kidney",2,(x,y)=>E(x,y,90,205,8,14)),
-            new Zone("왼신장","Kidney",1,(x,y)=>E(x,y,150,205,8,14)),
-            new Zone("장","Intestines",0,(x,y)=>E(x,y,120,221,25,14)),
-            new Zone("뇌","Brain",0,(x,y)=>E(x,y,120,31,21,20)),
-            new Zone("오른귀","Ear",2,(x,y)=>E(x,y,94,45,6,12)),
-            new Zone("왼귀","Ear",1,(x,y)=>E(x,y,146,45,6,12)),
-            new Zone("오른눈","Eye",2,(x,y)=>E(x,y,109,48,7,4)),
-            new Zone("왼눈","Eye",1,(x,y)=>E(x,y,131,48,7,4)),
-            new Zone("코","Nose",0,(x,y)=>E(x,y,120,57,4,8)),
-            new Zone("턱","Jaw",0,(x,y)=>E(x,y,120,69,14,5)),
+        private static readonly Zone[] External={
+            Skin,new Zone("몸통","Torso",0,TorsoShape),new Zone("머리","Head",0,HeadShape),
+            new Zone("오른팔","Arm",2,RightArm),new Zone("왼팔","Arm",1,Mirror(RightArm)),
+            new Zone("오른손","Hand",2,RightHand),new Zone("왼손","Hand",1,Mirror(RightHand)),
+            new Zone("오른다리","Leg",2,RightLeg),new Zone("왼다리","Leg",1,Mirror(RightLeg)),
+            new Zone("오른발","Foot",2,RightFoot),new Zone("왼발","Foot",1,Mirror(RightFoot))
         };
-        private static readonly Zone Bones=new Zone("골격","Skeleton",0,(x,y)=>
-            S(x,y,120,88,120,226,4)||E(x,y,120,36,24,28)&&!E(x,y,120,36,19,23)
-            ||S(x,y,72,110,43,168,4)||S(x,y,43,168,29,225,3)
-            ||S(x,y,168,110,197,168,4)||S(x,y,197,168,211,225,3)
-            ||S(x,y,98,230,91,328,5)||S(x,y,91,328,85,416,4)
-            ||S(x,y,142,230,149,328,5)||S(x,y,149,328,155,416,4)
-            ||S(x,y,94,212,146,212,5)||S(x,y,83,120,157,120,3)
-            ||S(x,y,88,140,152,140,3)||S(x,y,91,157,149,157,3));
+        private static readonly Func<float,float,bool> Skull=(x,y)=>
+            (HeadShape(x,y)&&!(E(x,y,120,31,21,22)||E(x,y,109,48,9,7)||E(x,y,131,48,9,7)||E(x,y,120,57,5,7)))&&y<64;
+        private static readonly Func<float,float,bool> Ribs=(x,y)=>{
+            if(y<99||y>170)return false;
+            for(int i=0;i<6;i++){
+                float cy=111+i*9,rx=35-i*1.8f;
+                if(E(x,y,120,cy,rx,14)&&!E(x,y,120,cy,rx-2.8f,10.8f)&&y>=cy-4&&Math.Abs(x-120)>5)return true;
+            }
+            return false;
+        };
+        private static readonly Func<float,float,bool> Spine=(x,y)=>S(x,y,120,82,120,222,4)&&((int)y%9<6);
+        private static readonly Func<float,float,bool> Pelvis=(x,y)=>
+            (E(x,y,101,222,22,17)||E(x,y,139,222,22,17)||S(x,y,102,237,138,237,5))
+            &&!E(x,y,100,228,8,6)&&!E(x,y,140,228,8,6);
+        private static readonly Zone Bones=new Zone("골격","Skeleton",0,(x,y)=>false);
+        private static readonly Zone[] Skeletal={
+            new Zone("두개골","Skull",0,Skull),new Zone("척추","Spine",0,Spine),
+            new Zone("늑골","Rib",0,Ribs),new Zone("골반","Pelvis",0,Pelvis),
+            new Zone("오른쇄골","Clavicle",2,(x,y)=>Bone(x,y,119,98,76,109,3)),
+            new Zone("왼쇄골","Clavicle",1,(x,y)=>Bone(240-x,y,119,98,76,109,3)),
+            new Zone("오른상완골","Humerus",2,(x,y)=>Bone(x,y,66,119,48,164,4)),
+            new Zone("왼상완골","Humerus",1,(x,y)=>Bone(240-x,y,66,119,48,164,4)),
+            new Zone("오른요골","Radius",2,(x,y)=>Bone(x,y,43,173,29,220,2.8f)),
+            new Zone("왼요골","Radius",1,(x,y)=>Bone(240-x,y,43,173,29,220,2.8f)),
+            new Zone("오른척골","Ulna",2,(x,y)=>Bone(x,y,50,173,36,221,2.5f)),
+            new Zone("왼척골","Ulna",1,(x,y)=>Bone(240-x,y,50,173,36,221,2.5f)),
+            new Zone("오른대퇴골","Femur",2,(x,y)=>Bone(x,y,98,247,89,327,6)),
+            new Zone("왼대퇴골","Femur",1,(x,y)=>Bone(240-x,y,98,247,89,327,6)),
+            new Zone("오른경골","Tibia",2,(x,y)=>Bone(x,y,88,341,88,419,4.5f)),
+            new Zone("왼경골","Tibia",1,(x,y)=>Bone(240-x,y,88,341,88,419,4.5f)),
+            new Zone("오른비골","Fibula",2,(x,y)=>Bone(x,y,76,344,81,416,2.4f)),
+            new Zone("왼비골","Fibula",1,(x,y)=>Bone(240-x,y,76,344,81,416,2.4f))
+        };
+        private static readonly Zone[] Organs={
+            new Zone("오른폐","Lung",2,RightLung),new Zone("왼폐","Lung",1,Mirror(RightLung)),
+            new Zone("심장","Heart",0,HeartShape),new Zone("간","Liver",0,LiverShape),
+            new Zone("위","Stomach",0,StomachShape),new Zone("오른신장","Kidney",2,RightKidney),
+            new Zone("왼신장","Kidney",1,Mirror(RightKidney)),new Zone("장","Intestines",0,Gut),
+            new Zone("뇌","Brain",0,BrainShape),new Zone("오른귀","Ear",2,(x,y)=>E(x,y,91,46,5,10)),
+            new Zone("왼귀","Ear",1,(x,y)=>E(x,y,149,46,5,10)),
+            new Zone("오른눈","Eye",2,(x,y)=>E(x,y,109,48,7,4)),new Zone("왼눈","Eye",1,(x,y)=>E(x,y,131,48,7,4)),
+            new Zone("코","Nose",0,P(120,50,115,61,125,61)),new Zone("턱","Jaw",0,P(103,65,110,73,130,73,137,65,134,76,127,81,113,81,106,76))
+        };
+        private static readonly Zone[] Zones=External.Concat(Skeletal).Concat(Organs).ToArray();
         internal static Rect Fit(Rect area)
         {float w=Mathf.Min(area.width,area.height*W/H),h=w*H/W;return new Rect(area.center.x-w/2f,area.center.y-h/2f,w,h);}
         private static void Build(Zone z)
@@ -78,7 +121,7 @@ namespace AdaptiveExperiment
                 if(!z.Shape(x,y))continue;
                 int i=(H-1-y)*W+x;
                 bool border=!z.Shape(x-1,y)||!z.Shape(x+1,y)||!z.Shape(x,y-1)||!z.Shape(x,y+1);
-                byte shade=(byte)(border?185:Mathf.Clamp(230+(x%11),0,255));
+                byte shade=255;
                 fill[i]=new Color32(shade,shade,shade,255);
                 if(border)edge[i]=new Color32(255,255,255,255);
             }
@@ -86,18 +129,20 @@ namespace AdaptiveExperiment
             z.Edge=new Texture2D(W,H,TextureFormat.RGBA32,false);z.Edge.SetPixels32(edge);z.Edge.Apply(false,true);
             z.Fill.filterMode=FilterMode.Bilinear;z.Edge.filterMode=FilterMode.Bilinear;
         }
+        private static IEnumerable<Zone> VisibleZones(bool skeleton)
+            =>skeleton?External.Concat(Organs).Concat(Skeletal):Zones;
         internal static Zone Hit(Rect r,Vector2 p,bool skeleton)
         {
             if(!r.Contains(p))return null;
             float x=(p.x-r.x)/r.width*W,y=(p.y-r.y)/r.height*H;
-            if(skeleton&&Bones.Shape(x,y))return Bones;
-            for(int i=Zones.Length-1;i>=0;i--)if(Zones[i].Shape(x,y))return Zones[i];
-            return null;
+            return VisibleZones(skeleton).Reverse().FirstOrDefault(z=>z.Shape(x,y));
         }
+        internal static Zone ZoneFor(Pawn p,BodyPartRecord part)
+            =>part==null?null:Zones.FirstOrDefault(z=>Part(p,z)==part);
         internal static BodyPartRecord Part(Pawn p,Zone z)
         {
             if(z==null||z==Skin||z==Bones)return null;
-            var parts=p.RaceProps.body.AllParts.Where(x=>x.def.defName==z.Def).ToList();
+            var parts=p.RaceProps.body.AllParts.Where(x=>x.def.defName==z.Def||(z.Def=="Rib"&&x.def.defName=="Ribs")).ToList();
             if(parts.Count==0)return null;
             if(z.Side==0||parts.Count==1)return parts[0];
             // Match untranslated labels when available, then translated labels,
@@ -130,17 +175,17 @@ namespace AdaptiveExperiment
         {
             var old=GUI.color;
             try{
-                foreach(var z in Zones)
+                foreach(var z in VisibleZones(skeleton))
                 {
                     Build(z);
                     string status=Status(p,z);
                     Color col=status=="결손"?new Color(.5f,.19f,.22f):status=="의체"?new Color(.64f,.57f,.79f):GrowthColor(Efficiency(p,c,z));
                     if(z==Skin)col=Color.Lerp(col,new Color(.10f,.14f,.19f),.4f);
-                    if(skeleton&&z!=Skin)col=Color.Lerp(col,new Color(.13f,.16f,.20f),.72f);
+                    if(skeleton&&z!=Skin&&!Skeletal.Contains(z))col=Color.Lerp(col,new Color(.13f,.16f,.20f),.72f);
                     GUI.color=col;GUI.DrawTexture(r,z.Fill);
                     GUI.color=new Color(.08f,.13f,.18f,.85f);GUI.DrawTexture(r,z.Edge);
                 }
-                if(skeleton){Build(Bones);GUI.color=GrowthColor(c.SkeletonEfficiency);GUI.DrawTexture(r,Bones.Fill);}
+                
                 if(pin!=null){Build(pin);GUI.color=GrowthTheme.Teal;GUI.DrawTexture(r,pin.Edge);}
                 if(hover!=null){Build(hover);GUI.color=Color.white;GUI.DrawTexture(r,hover.Edge);}
             }finally{GUI.color=old;}
@@ -153,62 +198,148 @@ namespace AdaptiveExperiment
         private BodyPartRecord pinnedPart;
         private bool pinnedSkin,pinnedBones,skeletonLayer;
         private Vector2 partScroll,detailScroll;
+        private readonly HashSet<BodyPartRecord> expanded=new HashSet<BodyPartRecord>();
+        private bool treeInitialized;
+        private int bodyFilter;
+        private static readonly string[] Filters={"전체","머리·감각","흉부","복부","골격","상지","하지","피부"};
+        private void Reveal(BodyPartRecord part)
+        {
+            for(var p=part;p!=null;p=p.parent)expanded.Add(p);
+        }
         private void SelectZone(GrowthAnatomy.Zone z)
         {
             pinnedZone=z;pinnedPart=GrowthAnatomy.Part(pawn,z);
             pinnedSkin=GrowthAnatomy.IsSkin(z);pinnedBones=GrowthAnatomy.IsBones(z);
-            detailScroll=Vector2.zero;
+            Reveal(pinnedPart);detailScroll=Vector2.zero;
+            if(pinnedPart!=null){bodyFilter=0;bodySearch="";}
         }
         private void SelectPart(BodyPartRecord p,bool skin=false,bool bones=false)
-        {pinnedZone=null;pinnedPart=p;pinnedSkin=skin;pinnedBones=bones;detailScroll=Vector2.zero;}
-        private void DrawAnatomicalBody(Rect r,Gene_AdaptiveCore c)
+        {pinnedZone=GrowthAnatomy.ZoneFor(pawn,p);pinnedPart=p;pinnedSkin=skin;pinnedBones=bones;Reveal(p);detailScroll=Vector2.zero;}
+        private bool MatchesFilter(BodyPartRecord p)
         {
-            // Keep the entire UI usable even on smaller UI scales.
-            float leftW=r.width>=850f?205f:Mathf.Clamp(r.width*.25f,115f,180f);
-            float rightW=r.width>=850f?315f:Mathf.Clamp(r.width*.35f,180f,270f);
-            Rect left=new Rect(r.x,r.y,leftW,r.height);
-            Rect middle=new Rect(left.xMax+7f,r.y,Mathf.Max(65f,r.width-leftW-rightW-14f),r.height);
-            Rect right=new Rect(middle.xMax+7f,r.y,rightW,r.height);
-            GrowthTheme.PanelBox(left);GrowthTheme.PanelBox(middle);GrowthTheme.PanelBox(right);
-            GrowthTheme.Label(new Rect(left.x+7f,left.y+5f,left.width-14f,24f),"부위 검색",GrowthTheme.Teal);
-            string search=Widgets.TextField(new Rect(left.x+7f,left.y+32f,left.width-14f,27f),bodySearch);
-            if(search!=bodySearch){bodySearch=search;partScroll=Vector2.zero;}
-            if(GrowthTheme.Button(new Rect(left.x+7f,left.y+64f,left.width-14f,27f),"피부 · 전신 조직",pinnedSkin))SelectPart(null,true);
-            if(GrowthTheme.Button(new Rect(left.x+7f,left.y+94f,left.width-14f,27f),"골격 · 전체",pinnedBones))SelectPart(null,false,true);
-            var parts=pawn.RaceProps.body.AllParts.Where(p=>string.IsNullOrWhiteSpace(bodySearch)||p.LabelCap.ToString().IndexOf(bodySearch,StringComparison.OrdinalIgnoreCase)>=0||p.def.defName.IndexOf(bodySearch,StringComparison.OrdinalIgnoreCase)>=0).ToList();
-            var outer=new Rect(left.x+5f,left.y+127f,left.width-10f,Mathf.Max(20f,left.height-133f));
-            var view=new Rect(0,0,outer.width-16f,Mathf.Max(outer.height,parts.Count*29f));
-            Widgets.BeginScrollView(outer,ref partScroll,view);
-            for(int i=0;i<parts.Count;i++)
+            if(bodyFilter==0)return true;
+            if(bodyFilter==4)return Gene_AdaptiveCore.IsSkeletalPart(p.def);
+            if(bodyFilter==7)return false;
+            for(var a=p;a!=null;a=a.parent)
             {
-                var p=parts[i];var row=new Rect(0,i*29f,view.width,27f);
-                if(GrowthTheme.Button(row,p.LabelCap.ToString(),pinnedPart==p))SelectPart(p);
-                Widgets.DrawBoxSolid(new Rect(row.x+2f,row.y+2f,3f,row.height-4f),GrowthAnatomy.GrowthColor(c.Efficiency(p)));
+                string n=a.def.defName;
+                if(bodyFilter==1&&(n=="Head"||n=="Neck"||n=="Skull"))return true;
+                if(bodyFilter==2&&(n=="Heart"||n=="Lung"||n=="Rib"||n=="Ribs"))return true;
+                if(bodyFilter==3&&(n=="Stomach"||n=="Liver"||n=="Kidney"||n=="Intestines"))return true;
+                if(bodyFilter==5&&(n=="Shoulder"||n=="Arm"||n=="Hand"))return true;
+                if(bodyFilter==6&&(n=="Leg"||n=="Foot"))return true;
+            }
+            return false;
+        }
+        private void DrawTree(Rect r,Gene_AdaptiveCore c)
+        {
+            GrowthTheme.PanelBox(r);
+            GrowthTheme.Label(new Rect(r.x+7,r.y+5,r.width-14,27),"신체 구조 (계층)",GrowthTheme.Teal);
+            string search=Widgets.TextField(new Rect(r.x+7,r.y+35,r.width-14,27),bodySearch);
+            if(search!=bodySearch){bodySearch=search;partScroll=Vector2.zero;}
+            var all=pawn.RaceProps.body.AllParts;
+            if(!treeInitialized){foreach(var p in all)if(p.parent==null)expanded.Add(p);treeInitialized=true;}
+            var children=all.ToLookup(p=>p.parent);
+            bool filtering=bodyFilter!=0||!string.IsNullOrWhiteSpace(bodySearch);
+            var include=new HashSet<BodyPartRecord>();
+            if(filtering)
+            {
+                foreach(var p in all)
+                    if(MatchesFilter(p)&&(string.IsNullOrWhiteSpace(bodySearch)||p.LabelCap.ToString().IndexOf(bodySearch,StringComparison.OrdinalIgnoreCase)>=0||p.def.defName.IndexOf(bodySearch,StringComparison.OrdinalIgnoreCase)>=0))
+                        for(var a=p;a!=null;a=a.parent)include.Add(a);
+            }
+            var rows=new List<(BodyPartRecord Part,int Depth)>();
+            void Visit(BodyPartRecord p,int depth)
+            {
+                if(filtering&&!include.Contains(p))return;
+                rows.Add((p,depth));
+                if(expanded.Contains(p)||filtering)
+                    foreach(var child in children[p])Visit(child,depth+1);
+            }
+            foreach(var root in children[null])Visit(root,0);
+            bool showSkin=(bodyFilter==0||bodyFilter==7)&&(string.IsNullOrWhiteSpace(bodySearch)||"피부 Skin 전신 조직".IndexOf(bodySearch,StringComparison.OrdinalIgnoreCase)>=0);
+            bool showBones=(bodyFilter==0||bodyFilter==4)&&string.IsNullOrWhiteSpace(bodySearch);
+            var outer=new Rect(r.x+5,r.y+69,r.width-10,Mathf.Max(20,r.height-75));
+            float total=(rows.Count+(showSkin?1:0)+(showBones?1:0))*28f;
+            var view=new Rect(0,0,outer.width-16,Mathf.Max(outer.height,total));
+            Widgets.BeginScrollView(outer,ref partScroll,view);
+            float y=0;
+            if(showSkin){if(GrowthTheme.Button(new Rect(0,y,view.width,26),"피부 · 전신",pinnedSkin))SelectPart(null,true);y+=28;}
+            if(showBones){if(GrowthTheme.Button(new Rect(0,y,view.width,26),"골격 · 전체",pinnedBones)){SelectPart(null,false,true);skeletonLayer=true;}y+=28;}
+            foreach(var entry in rows)
+            {
+                var p=entry.Part;float indent=Mathf.Min(entry.Depth*12f,Mathf.Max(0,view.width-103f));
+                Rect row=new Rect(indent,y,view.width-indent,26);
+                if(pinnedPart==p)Widgets.DrawBoxSolid(row,new Color(.15f,.34f,.33f));
+                else if(Mouse.IsOver(row))Widgets.DrawBoxSolid(row,GrowthTheme.Track);
+                bool has=children[p].Any(),open=expanded.Contains(p)||filtering;
+                if(has)
+                {
+                    var toggle=new Rect(row.x,row.y,19,26);
+                    GrowthTheme.Label(toggle,open?"▼":"▶",GrowthTheme.Teal,TextAnchor.MiddleCenter);
+                    if(Widgets.ButtonInvisible(toggle)&&!filtering){if(!expanded.Add(p))expanded.Remove(p);}
+                }
+                string status=pawn.health.hediffSet.PartIsMissing(p)?"결손":!PartEfficiency.IsNatural(pawn.health.hediffSet,p)?"의체":c.Efficiency(p).ToString("P0");
+                Color color=status=="결손"?GrowthTheme.Danger:status=="의체"?GrowthTheme.Purple:GrowthAnatomy.GrowthColor(c.Efficiency(p));
+                var label=new Rect(row.x+20,row.y,Mathf.Max(15,row.width-67),26);
+                GrowthTheme.Label(label,p.LabelCap.ToString().Truncate(label.width),pinnedPart==p?GrowthTheme.Teal:Color.white);
+                GrowthTheme.Label(new Rect(row.xMax-46,row.y,44,26),status,color,TextAnchor.MiddleRight);
+                if(Widgets.ButtonInvisible(new Rect(row.x+20,row.y,row.width-20,26)))SelectPart(p);
+                y+=28;
             }
             Widgets.EndScrollView();
+        }
+        private void SetFilter(int i)
+        {
+            bodyFilter=i;bodySearch="";partScroll=Vector2.zero;
+            if(i==4)skeletonLayer=true;else skeletonLayer=false;
+        }
+        private void DrawAnatomicalBody(Rect r,Gene_AdaptiveCore c)
+        {
+            // Wide layout follows the approved reference: categories | anatomy | detail | tree.
+            bool wide=r.width>=940f;
+            float filterW=wide?122f:0f;
+            if(!wide)
+            {
+                float w=(r.width-7*3f)/8f;
+                for(int i=0;i<Filters.Length;i++)if(GrowthTheme.Button(new Rect(r.x+i*(w+3f),r.y,w,29),Filters[i],bodyFilter==i))SetFilter(i);
+                r.y+=35;r.height=Mathf.Max(40,r.height-35);
+            }
+            else
+            {
+                var filter=new Rect(r.x,r.y,filterW,r.height);GrowthTheme.PanelBox(filter);
+                for(int i=0;i<Filters.Length;i++)if(GrowthTheme.Button(new Rect(filter.x+6,filter.y+8+i*38,filter.width-12,34),Filters[i],bodyFilter==i))SetFilter(i);
+                r.x+=filterW+7;r.width-=filterW+7;
+            }
+            float treeW=Mathf.Clamp(r.width*.25f,115f,245f);
+            float detailW=Mathf.Clamp(r.width*.37f,160f,360f);
+            float artW=Mathf.Max(65f,r.width-treeW-detailW-14f);
+            Rect middle=new Rect(r.x,r.y,artW,r.height);
+            Rect detail=new Rect(middle.xMax+7,r.y,detailW,r.height);
+            Rect tree=new Rect(detail.xMax+7,r.y,treeW,r.height);
+            GrowthTheme.PanelBox(middle);GrowthTheme.PanelBox(detail);
             float bw=(middle.width-18f)/2f;
-            if(GrowthTheme.Button(new Rect(middle.x+6f,middle.y+5f,bw,27f),"장기",!skeletonLayer))skeletonLayer=false;
-            if(GrowthTheme.Button(new Rect(middle.x+12f+bw,middle.y+5f,bw,27f),"골격",skeletonLayer))skeletonLayer=true;
-            Rect image=GrowthAnatomy.Fit(new Rect(middle.x+5f,middle.y+38f,middle.width-10f,Mathf.Max(30f,middle.height-94f)));
+            if(GrowthTheme.Button(new Rect(middle.x+6,middle.y+5,bw,27),"전체",!skeletonLayer))skeletonLayer=false;
+            if(GrowthTheme.Button(new Rect(middle.x+12+bw,middle.y+5,bw,27),"골격",skeletonLayer))skeletonLayer=true;
+            Rect image=GrowthAnatomy.Fit(new Rect(middle.x+5,middle.y+38,middle.width-10,Mathf.Max(30,middle.height-95)));
             var hover=GrowthAnatomy.Hit(image,Event.current.mousePosition,skeletonLayer);
             GrowthAnatomy.Draw(image,pawn,c,hover,pinnedZone,skeletonLayer);
             if(hover!=null)
             {
                 string status=GrowthAnatomy.Status(pawn,hover);
-                TooltipHandler.TipRegion(new Rect(Event.current.mousePosition.x-4f,Event.current.mousePosition.y-4f,8f,8f),
-                    hover.Name+" · "+(status==""?GrowthAnatomy.Efficiency(pawn,c,hover).ToString("P1"):status)+"\n클릭하여 상세 고정");
+                TooltipHandler.TipRegion(image,hover.Name+" · "+(status==""?GrowthAnatomy.Efficiency(pawn,c,hover).ToString("P1"):status)+"\n클릭하여 상세 고정");
             }
-            if(Widgets.ButtonInvisible(image))
-            {if(hover!=null)SelectZone(hover);else SelectZone(null);}
-            float legendY=middle.yMax-47f;
+            if(Widgets.ButtonInvisible(image)){if(hover!=null)SelectZone(hover);else SelectZone(null);}
+            float legendY=middle.yMax-47;
             for(int i=0;i<4;i++)
             {
-                float v=.5f+i*.5f,x=middle.x+7f+i*(middle.width-14f)/4f;
-                Widgets.DrawBoxSolid(new Rect(x,legendY,(middle.width-14f)/4f-3f,8f),GrowthAnatomy.GrowthColor(v));
-                GrowthTheme.Label(new Rect(x,legendY+9f,(middle.width-14f)/4f-3f,20f),v.ToString("P0"),GrowthTheme.Muted,TextAnchor.MiddleCenter);
+                float v=.5f+i*.5f,x=middle.x+7+i*(middle.width-14)/4;
+                Widgets.DrawBoxSolid(new Rect(x,legendY,(middle.width-14)/4-3,8),GrowthAnatomy.GrowthColor(v));
+                GrowthTheme.Label(new Rect(x,legendY+9,(middle.width-14)/4-3,20),v.ToString("P0"),GrowthTheme.Muted,TextAnchor.MiddleCenter);
             }
-            GrowthTheme.Label(new Rect(middle.x+5f,middle.yMax-20f,middle.width-10f,19f),"결손: 적색 / 의체: 보라",GrowthTheme.Muted,TextAnchor.MiddleCenter);
-            DrawPartDetail(right,c,hover);
+            GrowthTheme.Label(new Rect(middle.x+5,middle.yMax-20,middle.width-10,19),"결손: 적색 / 의체: 보라",GrowthTheme.Muted,TextAnchor.MiddleCenter);
+            DrawPartDetail(detail,c,hover);
+            DrawTree(tree,c);
         }
         private void DrawPartDetail(Rect r,Gene_AdaptiveCore c,GrowthAnatomy.Zone hover)
         {
@@ -228,6 +359,7 @@ namespace AdaptiveExperiment
             float eff=skin?c.SkinEfficiency:bones?c.SkeletonEfficiency:c.Efficiency(p);
             float pot=skin?c.SkinPotential:bones?eff:c.Potential(p);
             GrowthTheme.Label(new Rect(6,y,w,30),name,GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);y+=33;
+            if(p?.parent!=null){GrowthTheme.Label(new Rect(6,y,w,24),p.parent.LabelCap.ToString()+" > "+name,GrowthTheme.Muted);y+=26;}
             GrowthTheme.Metric(new Rect(6,y,w,32),"성장 효율",eff.ToString("P2"),(eff-.5f)/1.5f,GrowthAnatomy.GrowthColor(eff));y+=39;
             if(!bones){GrowthTheme.Metric(new Rect(6,y,w,32),"적응 한계",pot.ToString("P2"),(pot-.5f)/1.5f,GrowthTheme.Blue);y+=39;}
             if(!natural){GrowthTheme.Label(new Rect(6,y,w,26),pawn.health.hediffSet.PartIsMissing(p)?"결손 · 성장 중단":"의체 · 자연 성장 미적용",GrowthTheme.Warning);y+=30;}
