@@ -7,7 +7,7 @@ namespace AdaptiveExperiment
 {
     public sealed class ITab_ExperimentGrowth : ITab
     {
-        public ITab_ExperimentGrowth() { size = new Vector2(380f, 310f); labelKey = "AE_GrowthTab"; }
+        public ITab_ExperimentGrowth() { size = new Vector2(380f, 340f); labelKey = "AE_GrowthTab"; }
         public override bool IsVisible => Gene_AdaptiveCore.Get(SelPawn) != null;
         protected override void FillTab()
         {
@@ -26,6 +26,7 @@ namespace AdaptiveExperiment
             list.Label($"투자 전 순생성: {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
             list.Label($"재생 제외 예상 증감: {core.ForecastStockRate(plan):+0.00;-0.00;0.00}/일 환산");
             list.Label($"일일 투자 설정: 저장량 {core.CapacityBudget:F1} / 장기 {core.OrganBudget:F1}");
+            if (core.EmergencyOvercharge || core.MetabolicCrisis) list.Label(core.EmergencyStatus);
             if (list.ButtonText("상세 성장 정보")) Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
             list.End();
         }
