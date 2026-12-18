@@ -240,7 +240,7 @@ namespace AdaptiveExperiment
     public sealed class Dialog_OrganMilestones : Window
     {
         private readonly Pawn pawn;
-        public override Vector2 InitialSize => new Vector2(660f, 700f);
+        public override Vector2 InitialSize => new Vector2(660f, 730f);
         public Dialog_OrganMilestones(Pawn pawn)
         {
             this.pawn = pawn;
@@ -253,6 +253,7 @@ namespace AdaptiveExperiment
             var list = new Listing_Standard();
             list.Begin(new Rect(0f, 0f, r.width, r.height - 55f));
             list.Label("기관 특수 효과 · 실제 효율 기준 (적응 한계와 별개)");
+            if (list.ButtonText("위·간·골격 성장 효과 확인")) Find.WindowStack.Add(new Dialog_MetabolicMilestones(pawn));
             list.GapLine();
             list.Label($"피부 150% · 적정 온도 범위 ±10도 : {(core.SkinTemperatureBonus > 0f ? "활성" : "미활성")}");
             list.Label($"피부 175/200% · 가연성 배율 : {core.SkinFlammabilityFactor:P0}");
