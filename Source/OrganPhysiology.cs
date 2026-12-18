@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -59,7 +61,7 @@ namespace AdaptiveExperiment
                 float sum = 0f; int count = 0;
                 foreach (var p in pawn.RaceProps.body.AllParts)
                 {
-                    if (!IsSkeletalPart(p.def)) continue;
+                    if (!IsSkeletalPart(p.def) || !NaturalAvailable(p)) continue;
                     sum += Efficiency(p); count++;
                 }
                 return count > 0 ? sum / count : InitialEfficiency;
@@ -97,13 +99,90 @@ namespace AdaptiveExperiment
     [HarmonyPatch(typeof(BodyPartDef), nameof(BodyPartDef.GetMaxHealth))]
     public static class SkeletonHealth
     {
+        [ThreadStatic] private static int unscaledDepth;
+
         [HarmonyPostfix, HarmonyPriority(Priority.Last)]
         public static void Postfix(BodyPartDef __instance, Pawn __0, ref float __result)
         {
-            if (!Gene_AdaptiveCore.IsSkeletalPart(__instance)) return;
+            if (unscaledDepth != 0 || !Gene_AdaptiveCore.IsSkeletalPart(__instance)) return;
             var core = Gene_AdaptiveCore.Get(__0);
-            if (core == null) return;
-            __result *= core.SkeletonHpFactor;
+            if (core != null) __result *= core.SkeletonHpFactor;
+        }
+
+        // Preserve vanilla life-stage scaling and other mods' HP patches, without applying
+        // our own postfix twice when the original small method has not been inlined.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static float UnscaledMaxHealth(BodyPartDef def, Pawn pawn)
+        {
+            unscaledDepth++;
+            try { return def.GetMaxHealth(pawn); }
+            finally { unscaledDepth--; }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static float EffectiveMaxHealth(BodyPartDef def, Pawn pawn)
+        {
+            float hp = UnscaledMaxHealth(def, pawn);
+            if (!Gene_AdaptiveCore.IsSkeletalPart(def)) return hp;
+            return hp * (Gene_AdaptiveCore.Get(pawn)?.SkeletonHpFactor ?? 1f);
+        }
+
+        public static IEnumerable<CodeInstruction> RewriteMaxHealthCalls(IEnumerable<CodeInstruction> instructions)
+        {
+            var original = AccessTools.Method(typeof(BodyPartDef), nameof(BodyPartDef.GetMaxHealth), new[] { typeof(Pawn) });
+            var replacement = AccessTools.Method(typeof(SkeletonHealth), nameof(EffectiveMaxHealth));
+            foreach (var instruction in instructions)
+            {
+                if ((instruction.opcode == OpCodes.Call || instruction.opcode == OpCodes.Callvirt) && Equals(instruction.operand, original))
+                {
+                    instruction.opcode = OpCodes.Call;
+                    instruction.operand = replacement;
+                }
+                yield return instruction;
+            }
+        }
+
+        // Recompile callers that can otherwise inline GetMaxHealth. Include actual injury
+        // health and overkill calculations, capacity calculations, and vanilla health UI.
+        public static void InstallCallSites(Harmony harmony)
+        {
+            var original = AccessTools.Method(typeof(BodyPartDef), nameof(BodyPartDef.GetMaxHealth), new[] { typeof(Pawn) });
+            var token = BitConverter.GetBytes(original.MetadataToken);
+            var transpiler = new HarmonyMethod(AccessTools.Method(typeof(SkeletonHealth), nameof(RewriteMaxHealthCalls)));
+            int count = 0;
+            var roots = new[] { typeof(HediffSet), typeof(DamageWorker_AddInjury), typeof(PawnCapacityUtility),
+                typeof(Pawn_HealthTracker), typeof(Hediff_MissingPart), typeof(HealthUtility), typeof(HealthCardUtility) };
+            foreach (var root in roots)
+            {
+                var types = new List<Type> { root };
+                types.AddRange(root.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic));
+                foreach (var type in types)
+                foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                {
+                    if (method.IsAbstract || method.ContainsGenericParameters || method.Module != original.Module) continue;
+                    try
+                    {
+                        var il = method.GetMethodBody()?.GetILAsByteArray();
+                        if (il == null) continue;
+                        bool found = false;
+                        for (int i = 0; i + 4 < il.Length; i++)
+                        {
+                            if ((il[i] == 0x28 || il[i] == 0x6f) && il[i+1] == token[0] &&
+                                il[i+2] == token[1] && il[i+3] == token[2] && il[i+4] == token[3])
+                            { found = true; break; }
+                        }
+                        if (!found) continue;
+                        harmony.Patch(method, transpiler: transpiler);
+                        count++;
+                        Log.Message("[AE] Skeletal HP caller: " + type.FullName + "." + method.Name);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("[AE] Skeletal HP caller patch failed: " + type.FullName + "." + method.Name + "\n" + ex);
+                    }
+                }
+            }
+            Log.Message("[AE] Skeletal HP caller patches: " + count);
         }
     }
 
