@@ -120,6 +120,21 @@ namespace AdaptiveExperiment
                 potential = Mathf.Min(MaximumEfficiency, potential + gain * 0.5f);
                 naturalPotential[key] = potential;
             }
+            // Virtual skin adapts to mechanical exposure and ambient thermal extremes.
+            float ambient = GenTemperature.GetTemperatureForCell(pawn.Position, pawn.Map);
+            float thermal = Mathf.Clamp01(Mathf.Max(10f - ambient, ambient - 35f) / 25f);
+            float skin = SkinPotential;
+            if (skin < 1f) skin = Mathf.Min(1f, skin + PassiveEfficiencyPerDay * days);
+            float skinGain = Mathf.Min(0.003f * days, movedCells * 0.000001f * 0.3f
+                + damageTaken * 0.000025f * 0.6f + (awake ? days * 0.00025f : 0f)
+                + thermal * days * 0.0015f);
+            if (skin < 1.5f)
+            {
+                float lower = Mathf.Min(skinGain, 1.5f - skin);
+                skin += lower;
+                skinGain -= lower;
+            }
+            skinPotential = Mathf.Min(MaximumEfficiency, skin + skinGain * 0.5f);
             movedCells = manualXp = mentalXp = socialXp = combatXp = nutrition = damageTaken = 0f;
         }
 
