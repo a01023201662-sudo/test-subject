@@ -1,0 +1,49 @@
+
+name: Build Adaptive Experiment
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build DLL
+        run: dotnet build Source/AdaptiveExperiment.csproj -c Release
+
+      - name: Package Mod
+        shell: pwsh
+        run: |
+          $dll = 'AdaptiveExperiment/1.6/Assemblies/YJ.AdaptiveExperiment.dll'
+
+          if (!(Test-Path $dll)) {
+            throw 'Missing compiled mod DLL'
+          }
+
+          Get-ChildItem AdaptiveExperiment/1.6/Assemblies -File |
+            Where-Object { $_.Name -ne 'YJ.AdaptiveExperiment.dll' } |
+            Remove-Item -Force
+
+          Compress-Archive `
+            -Path AdaptiveExperiment `
+            -DestinationPath AdaptiveExperiment_Mod.zip `
+            -Force
+
+      - name: Upload Mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdaptiveExperiment_Mod
+          path: AdaptiveExperiment_Mod.zip
+          if-no-files-found: error
