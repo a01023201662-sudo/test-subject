@@ -131,11 +131,11 @@ namespace AdaptiveExperiment
         }
         private static IEnumerable<Zone> VisibleZones(bool skeleton)
             =>skeleton?External.Concat(Organs).Concat(Skeletal):Zones;
-        internal static Zone Hit(Rect r,Vector2 p,bool skeleton)
+        internal static Zone Hit(Rect r,Vector2 p,bool skeleton,Pawn pawn)
         {
             if(!r.Contains(p))return null;
             float x=(p.x-r.x)/r.width*W,y=(p.y-r.y)/r.height*H;
-            return VisibleZones(skeleton).Reverse().FirstOrDefault(z=>z.Shape(x,y));
+            return VisibleZones(skeleton).Reverse().FirstOrDefault(z=>z.Shape(x,y)&&(z==Skin||Part(pawn,z)!=null));
         }
         internal static Zone ZoneFor(Pawn p,BodyPartRecord part)
             =>part==null?null:Zones.FirstOrDefault(z=>Part(p,z)==part);
@@ -181,6 +181,7 @@ namespace AdaptiveExperiment
                     string status=Status(p,z);
                     Color col=status=="결손"?new Color(.5f,.19f,.22f):status=="의체"?new Color(.64f,.57f,.79f):GrowthColor(Efficiency(p,c,z));
                     if(z==Skin)col=Color.Lerp(col,new Color(.10f,.14f,.19f),.4f);
+                    else if(Part(p,z)==null)col=new Color(.20f,.26f,.30f);
                     if(skeleton&&z!=Skin&&!Skeletal.Contains(z))col=Color.Lerp(col,new Color(.13f,.16f,.20f),.72f);
                     GUI.color=col;GUI.DrawTexture(r,z.Fill);
                     GUI.color=new Color(.08f,.13f,.18f,.85f);GUI.DrawTexture(r,z.Edge);
@@ -199,7 +200,7 @@ namespace AdaptiveExperiment
         private bool pinnedSkin,pinnedBones,skeletonLayer;
         private Vector2 partScroll,detailScroll;
         private readonly HashSet<BodyPartRecord> expanded=new HashSet<BodyPartRecord>();
-        private bool treeInitialized;
+        private bool treeInitialized,scrollToPart;
         private int bodyFilter;
         private static readonly string[] Filters={"전체","머리·감각","흉부","복부","골격","상지","하지","피부"};
         private void Reveal(BodyPartRecord part)
@@ -211,7 +212,7 @@ namespace AdaptiveExperiment
             pinnedZone=z;pinnedPart=GrowthAnatomy.Part(pawn,z);
             pinnedSkin=GrowthAnatomy.IsSkin(z);pinnedBones=GrowthAnatomy.IsBones(z);
             Reveal(pinnedPart);detailScroll=Vector2.zero;
-            if(pinnedPart!=null){bodyFilter=0;bodySearch="";}
+            if(pinnedPart!=null){bodyFilter=0;bodySearch="";scrollToPart=true;}
         }
         private void SelectPart(BodyPartRecord p,bool skin=false,bool bones=false)
         {pinnedZone=GrowthAnatomy.ZoneFor(pawn,p);pinnedPart=p;pinnedSkin=skin;pinnedBones=bones;Reveal(p);detailScroll=Vector2.zero;}
@@ -240,7 +241,8 @@ namespace AdaptiveExperiment
             var all=pawn.RaceProps.body.AllParts;
             if(!treeInitialized){foreach(var p in all)if(p.parent==null)expanded.Add(p);treeInitialized=true;}
             var children=all.ToLookup(p=>p.parent);
-            bool filtering=bodyFilter!=0||!string.IsNullOrWhiteSpace(bodySearch);
+            bool searching=!string.IsNullOrWhiteSpace(bodySearch);
+            bool filtering=bodyFilter!=0||searching;
             var include=new HashSet<BodyPartRecord>();
             if(filtering)
             {
@@ -253,7 +255,7 @@ namespace AdaptiveExperiment
             {
                 if(filtering&&!include.Contains(p))return;
                 rows.Add((p,depth));
-                if(expanded.Contains(p)||filtering)
+                if(expanded.Contains(p)||searching)
                     foreach(var child in children[p])Visit(child,depth+1);
             }
             foreach(var root in children[null])Visit(root,0);
@@ -262,6 +264,17 @@ namespace AdaptiveExperiment
             var outer=new Rect(r.x+5,r.y+69,r.width-10,Mathf.Max(20,r.height-75));
             float total=(rows.Count+(showSkin?1:0)+(showBones?1:0))*28f;
             var view=new Rect(0,0,outer.width-16,Mathf.Max(outer.height,total));
+            if(scrollToPart)
+            {
+                int index=rows.FindIndex(entry=>entry.Part==pinnedPart);
+                if(index>=0)
+                {
+                    float target=(index+(showSkin?1:0)+(showBones?1:0))*28f;
+                    if(target<partScroll.y||target+28f>partScroll.y+outer.height)
+                        partScroll.y=Mathf.Clamp(target-outer.height*.35f,0f,Mathf.Max(0,view.height-outer.height));
+                }
+                scrollToPart=false;
+            }
             Widgets.BeginScrollView(outer,ref partScroll,view);
             float y=0;
             if(showSkin){if(GrowthTheme.Button(new Rect(0,y,view.width,26),"피부 · 전신",pinnedSkin))SelectPart(null,true);y+=28;}
@@ -272,12 +285,12 @@ namespace AdaptiveExperiment
                 Rect row=new Rect(indent,y,view.width-indent,26);
                 if(pinnedPart==p)Widgets.DrawBoxSolid(row,new Color(.15f,.34f,.33f));
                 else if(Mouse.IsOver(row))Widgets.DrawBoxSolid(row,GrowthTheme.Track);
-                bool has=children[p].Any(),open=expanded.Contains(p)||filtering;
+                bool has=children[p].Any(child=>!filtering||include.Contains(child)),open=expanded.Contains(p)||searching;
                 if(has)
                 {
                     var toggle=new Rect(row.x,row.y,19,26);
                     GrowthTheme.Label(toggle,open?"▼":"▶",GrowthTheme.Teal,TextAnchor.MiddleCenter);
-                    if(Widgets.ButtonInvisible(toggle)&&!filtering){if(!expanded.Add(p))expanded.Remove(p);}
+                    if(Widgets.ButtonInvisible(toggle)&&!searching){if(!expanded.Add(p))expanded.Remove(p);}
                 }
                 string status=pawn.health.hediffSet.PartIsMissing(p)?"결손":!PartEfficiency.IsNatural(pawn.health.hediffSet,p)?"의체":c.Efficiency(p).ToString("P0");
                 Color color=status=="결손"?GrowthTheme.Danger:status=="의체"?GrowthTheme.Purple:GrowthAnatomy.GrowthColor(c.Efficiency(p));
@@ -322,7 +335,7 @@ namespace AdaptiveExperiment
             if(GrowthTheme.Button(new Rect(middle.x+6,middle.y+5,bw,27),"전체",!skeletonLayer))skeletonLayer=false;
             if(GrowthTheme.Button(new Rect(middle.x+12+bw,middle.y+5,bw,27),"골격",skeletonLayer))skeletonLayer=true;
             Rect image=GrowthAnatomy.Fit(new Rect(middle.x+5,middle.y+38,middle.width-10,Mathf.Max(30,middle.height-95)));
-            var hover=GrowthAnatomy.Hit(image,Event.current.mousePosition,skeletonLayer);
+            var hover=GrowthAnatomy.Hit(image,Event.current.mousePosition,skeletonLayer,pawn);
             GrowthAnatomy.Draw(image,pawn,c,hover,pinnedZone,skeletonLayer);
             if(hover!=null)
             {
