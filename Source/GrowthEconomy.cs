@@ -62,8 +62,8 @@ namespace AdaptiveExperiment
         public float MetabolicEfficiency => (MetabolicGroup("Heart") + MetabolicGroup("Lung")
             + MetabolicGroup("Liver") + MetabolicGroup("Stomach") + MetabolicGroup("Kidney")) / 5f;
         private float MetabolicProgress => Mathf.InverseLerp(0.5f, 2f, MetabolicEfficiency);
-        public float MaxDailyProduction => 18f + 18f * MetabolicProgress;
-        public float DailyUpkeep => 6f + 3f * MetabolicProgress;
+        public float MaxDailyProduction => (18f + 18f * MetabolicProgress) * CompositeProductionFactor * CompleteProductionFactor;
+        public float DailyUpkeep => (6f + 3f * MetabolicProgress) * CompleteUpkeepFactor;
         public float DailyProduction => MaxDailyProduction * MetabolicCondition;
         public float BiomassDailyRate => DailyProduction - DailyUpkeep;
         public float StabilityReference
