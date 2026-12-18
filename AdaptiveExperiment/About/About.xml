@@ -9,5 +9,5 @@
     <li><packageId>Ludeon.RimWorld.Biotech</packageId><displayName>Biotech</displayName></li>
   </modDependencies>
   <loadAfter><li>brrainz.harmony</li><li>Ludeon.RimWorld.Biotech</li></loadAfter>
-  <description>적응형 실패 실험체 v0.8.2 — 평면 해부도 및 계층형 신체 성장 UI. 킨드레드 및 HAR 불필요. DLL 빌드 후 사용.</description>
+  <description>적응형 실패 실험체 v0.8.3 — PNG 신체도 및 드래그형 바이오매스 비축량. 킨드레드 및 HAR 불필요. DLL 빌드 후 사용.</description>
 </ModMetaData>
