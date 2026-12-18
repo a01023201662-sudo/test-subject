@@ -9,5 +9,5 @@
     <li><packageId>Ludeon.RimWorld.Biotech</packageId><displayName>Biotech</displayName></li>
   </modDependencies>
   <loadAfter><li>brrainz.harmony</li><li>Ludeon.RimWorld.Biotech</li></loadAfter>
-  <description>적응형 실패 실험체 v0.6.4 — 전신 강제재생 및 독립 과충전. 킨드레드 및 HAR 불필요. DLL 빌드 후 사용.</description>
+  <description>적응형 실패 실험체 v0.7.0 — 척추·뇌 크로노스 시험판. 킨드레드 및 HAR 불필요. DLL 빌드 후 사용.</description>
 </ModMetaData>
