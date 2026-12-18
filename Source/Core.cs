@@ -148,6 +148,9 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(MilestoneStats));
             Apply(harmony, typeof(MilestoneDarkness));
             Apply(harmony, typeof(MilestoneChronicConditions));
+            Apply(harmony, typeof(RegenHunger));
+            Apply(harmony, typeof(RegenRest));
+            Apply(harmony, typeof(RegenStats));
         }
         private static void Apply(Harmony h, Type type)
         {
