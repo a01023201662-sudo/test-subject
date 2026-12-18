@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Independent trial requirements, one entry per trained level 20 to 29.
+       XP is earned at 1% of normal unsaturated learning. Edit each list independently. -->
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Shooting</defName>
+    <label>Shooting transcendence</label>
+    <skill>Shooting</skill>
+    <xpCosts><li>1200</li><li>1320</li><li>1440</li><li>1560</li><li>1680</li><li>1800</li><li>1920</li><li>2040</li><li>2160</li><li>2280</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Melee</defName>
+    <label>Melee transcendence</label>
+    <skill>Melee</skill>
+    <xpCosts><li>900</li><li>990</li><li>1080</li><li>1170</li><li>1260</li><li>1350</li><li>1440</li><li>1530</li><li>1620</li><li>1710</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Construction</defName>
+    <label>Construction transcendence</label>
+    <skill>Construction</skill>
+    <xpCosts><li>2200</li><li>2420</li><li>2640</li><li>2860</li><li>3080</li><li>3300</li><li>3520</li><li>3740</li><li>3960</li><li>4180</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Mining</defName>
+    <label>Mining transcendence</label>
+    <skill>Mining</skill>
+    <xpCosts><li>1800</li><li>1980</li><li>2160</li><li>2340</li><li>2520</li><li>2700</li><li>2880</li><li>3060</li><li>3240</li><li>3420</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Cooking</defName>
+    <label>Cooking transcendence</label>
+    <skill>Cooking</skill>
+    <xpCosts><li>1800</li><li>1980</li><li>2160</li><li>2340</li><li>2520</li><li>2700</li><li>2880</li><li>3060</li><li>3240</li><li>3420</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Plants</defName>
+    <label>Plants transcendence</label>
+    <skill>Plants</skill>
+    <xpCosts><li>2400</li><li>2640</li><li>2880</li><li>3120</li><li>3360</li><li>3600</li><li>3840</li><li>4080</li><li>4320</li><li>4560</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Animals</defName>
+    <label>Animals transcendence</label>
+    <skill>Animals</skill>
+    <xpCosts><li>900</li><li>990</li><li>1080</li><li>1170</li><li>1260</li><li>1350</li><li>1440</li><li>1530</li><li>1620</li><li>1710</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Crafting</defName>
+    <label>Crafting transcendence</label>
+    <skill>Crafting</skill>
+    <xpCosts><li>2400</li><li>2640</li><li>2880</li><li>3120</li><li>3360</li><li>3600</li><li>3840</li><li>4080</li><li>4320</li><li>4560</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Artistic</defName>
+    <label>Artistic transcendence</label>
+    <skill>Artistic</skill>
+    <xpCosts><li>1500</li><li>1650</li><li>1800</li><li>1950</li><li>2100</li><li>2250</li><li>2400</li><li>2550</li><li>2700</li><li>2850</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Medicine</defName>
+    <label>Medicine transcendence</label>
+    <skill>Medicine</skill>
+    <xpCosts><li>600</li><li>660</li><li>720</li><li>780</li><li>840</li><li>900</li><li>960</li><li>1020</li><li>1080</li><li>1140</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Social</defName>
+    <label>Social transcendence</label>
+    <skill>Social</skill>
+    <xpCosts><li>1000</li><li>1100</li><li>1200</li><li>1300</li><li>1400</li><li>1500</li><li>1600</li><li>1700</li><li>1800</li><li>1900</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+  <AdaptiveExperiment.TranscendentSkillDef>
+    <defName>AE_Transcendent_Intellectual</defName>
+    <label>Intellectual transcendence</label>
+    <skill>Intellectual</skill>
+    <xpCosts><li>2600</li><li>2860</li><li>3120</li><li>3380</li><li>3640</li><li>3900</li><li>4160</li><li>4420</li><li>4680</li><li>4940</li></xpCosts>
+  </AdaptiveExperiment.TranscendentSkillDef>
+</Defs>
