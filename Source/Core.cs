@@ -52,13 +52,13 @@ namespace AdaptiveExperiment
         {
             base.PostAdd();
             InitializeBiomass();
-            pawn.Notify_DisabledWorkTypesChanged();
+            if (pawn.Spawned) pawn.Notify_DisabledWorkTypesChanged();
         }
 
         public override void PostRemove()
         {
             base.PostRemove();
-            pawn.Notify_DisabledWorkTypesChanged();
+            if (pawn.Spawned) pawn.Notify_DisabledWorkTypesChanged();
         }
 
         public override void TickInterval(int delta)
