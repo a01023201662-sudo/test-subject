@@ -51,6 +51,7 @@ namespace AdaptiveExperiment
             if (!Active || pawn == null || pawn.Dead || !pawn.Spawned || AwaitingFirstSpawn) return;
             InitializeBiomass();
             TickEmergency();
+            TickChronos(delta);
             biomassTicks += delta;
             if (biomassTicks < 2500) return;
             int elapsed = biomassTicks;
@@ -162,6 +163,7 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(RegenRest));
             Apply(harmony, typeof(RegenStats));
             Apply(harmony, typeof(OverchargeMalnutrition));
+            Apply(harmony, typeof(ChronosStats));
         }
         private static void Apply(Harmony h, Type type)
         {
