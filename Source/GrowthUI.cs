@@ -17,9 +17,9 @@ namespace AdaptiveExperiment
             Rect r = new Rect(12f, 12f, size.x - 24f, size.y - 24f);
             Listing_Standard list = new Listing_Standard();
             list.Begin(r);
-            list.Label("적응형 실패 실험체 · 기관 해금 시험판");
+            list.Label("적응형 실패 실험체 · 신체 탐색 시험판");
             list.GapLine();
-            list.Label("신체 성장: " + p.RaceProps.body.AllParts.Average(part => core.Efficiency(part)).ToString("P0") + " (평균 기본 효율)");
+            list.Label("신체 성장: " + core.AverageGrowthEfficiency.ToString("P0") + " (평균 기본 효율)");
             list.Label("기술: " + (p.skills?.skills.Sum(s => s.Level) ?? 0) + " 레벨 합계");
             list.Label($"바이오매스: {core.Biomass:F1} / {core.BiomassCapacity:F0}");
             var plan = core.ForecastGrowth();
@@ -36,7 +36,7 @@ namespace AdaptiveExperiment
         private readonly Pawn pawn;
         private int tab;
         private Vector2 scroll;
-        public override Vector2 InitialSize => new Vector2(720f, 640f);
+        public override Vector2 InitialSize => new Vector2(840f, 680f);
         public Dialog_ExperimentGrowth(Pawn pawn)
         {
             this.pawn = pawn;
@@ -64,45 +64,144 @@ namespace AdaptiveExperiment
             else if (tab == 1) DrawSkills(body, core);
             else DrawGenes(body, core);
         }
-        private void DrawBody(Rect r, Gene_AdaptiveCore core)
+        private int bodyRegion;
+        private string bodySearch = "";
+        private static readonly string[] Regions = { "전체", "머리·감각", "내장", "몸통·골격", "팔·손", "다리·발", "피부" };
+        private static readonly string[] InternalOrgans = { "Heart", "Lung", "Liver", "Kidney", "Stomach", "Intestines" };
+
+        private static int RegionFor(BodyPartRecord part)
         {
-            Widgets.Label(new Rect(r.x, r.y, r.width, 30f), "현재 효율 / 적응 한계 · 단계 I~IV (125/150/175/200%)");
-            if (Widgets.ButtonText(new Rect(r.x, r.y + 32f, r.width, 28f), "기관 특수 효과 확인"))
-                Find.WindowStack.Add(new Dialog_OrganMilestones(pawn));
-            float top = 66f;
-            if (Prefs.DevMode)
+            for (var p = part; p != null; p = p.parent)
             {
-                if (Widgets.ButtonText(new Rect(r.x, r.y + top, r.width, 30f), core.BypassPhysiology ? "DEV: 생체 효율 보정 다시 적용" : "DEV: 생체 효율 보정 임시 해제"))
-                { core.BypassPhysiology = !core.BypassPhysiology; core.Refresh(); }
-                top += 36f;
-                Widgets.Label(new Rect(r.x, r.y + top, r.width, 30f), "DEV: 효율 ±10%p / 적응 한계는 실제 행동으로 축적");
-                top += 32f;
+                string name = p.def.defName;
+                if (InternalOrgans.Contains(name)) return 2;
+                if (name == "Head" || name == "Skull" || name == "Neck" || name == "Brain" ||
+                    name == "Eye" || name == "Ear" || name == "Nose" || name == "Jaw" || name == "Tongue") return 1;
+                if (name == "Shoulder" || name == "Arm" || name == "Hand") return 4;
+                if (name == "Leg" || name == "Foot" || name == "Pelvis") return 5;
             }
-            var parts = pawn.RaceProps.body.AllParts;
-            Rect outer = new Rect(r.x, r.y + top, r.width, Mathf.Max(20f, r.height - top));
-            Rect view = new Rect(0f, 0f, outer.width - 18f, parts.Count * 28f + 4f);
-            Widgets.BeginScrollView(outer, ref scroll, view);
-            for (int i = 0; i < parts.Count; i++)
+            return 3;
+        }
+
+        private void RegionButton(Rect rect, int region, string caption)
+        {
+            if (Widgets.ButtonText(rect, (bodyRegion == region ? "● " : "") + caption))
             {
-                BodyPartRecord part = parts[i];
-                Rect row = new Rect(0f, i * 28f, view.width, 26f);
-                bool missing = pawn.health.hediffSet.PartIsMissing(part);
-                bool natural = PartEfficiency.IsNatural(pawn.health.hediffSet, part);
-                string state = missing ? "결손" : !natural ? "의체" : $"{core.Efficiency(part):P2} / {core.Potential(part):P2}";
-                float controls = Prefs.DevMode ? 96f : 0f;
-                float labelWidth = row.width - controls - 225f;
-                Widgets.Label(new Rect(6f, row.y, labelWidth - 6f, 26f), part.LabelCap + (core.OrganTier(part) > 0 ? " [" + core.OrganTier(part) + "단계]" : ""));
-                Widgets.Label(new Rect(labelWidth, row.y, 160f, 26f), state);
-                if (!missing && natural && Widgets.ButtonText(new Rect(row.width - controls - 60f, row.y, 56f, 24f), "P " + core.Priority(part)))
-                    core.SetPriority(part, (core.Priority(part) + 1) % 5);
-                if (Prefs.DevMode && !missing && natural)
+                bodyRegion = region;
+                bodySearch = "";
+                scroll = Vector2.zero;
+            }
+        }
+
+        private void DrawRegionMap(Rect r)
+        {
+            Widgets.Label(new Rect(r.x, r.y, r.width, 25f), "신체 구역 선택");
+            RegionButton(new Rect(r.x, r.y + 28f, r.width, 28f), 0, "전체 기관");
+            float center = r.x + r.width / 2f;
+            // Schematic paper doll: independent of external textures or health-tab patches.
+            RegionButton(new Rect(center - 50f, r.y + 66f, 100f, 43f), 1, "머리·감각");
+            RegionButton(new Rect(center - 47f, r.y + 115f, 94f, 48f), 3, "몸통·골격");
+            RegionButton(new Rect(r.x, r.y + 115f, 40f, 86f), 4, "팔");
+            RegionButton(new Rect(r.xMax - 40f, r.y + 115f, 40f, 86f), 4, "팔");
+            RegionButton(new Rect(center - 47f, r.y + 166f, 94f, 48f), 2, "내장");
+            RegionButton(new Rect(center - 47f, r.y + 220f, 45f, 63f), 5, "다리");
+            RegionButton(new Rect(center + 2f, r.y + 220f, 45f, 63f), 5, "다리");
+            RegionButton(new Rect(r.x, r.y + 291f, r.width, 29f), 6, "피부 · 전신 조직");
+            Widgets.Label(new Rect(r.x, r.y + 324f, r.width, 46f), "구역 클릭 → 기관 목록\nP 0: 성장 중지");
+        }
+
+        private bool MatchPart(BodyPartRecord part)
+        {
+            string query = bodySearch.Trim();
+            if (query.Length > 0)
+                return part.LabelCap.ToString().IndexOf(query, System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || part.def.defName.IndexOf(query, System.StringComparison.OrdinalIgnoreCase) >= 0;
+            return bodyRegion == 0 || RegionFor(part) == bodyRegion;
+        }
+
+        private void DrawGrowthRow(Rect row, Gene_AdaptiveCore core, BodyPartRecord part)
+        {
+            bool skin = part == null;
+            bool missing = !skin && pawn.health.hediffSet.PartIsMissing(part);
+            bool natural = skin || PartEfficiency.IsNatural(pawn.health.hediffSet, part);
+            float efficiency = skin ? core.SkinEfficiency : core.Efficiency(part);
+            float potential = skin ? core.SkinPotential : core.Potential(part);
+            int tier = skin ? core.SkinTier : core.OrganTier(part);
+            int priority = skin ? core.SkinPriority : core.Priority(part);
+            float controls = Prefs.DevMode ? 82f : 0f;
+            float priorityX = row.xMax - controls - 45f;
+            float statsX = priorityX - 144f;
+            float labelW = Mathf.Max(40f, statsX - row.x - 4f);
+            string label = skin ? "피부 (전신 조직)" : part.LabelCap.ToString();
+            if (tier > 0) label += " [" + tier + "]";
+            Widgets.Label(new Rect(row.x + 3f, row.y, labelW - 3f, 25f), label);
+            string state = missing ? "결손" : !natural ? "의체" : $"{efficiency:P2} / {potential:P2}";
+            Widgets.Label(new Rect(statsX, row.y, 142f, 25f), state);
+            if (natural && !missing)
+            {
+                // Bar shows actual growth against the full 50-200% span.
+                var bar = new Rect(statsX, row.y + 25f, 134f, 5f);
+                Widgets.DrawBoxSolid(bar, new Color(0.20f, 0.23f, 0.24f, 1f));
+                float progress = Mathf.Clamp01((efficiency - 0.5f) / 1.5f);
+                if (progress > 0f) Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width * progress, bar.height), new Color(0.35f, 0.72f, 0.61f, 1f));
+                if (Widgets.ButtonText(new Rect(priorityX, row.y, 42f, 28f), "P" + priority))
                 {
-                    if (Widgets.ButtonText(new Rect(row.width - 94f, row.y, 44f, 24f), "-10"))
-                        core.DebugSet(part, core.Efficiency(part) - 0.1f);
-                    if (Widgets.ButtonText(new Rect(row.width - 46f, row.y, 44f, 24f), "+10"))
-                        core.DebugSet(part, core.Efficiency(part) + 0.1f);
+                    if (skin) core.SetSkinPriority((priority + 1) % 5);
+                    else core.SetPriority(part, (priority + 1) % 5);
+                }
+                if (Prefs.DevMode)
+                {
+                    if (Widgets.ButtonText(new Rect(row.xMax - 80f, row.y, 38f, 28f), "-10"))
+                    {
+                        if (skin) core.DebugSetSkin(efficiency - 0.1f);
+                        else core.DebugSet(part, efficiency - 0.1f);
+                    }
+                    if (Widgets.ButtonText(new Rect(row.xMax - 40f, row.y, 38f, 28f), "+10"))
+                    {
+                        if (skin) core.DebugSetSkin(efficiency + 0.1f);
+                        else core.DebugSet(part, efficiency + 0.1f);
+                    }
                 }
             }
+        }
+
+        private void DrawBody(Rect r, Gene_AdaptiveCore core)
+        {
+            float mapWidth = 188f;
+            DrawRegionMap(new Rect(r.x, r.y, mapWidth, r.height));
+            float x = r.x + mapWidth + 12f;
+            float width = r.width - mapWidth - 12f;
+            float y = r.y;
+            Widgets.Label(new Rect(x, y, 54f, 28f), "검색");
+            string nextSearch = Widgets.TextField(new Rect(x + 54f, y, width - 116f, 28f), bodySearch);
+            if (nextSearch != bodySearch) { bodySearch = nextSearch; scroll = Vector2.zero; }
+            if (Widgets.ButtonText(new Rect(x + width - 58f, y, 58f, 28f), "초기화"))
+            { bodySearch = ""; bodyRegion = 0; scroll = Vector2.zero; }
+            y += 33f;
+            if (Widgets.ButtonText(new Rect(x, y, width, 28f), "기관 특수 효과 확인"))
+                Find.WindowStack.Add(new Dialog_OrganMilestones(pawn));
+            y += 33f;
+            if (Prefs.DevMode)
+            {
+                if (Widgets.ButtonText(new Rect(x, y, width, 28f), core.BypassPhysiology ? "DEV: 생체 효율 다시 적용" : "DEV: 생체 효율 보정 해제"))
+                { core.BypassPhysiology = !core.BypassPhysiology; core.Refresh(); }
+                y += 33f;
+            }
+            var parts = pawn.RaceProps.body.AllParts.Where(MatchPart).OrderBy(RegionFor).ThenBy(p => p.def.defName).ToList();
+            string query = bodySearch.Trim();
+            bool showSkin = query.Length == 0 ? bodyRegion == 0 || bodyRegion == 6 :
+                "피부 전신 조직 Skin".IndexOf(query, System.StringComparison.OrdinalIgnoreCase) >= 0;
+            Widgets.Label(new Rect(x, y, width, 25f), (query.Length > 0 ? "전체 검색" : Regions[bodyRegion]) +
+                $" · {parts.Count + (showSkin ? 1 : 0)}개  |  효율 / 적응 한계");
+            y += 27f;
+            Rect outer = new Rect(x, y, width, Mathf.Max(20f, r.yMax - y));
+            Rect view = new Rect(0f, 0f, outer.width - 18f, Mathf.Max(28f, (parts.Count + (showSkin ? 1 : 0)) * 35f + 4f));
+            Widgets.BeginScrollView(outer, ref scroll, view);
+            int index = 0;
+            if (showSkin) DrawGrowthRow(new Rect(0f, index++ * 35f, view.width, 33f), core, null);
+            foreach (var part in parts)
+                DrawGrowthRow(new Rect(0f, index++ * 35f, view.width, 33f), core, part);
+            if (index == 0) Widgets.Label(new Rect(0f, 0f, view.width, 28f), "해당 기관이 없습니다.");
             Widgets.EndScrollView();
         }
         private void DrawSkills(Rect r, Gene_AdaptiveCore core)
