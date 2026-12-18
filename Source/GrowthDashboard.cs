@@ -19,7 +19,7 @@ namespace AdaptiveExperiment
         private static bool ActionButton(Rect r,string caption,bool enabled=true)
         {
             bool old=GUI.enabled;
-            try { GUI.enabled=old&&enabled; return Widgets.ButtonText(r,caption)&&enabled; }
+            try { GUI.enabled=old&&enabled; return GrowthTheme.Button(r,caption,false,enabled); }
             finally{GUI.enabled=old;}
         }
         private static Rect Inner(Rect panel,string title)
@@ -43,7 +43,7 @@ namespace AdaptiveExperiment
             Rect Card(int i)=>new Rect((i%cols)*(w+8f),(i/cols)*474f,w,466f);
             var left=Inner(Card(0),"신체 성장");
             float imageW=Mathf.Min(95f,left.width*.32f);
-            GrowthTheme.Anatomy(new Rect(left.x,left.y+10f,imageW,290f));
+            GrowthAnatomy.Draw(GrowthAnatomy.Fit(new Rect(left.x,left.y+10f,imageW,290f)),pawn,c,null,null,false);
             var data=new Rect(left.x+imageW+6f,left.y,left.width-imageW-6f,310f);
             string[] labels={"위","간","심장","골격","폐","신장","감각기관","피부"};
             float[] values={OrganAverage(c,"Stomach"),OrganAverage(c,"Liver"),OrganAverage(c,"Heart"),c.SkeletonEfficiency,OrganAverage(c,"Lung"),OrganAverage(c,"Kidney"),OrganAverage(c,"Eye","Ear","Nose"),c.SkinEfficiency};
