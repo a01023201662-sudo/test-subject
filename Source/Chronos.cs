@@ -30,8 +30,8 @@ namespace AdaptiveExperiment
         internal Pawn ChronosPawn => pawn;
         internal bool ChronosRequested => chronosRequested;
         public float ChronosMultiplier => ChronosActive ? ChronosSelected : 1f;
-        public float ChronosCost => Mathf.Max(0f, ChronosSelected - 1f) * 0.1f;
-        public float ChronosHeatRate => Mathf.Max(0f, ChronosSelected - 1f) * 0.5f;
+        public float ChronosCost => Mathf.Max(0f, ChronosSelected - 1f) * 0.1f * CompleteAbilityFactor;
+        public float ChronosHeatRate => Mathf.Max(0f, ChronosSelected - 1f) * 0.5f * ParallelHeatFactor;
         private bool HasVanillaHeat => ModsConfig.RoyaltyActive && pawn.psychicEntropy != null && pawn.psychicEntropy.MaxEntropy > 0f;
         public float ChronosHeat => HasVanillaHeat ? pawn.psychicEntropy.EntropyValue : chronosLocalHeat;
         public float ChronosHeatMax => HasVanillaHeat ? pawn.psychicEntropy.MaxEntropy : 100f;
@@ -49,7 +49,9 @@ namespace AdaptiveExperiment
             float heat = ChronosHeatRate;
             if (HasVanillaHeat)
             {
-                if (!pawn.psychicEntropy.TryAddEntropy(heat, scale: false, overLimit: true)) return false;
+                PayingChronosHeat = true;
+                try { if (!pawn.psychicEntropy.TryAddEntropy(heat, scale: false, overLimit: true)) return false; }
+                finally { PayingChronosHeat = false; }
             }
             else chronosLocalHeat = Mathf.Min(100f, chronosLocalHeat + heat);
             return TrySpendBiomass(cost);
