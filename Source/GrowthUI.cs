@@ -240,7 +240,7 @@ namespace AdaptiveExperiment
     public sealed class Dialog_OrganMilestones : Window
     {
         private readonly Pawn pawn;
-        public override Vector2 InitialSize => new Vector2(620f, 480f);
+        public override Vector2 InitialSize => new Vector2(620f, 580f);
         public Dialog_OrganMilestones(Pawn pawn)
         {
             this.pawn = pawn;
@@ -265,7 +265,22 @@ namespace AdaptiveExperiment
                     list.Label(def.label + " : " + (core.PreventsChronicCondition(name) ? "활성" : "미활성"));
             }
             list.GapLine();
-            list.Label("심장 조직재생: 신체 탭의 재생 관리창 참조. 예지안·크로노스 미구현.");
+            list.Label("심장 조직재생: 신체 탭의 재생 관리창 참조.");
+            list.Label($"크로노스: 최대 ×{core.ChronosMaximum:F1} / 선택 ×{core.ChronosSelected:F1} · {(core.ChronosActive ? "활성" : "비활성")}");
+            list.Label($"초당 매스 {core.ChronosCost:F2} / 신경열 +{core.ChronosHeatRate:F2} · 현재 {core.ChronosHeat:F1}/{core.ChronosHeatMax:F1}");
+            if (core.ChronosMaximum > 1f && list.ButtonText("크로노스 배율 선택"))
+            {
+                var options = new System.Collections.Generic.List<FloatMenuOption>();
+                options.Add(new FloatMenuOption("최대 해금 배율", () => core.SelectChronos(0f)));
+                foreach (float rate in new[] { 1.5f, 2f, 3f, 4f, 5f })
+                {
+                    if (rate > core.ChronosMaximum) continue;
+                    float selected = rate;
+                    options.Add(new FloatMenuOption("×" + selected.ToString("F1"), () => core.SelectChronos(selected)));
+                }
+                Find.WindowStack.Add(new FloatMenu(options));
+            }
+            list.Label("예지안은 미구현. 크로노스는 회피율·직접 피해량 보정 없음.");
             list.End();
         }
     }
