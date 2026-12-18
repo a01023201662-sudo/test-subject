@@ -7,7 +7,7 @@ namespace AdaptiveExperiment
 {
     public sealed class ITab_ExperimentGrowth : ITab
     {
-        public ITab_ExperimentGrowth() { size = new Vector2(380f, 220f); labelKey = "AE_GrowthTab"; }
+        public ITab_ExperimentGrowth() { size = new Vector2(380f, 255f); labelKey = "AE_GrowthTab"; }
         public override bool IsVisible => Gene_AdaptiveCore.Get(SelPawn) != null;
         protected override void FillTab()
         {
@@ -17,11 +17,12 @@ namespace AdaptiveExperiment
             Rect r = new Rect(12f, 12f, size.x - 24f, size.y - 24f);
             Listing_Standard list = new Listing_Standard();
             list.Begin(r);
-            list.Label("적응형 실패 실험체 · 기반 시험판");
+            list.Label("적응형 실패 실험체 · 생존 시험판");
             list.GapLine();
             list.Label("신체 성장: " + p.RaceProps.body.AllParts.Average(part => core.Efficiency(part)).ToString("P0") + " (평균 기본 효율)");
             list.Label("기술: " + (p.skills?.skills.Sum(s => s.Level) ?? 0) + " 레벨 합계");
-            list.Label("바이오매스: 미활성 / 융합: 미활성");
+            list.Label($"바이오매스: {core.Biomass:F1} / {core.BiomassCapacity:F0}");
+            list.Label($"대사 상태: {core.MetabolicCondition:P0} · 일일 순변화 {core.BiomassDailyRate:+0.0;-0.0;0.0}");
             if (list.ButtonText("상세 성장 정보")) Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
             list.End();
         }
@@ -32,7 +33,6 @@ namespace AdaptiveExperiment
         private readonly Pawn pawn;
         private int tab;
         private Vector2 scroll;
-        private BodyPartRecord selected;
         public override Vector2 InitialSize => new Vector2(720f, 640f);
         public Dialog_ExperimentGrowth(Pawn pawn)
         {
@@ -67,14 +67,8 @@ namespace AdaptiveExperiment
                 if (Widgets.ButtonText(new Rect(r.x, r.y + top, r.width, 30f), core.BypassPhysiology ? "DEV: 생체 효율 보정 다시 적용" : "DEV: 생체 효율 보정 임시 해제"))
                 { core.BypassPhysiology = !core.BypassPhysiology; core.Refresh(); }
                 top += 36f;
-                if (selected != null)
-                {
-                    float bw = (r.width - 8f) / 3f;
-                    Widgets.Label(new Rect(r.x, r.y + top, bw, 30f), selected.LabelCap);
-                    if (Widgets.ButtonText(new Rect(r.x + bw, r.y + top, bw, 30f), "-10%p")) core.DebugSet(selected, core.Efficiency(selected) - 0.1f);
-                    if (Widgets.ButtonText(new Rect(r.x + 2*bw + 4f, r.y + top, bw, 30f), "+10%p")) core.DebugSet(selected, core.Efficiency(selected) + 0.1f);
-                    top += 36f;
-                }
+                Widgets.Label(new Rect(r.x, r.y + top, r.width, 30f), "DEV: 각 자연 부위의 - / + 버튼으로 10%p 조정");
+                top += 32f;
             }
             var parts = pawn.RaceProps.body.AllParts;
             Rect outer = new Rect(r.x, r.y + top, r.width, Mathf.Max(20f, r.height - top));
@@ -84,11 +78,20 @@ namespace AdaptiveExperiment
             {
                 BodyPartRecord part = parts[i];
                 Rect row = new Rect(0f, i * 28f, view.width, 26f);
-                if (selected == part) Widgets.DrawHighlight(row);
-                string state = pawn.health.hediffSet.PartIsMissing(part) ? "결손" : !PartEfficiency.IsNatural(pawn.health.hediffSet, part) ? "의체" : core.Efficiency(part).ToString("P0");
-                Widgets.Label(new Rect(6f, row.y, row.width * 0.65f, 26f), part.LabelCap);
-                Widgets.Label(new Rect(row.width * 0.68f, row.y, row.width * 0.3f, 26f), state);
-                if (Widgets.ButtonInvisible(row)) selected = part;
+                bool missing = pawn.health.hediffSet.PartIsMissing(part);
+                bool natural = PartEfficiency.IsNatural(pawn.health.hediffSet, part);
+                string state = missing ? "결손" : !natural ? "의체" : core.Efficiency(part).ToString("P0");
+                float controls = Prefs.DevMode ? 96f : 0f;
+                float labelWidth = row.width - controls - 80f;
+                Widgets.Label(new Rect(6f, row.y, labelWidth - 6f, 26f), part.LabelCap);
+                Widgets.Label(new Rect(labelWidth, row.y, 76f, 26f), state);
+                if (Prefs.DevMode && !missing && natural)
+                {
+                    if (Widgets.ButtonText(new Rect(row.width - 94f, row.y, 44f, 24f), "-10"))
+                        core.DebugSet(part, core.Efficiency(part) - 0.1f);
+                    if (Widgets.ButtonText(new Rect(row.width - 46f, row.y, 44f, 24f), "+10"))
+                        core.DebugSet(part, core.Efficiency(part) + 0.1f);
+                }
             }
             Widgets.EndScrollView();
         }
@@ -106,7 +109,16 @@ namespace AdaptiveExperiment
             Listing_Standard list = new Listing_Standard(); list.Begin(r);
             list.Label("적응형 생체 핵: 활성");
             list.Label("융합 유전자: " + core.FusionGenes.Count + " / 슬롯 시스템 미활성");
-            list.Label("바이오매스: 계산 및 소비 미활성");
+            list.GapLine();
+            list.Label($"바이오매스: {core.Biomass:F1} / {core.BiomassCapacity:F0}");
+            list.Label($"대사 상태: {core.MetabolicCondition:P0}");
+            list.Label($"일일 순변화 (현재 상태 기준): {core.BiomassDailyRate:+0.0;-0.0;0.0}");
+            list.Label("시험판: 재생·성장 소비 및 보유량에 따른 능력 보정은 미활성");
+            if (Prefs.DevMode)
+            {
+                if (list.ButtonText("DEV: 바이오매스 +20")) core.DebugChangeBiomass(20f);
+                if (list.ButtonText("DEV: 바이오매스 -20")) core.DebugChangeBiomass(-20f);
+            }
             list.Label("외부 유전자 제어 / 각성 / 초월 인자는 후속 단계에서 구현합니다.");
             list.End();
         }
