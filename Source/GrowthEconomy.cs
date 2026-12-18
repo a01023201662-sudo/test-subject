@@ -116,7 +116,7 @@ namespace AdaptiveExperiment
             public int Priority;
         }
 
-        private List<GrowthCandidate> Candidates()
+        private List<GrowthCandidate> Candidates(float forecastDays = 0f)
         {
             var result = new List<GrowthCandidate>();
             float totalWeight = WeightTotal;
@@ -124,7 +124,7 @@ namespace AdaptiveExperiment
             {
                 int priority = Priority(part);
                 if (priority == 0 || !NaturalAvailable(part)) continue;
-                float room = Mathf.Min(1f, Potential(part)) - Efficiency(part);
+                float room = Mathf.Min(1f, Potential(part) + PassiveEfficiencyPerDay * forecastDays) - Efficiency(part);
                 if (room <= 0.000001f) continue;
                 float unitCost = NaturalCostPerEfficiency(part, totalWeight);
                 result.Add(new GrowthCandidate { Part = part, Demand = room * unitCost, UnitCost = unitCost, Priority = priority });
@@ -214,6 +214,67 @@ namespace AdaptiveExperiment
             return budget - remaining;
         }
 
+        // The displayed forecast and the actual hourly transaction share this allocation rule.
+        public readonly struct GrowthPlan
+        {
+            public readonly float Available;
+            public readonly float Capacity;
+            public readonly float Organ;
+            public GrowthPlan(float available, float capacity, float organ)
+            { Available = available; Capacity = capacity; Organ = organ; }
+        }
+
+        public float LastCapacitySpent { get; private set; }
+        public float LastOrganSpent { get; private set; }
+        public float LastStockChange { get; private set; }
+        public float LastGrowthDays { get; private set; }
+
+        private GrowthPlan PlanGrowth(float days, float demand)
+        {
+            float available = Mathf.Max(0f, Biomass + BiomassDailyRate * days);
+            float capacityRequest = Mathf.Max(0f, CapacityBudget) * days;
+            float organRequest = Mathf.Min(Mathf.Max(0f, OrganBudget) * days, demand);
+            float requested = capacityRequest + organRequest;
+            float spendable = Mathf.Max(0f, available - ReserveAmount);
+            if (requested <= 0f || spendable <= 0f) return new GrowthPlan(available, 0f, 0f);
+            float reserveExpansion = Mathf.Clamp01(ReserveFraction) * capacityRequest / CapacityUnitCost(BiomassCapacity);
+            float scale = Mathf.Min(1f, spendable / (requested + reserveExpansion));
+            return new GrowthPlan(available, capacityRequest * scale, organRequest * scale);
+        }
+
+        public const float ForecastDays = 2500f / 60000f;
+        public GrowthPlan ForecastGrowth()
+        {
+            float demand = 0f;
+            foreach (var c in Candidates(ForecastDays)) demand += c.Demand;
+            return PlanGrowth(ForecastDays, demand);
+        }
+
+        // Approximate the new capacity without mutating saved state, including band crossings.
+        private float ForecastCapacity(float budget)
+        {
+            float cap = BiomassCapacity;
+            while (budget > 0.00001f)
+            {
+                float unit = CapacityUnitCost(cap);
+                float next = NextCapacityBand(cap);
+                if (next <= cap || unit <= 0f) break;
+                float increased = Mathf.Min(next - cap, budget / unit);
+                float old = cap;
+                cap = Mathf.Min(next, old + increased);
+                float used = (cap - old) * unit;
+                if (used <= 0f) break;
+                budget = Mathf.Max(0f, budget - used);
+            }
+            return cap;
+        }
+
+        public float ForecastStockRate(GrowthPlan plan)
+        {
+            float cap = ForecastCapacity(plan.Capacity);
+            return (Mathf.Clamp(plan.Available - plan.Capacity - plan.Organ, 0f, cap) - Biomass) / ForecastDays;
+        }
+
         private void AdvanceGrowth(float days)
         {
             // Passive adaptation can accumulate even if investment and priorities are zero.
@@ -223,25 +284,16 @@ namespace AdaptiveExperiment
                 int key = PartKey(part);
                 naturalPotential[key] = Mathf.Min(1f, Potential(part) + PassiveEfficiencyPerDay * days);
             }
-            // Pay upkeep before voluntary growth; don't discard new production at full stock until after investment.
-            float available = Mathf.Max(0f, Biomass + BiomassDailyRate * days);
             var candidates = Candidates();
             float demand = 0f;
             foreach (var c in candidates) demand += c.Demand;
-            float capacityRequest = Mathf.Max(0f, CapacityBudget) * days;
-            float organRequest = Mathf.Min(Mathf.Max(0f, OrganBudget) * days, demand);
-            float requested = capacityRequest + organRequest;
-            float spendable = Mathf.Max(0f, available - ReserveAmount);
-            if (requested > 0f && spendable > 0f)
-            {
-                // Expansion raises the required reserve too. Current unit cost is a lower
-                // bound on all subsequent bands, so this protects the new reserve.
-                float reserveExpansion = Mathf.Clamp01(ReserveFraction) * capacityRequest / CapacityUnitCost(BiomassCapacity);
-                float scale = Mathf.Min(1f, spendable / (requested + reserveExpansion));
-                available -= InvestCapacity(capacityRequest * scale);
-                available -= InvestOrgans(candidates, organRequest * scale);
-            }
-            Biomass = Mathf.Clamp(available, 0f, BiomassCapacity);
+            var plan = PlanGrowth(days, demand);
+            float before = Biomass;
+            LastCapacitySpent = InvestCapacity(plan.Capacity);
+            LastOrganSpent = InvestOrgans(candidates, plan.Organ);
+            Biomass = Mathf.Clamp(plan.Available - LastCapacitySpent - LastOrganSpent, 0f, BiomassCapacity);
+            LastStockChange = Biomass - before;
+            LastGrowthDays = days;
         }
 
         private void ExposeGrowthData()
