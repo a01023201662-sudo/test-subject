@@ -188,6 +188,17 @@ namespace AdaptiveExperiment
             depth++;
             __state = true;
         }
+        // Direct callers (including the health card and its tooltips) bypass GetLevel.
+        // Never scale calculations that feed the raw capacity cache or nested workers.
+        [HarmonyPostfix, HarmonyPriority(Priority.Last)]
+        public static void Postfix(HediffSet __0, PawnCapacityDef __1, List<PawnCapacityUtility.CapacityImpactor> __2, ref float __result)
+        {
+            if (depth != 1 || CapacityGrowth.InProgress || __0 == null) return;
+            var core = CapacityGrowth.ApplyFactor(__0.pawn, __1, ref __result);
+            if (core != null && __2 != null)
+                __2.Add(new PawnCapacityUtility.CapacityImpactorGene { gene = core });
+        }
+
         [HarmonyFinalizer, HarmonyPriority(Priority.Last)]
         public static void Finalizer(bool __state)
         {
@@ -199,6 +210,7 @@ namespace AdaptiveExperiment
     public static class CapacityGrowth
     {
         [ThreadStatic] private static int depth;
+        public static bool InProgress => depth > 0;
 
         [HarmonyPrefix, HarmonyPriority(Priority.First)]
         public static void Prefix(out bool __state)
@@ -211,10 +223,20 @@ namespace AdaptiveExperiment
         [HarmonyPostfix, HarmonyPriority(Priority.Last)]
         public static void Postfix(Pawn ___pawn, PawnCapacityDef __0, ref float __result)
         {
-            if (depth != 1 || RawCapacityScope.Active || StartingGeneration.InProgress || __result <= 0f) return;
-            Gene_AdaptiveCore core = Gene_AdaptiveCore.Get(___pawn);
-            if (core == null || core.BypassPhysiology || core.AwaitingFirstSpawn || __0 == null) return;
-            __result *= Factor(___pawn, core, __0.defName);
+            if (depth != 1 || RawCapacityScope.Active) return;
+            ApplyFactor(___pawn, __0, ref __result);
+        }
+
+        // Shared output-only modifier. Both public entry points use exactly the same rule.
+        public static Gene_AdaptiveCore ApplyFactor(Pawn pawn, PawnCapacityDef capacity, ref float result)
+        {
+            if (StartingGeneration.InProgress || result <= 0f || capacity == null) return null;
+            Gene_AdaptiveCore core = Gene_AdaptiveCore.Get(pawn);
+            if (core == null || core.BypassPhysiology || core.AwaitingFirstSpawn) return null;
+            float factor = Factor(pawn, core, capacity.defName);
+            if (Mathf.Approximately(factor, 1f)) return null;
+            result *= factor;
+            return core;
         }
 
         [HarmonyFinalizer, HarmonyPriority(Priority.Last)]
