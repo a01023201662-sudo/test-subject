@@ -14,7 +14,7 @@ namespace AdaptiveExperiment
         {
             if (!NaturalAvailable(part)) return 0;
             float value = Efficiency(part);
-            return value >= 2f ? 4 : value >= 1.75f ? 3 : value >= 1.5f ? 2 : value >= 1.25f ? 1 : 0;
+            return value >= 2f - 0.00001f ? 4 : value >= 1.75f - 0.00001f ? 3 : value >= 1.5f - 0.00001f ? 2 : value >= 1.25f - 0.00001f ? 1 : 0;
         }
 
         public bool MilestonesEnabled => !BypassPhysiology && !AwaitingFirstSpawn
@@ -37,8 +37,9 @@ namespace AdaptiveExperiment
             return found;
         }
 
-        public float SkinTemperatureBonus => HasMilestone("Skin", 2) ? 10f : 0f;
-        public float SkinFlammabilityFactor => HasMilestone("Skin", 4) ? 0.25f : HasMilestone("Skin", 3) ? 0.5f : 1f;
+        public int SkinTier => SkinEfficiency >= 2f - 0.00001f ? 4 : SkinEfficiency >= 1.75f - 0.00001f ? 3 : SkinEfficiency >= 1.5f - 0.00001f ? 2 : SkinEfficiency >= 1.25f - 0.00001f ? 1 : 0;
+        public float SkinTemperatureBonus => MilestonesEnabled && SkinTier >= 2 ? 10f : 0f;
+        public float SkinFlammabilityFactor => !MilestonesEnabled ? 1f : SkinTier >= 4 ? 0.25f : SkinTier >= 3 ? 0.5f : 1f;
         public bool DarknessAdapted => HasMilestone("Eye", 2);
 
         // Only the named chronic conditions are prevented, through the game's
