@@ -137,6 +137,7 @@ namespace AdaptiveExperiment
             Scribe_Collections.Look(ref FusionGenes, "aeFusionGenes", LookMode.Value);
             Scribe_Collections.Look(ref UnlockedNodes, "aeUnlockedNodes", LookMode.Value);
             Scribe_Collections.Look(ref TranscendentXp, "aeTranscendentXp", LookMode.Value, LookMode.Value);
+            ExposeConstellations();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 InitializeBiomass();
@@ -176,6 +177,11 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(TranscendentBar));
             Apply(harmony, typeof(TranscendentTooltip));
             Apply(harmony, typeof(TranscendentQualityGuard));
+            Apply(harmony, typeof(ConstellationStatPatch));
+            Apply(harmony, typeof(StarMeleeMastery));
+            Apply(harmony, typeof(StarMeleeDamage));
+            Apply(harmony, typeof(StarBloodMist));
+            Apply(harmony, typeof(StarJointShot));
             Apply(harmony, typeof(AdaptNutrition));
             Apply(harmony, typeof(AdaptDamage));
             Apply(harmony, typeof(MilestoneStats));
