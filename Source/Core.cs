@@ -166,6 +166,9 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(ChronosFrame));
             Apply(harmony, typeof(ChronosWorldStep));
             Apply(harmony, typeof(ChronosVisuals));
+            Apply(harmony, typeof(DefenseNewHediff));
+            Apply(harmony, typeof(DefenseDiseaseChance));
+            if (ModsConfig.AnomalyActive) Apply(harmony, typeof(DefenseMetalhorror));
         }
         private static void Apply(Harmony h, Type type)
         {
