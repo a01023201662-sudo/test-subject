@@ -16,6 +16,7 @@ namespace AdaptiveExperiment
         public const float MaximumEfficiency = 2f;
         private Dictionary<int, float> organEfficiency = new Dictionary<int, float>();
         public bool BypassPhysiology;
+        public bool AwaitingFirstSpawn;
         public float Biomass;
         public int InvestedPoints;
         public List<string> FusionGenes = new List<string>();
@@ -53,6 +54,7 @@ namespace AdaptiveExperiment
             base.ExposeData();
             Scribe_Collections.Look(ref organEfficiency, "aeOrganEfficiency", LookMode.Value, LookMode.Value);
             Scribe_Values.Look(ref BypassPhysiology, "aeBypassPhysiology", false);
+            Scribe_Values.Look(ref AwaitingFirstSpawn, "aeAwaitingFirstSpawn", false);
             Scribe_Values.Look(ref Biomass, "aeBiomass", 0f);
             Scribe_Values.Look(ref InvestedPoints, "aeInvestedPoints", 0);
             Scribe_Collections.Look(ref FusionGenes, "aeFusionGenes", LookMode.Value);
@@ -77,6 +79,7 @@ namespace AdaptiveExperiment
             // Apply separately, so a compatibility failure is reported rather than masking other features.
             Apply(harmony, typeof(StartingGeneration));
             Apply(harmony, typeof(PartEfficiency));
+            Apply(harmony, typeof(FirstSpawn));
         }
         private static void Apply(Harmony h, Type type)
         {
@@ -88,14 +91,16 @@ namespace AdaptiveExperiment
     [HarmonyPatch(typeof(PawnGenerator), nameof(PawnGenerator.GeneratePawn), new Type[] { typeof(PawnGenerationRequest) })]
     public static class StartingGeneration
     {
+        [ThreadStatic] private static int generating;
+        public static bool InProgress => generating > 0;
         private static bool IsExperimentStarter(PawnGenerationRequest request)
             => request.Context == PawnGenerationContext.PlayerStarter && request.ForcedXenotype?.defName == "AE_Experiment";
 
         [HarmonyPrefix, HarmonyPriority(Priority.Last)]
         public static void Prefix(ref PawnGenerationRequest request, out bool __state)
         {
-            __state = IsExperimentStarter(request);
-            if (!__state) return;
+            __state = false;
+            if (!IsExperimentStarter(request)) return;
             // Use a child generation request before gear, age-specific traits and skills are generated.
             request = new PawnGenerationRequest(
                 kind: request.KindDef, faction: request.Faction, context: request.Context,
@@ -103,13 +108,19 @@ namespace AdaptiveExperiment
                 canGeneratePawnRelations: false, mustBeCapableOfViolence: false,
                 forceAddFreeWarmLayerIfNeeded: false, allowFood: false, allowAddictions: false,
                 fixedBiologicalAge: 3f, fixedChronologicalAge: 3f,
+                fixedIdeo: request.FixedIdeo, forceNoIdeo: request.ForceNoIdeo,
                 forcedXenotype: request.ForcedXenotype, developmentalStages: DevelopmentalStage.Child,
                 dontGiveWeapon: true, forceNoGear: true);
+            generating++;
+            __state = true;
         }
         [HarmonyPostfix]
         public static void Postfix(Pawn __result, bool __state)
         {
-            if (!__state || __result == null || Gene_AdaptiveCore.Get(__result) == null) return;
+            if (!__state || __result == null) return;
+            var core = Gene_AdaptiveCore.Get(__result);
+            if (core == null) return;
+            core.AwaitingFirstSpawn = true;
             if (__result.skills != null)
                 foreach (SkillRecord s in __result.skills.skills)
                 {
@@ -122,12 +133,30 @@ namespace AdaptiveExperiment
             __result.equipment?.DestroyAllEquipment();
             __result.inventory?.innerContainer.ClearAndDestroyContents();
         }
+        [HarmonyFinalizer]
+        public static void Finalizer(bool __state)
+        {
+            if (__state) generating--;
+        }
+    }
+
+    [HarmonyPatch(typeof(Pawn), nameof(Pawn.SpawnSetup))]
+    public static class FirstSpawn
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Pawn __instance)
+        {
+            var core = Gene_AdaptiveCore.Get(__instance);
+            if (core == null || !core.AwaitingFirstSpawn) return;
+            core.AwaitingFirstSpawn = false;
+            core.Refresh();
+        }
     }
 
     [HarmonyPatch]
     public static class PartEfficiency
     {
-        // Bind the 1.6 overload by its actual leading argument types; report API drift loudly.
+        // Bind the game overload by its actual leading argument types; report API drift loudly.
         public static MethodBase TargetMethod()
         {
             return typeof(PawnCapacityUtility).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
@@ -148,7 +177,7 @@ namespace AdaptiveExperiment
         {
             if (__0 == null || __1 == null || __result <= 0f) return;
             Gene_AdaptiveCore core = Gene_AdaptiveCore.Get(__0.pawn);
-            if (core == null || core.BypassPhysiology || !IsNatural(__0, __1)) return;
+            if (core == null || core.BypassPhysiology || core.AwaitingFirstSpawn || StartingGeneration.InProgress || !IsNatural(__0, __1)) return;
             __result *= core.Efficiency(__1);
         }
     }
