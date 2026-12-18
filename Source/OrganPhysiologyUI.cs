@@ -32,8 +32,8 @@ namespace AdaptiveExperiment
             list.Label($"간 200% · 강한 약물 중독·과다복용 면역: {(core.HardDrugDefense ? "활성" : "미활성")}");
             list.Label("약물 내성·기존 중독·기타 부작용·루시페륨 의존성은 유지.");
             list.GapLine();
-            list.Label($"자연 골격 평균 {core.SkeletonEfficiency:P1} · 골격 최대 HP ×{core.SkeletonHpFactor:F2}");
-            list.Label("150%: ×1.25 / 200%: ×1.5. 결손·인공 골격은 평균에서 제외.");
+            list.Label($"골격 평균 {core.SkeletonEfficiency:P1} · 골격 최대 HP ×{core.SkeletonHpFactor:F2}");
+            list.Label("150%: ×1.25 / 200%: ×1.5. 부위별 저장된 성장의 평균 기준.");
             foreach (var part in pawn.RaceProps.body.AllParts)
             {
                 if (part.def.defName != "Skull") continue;
