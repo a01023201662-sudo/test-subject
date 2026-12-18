@@ -7,7 +7,7 @@ namespace AdaptiveExperiment
 {
     public sealed class ITab_ExperimentGrowth : ITab
     {
-        public ITab_ExperimentGrowth() { size = new Vector2(380f, 275f); labelKey = "AE_GrowthTab"; }
+        public ITab_ExperimentGrowth() { size = new Vector2(380f, 310f); labelKey = "AE_GrowthTab"; }
         public override bool IsVisible => Gene_AdaptiveCore.Get(SelPawn) != null;
         protected override void FillTab()
         {
@@ -22,7 +22,9 @@ namespace AdaptiveExperiment
             list.Label("신체 성장: " + p.RaceProps.body.AllParts.Average(part => core.Efficiency(part)).ToString("P0") + " (평균 기본 효율)");
             list.Label("기술: " + (p.skills?.skills.Sum(s => s.Level) ?? 0) + " 레벨 합계");
             list.Label($"바이오매스: {core.Biomass:F1} / {core.BiomassCapacity:F0}");
-            list.Label($"대사 상태: {core.MetabolicCondition:P0} · 일일 순생성 {core.BiomassDailyRate:+0.0;-0.0;0.0}");
+            var plan = core.ForecastGrowth();
+            list.Label($"투자 전 순생성: {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
+            list.Label($"투자 후 예상 증감: {core.ForecastStockRate(plan):+0.00;-0.00;0.00}/일 환산");
             list.Label($"일일 투자 설정: 저장량 {core.CapacityBudget:F1} / 장기 {core.OrganBudget:F1}");
             if (list.ButtonText("상세 성장 정보")) Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
             list.End();
@@ -47,7 +49,7 @@ namespace AdaptiveExperiment
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, inRect.width, 36f), pawn.LabelShortCap + " · 성장 정보");
             Text.Font = GameFont.Small;
-            Widgets.Label(new Rect(0f, 36f, inRect.width - 190f, 30f), $"바이오매스 {core.Biomass:F1} / {core.BiomassCapacity:F1}  ·  순생성 {core.BiomassDailyRate:+0.0;-0.0;0.0}/일");
+            Widgets.Label(new Rect(0f, 36f, inRect.width - 190f, 30f), $"바이오매스 {core.Biomass:F1} / {core.BiomassCapacity:F1}  · 증감 {core.ForecastStockRate(core.ForecastGrowth()):+0.0;-0.0;0.0}/일");
             if (Widgets.ButtonText(new Rect(inRect.width - 184f, 36f, 184f, 30f), "바이오매스 투자 설정"))
                 Find.WindowStack.Add(new Dialog_BiomassAllocation(pawn));
             string[] tabs = { "신체", "기술", "유전자" };
@@ -118,7 +120,8 @@ namespace AdaptiveExperiment
             list.GapLine();
             list.Label($"바이오매스: {core.Biomass:F1} / {core.BiomassCapacity:F0}");
             list.Label($"대사 상태: {core.MetabolicCondition:P0}");
-            list.Label($"일일 순변화 (현재 상태 기준): {core.BiomassDailyRate:+0.0;-0.0;0.0}");
+            list.Label($"투자 전 순생성: {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
+            list.Label($"투자 후 예상 증감: {core.ForecastStockRate(core.ForecastGrowth()):+0.00;-0.00;0.00}/일 환산");
             list.Label("재생·각성 및 안정도 능력 보정은 후속 단계에서 활성화");
             if (Prefs.DevMode)
             {
@@ -132,7 +135,7 @@ namespace AdaptiveExperiment
     public sealed class Dialog_BiomassAllocation : Window
     {
         private readonly Pawn pawn;
-        public override Vector2 InitialSize => new Vector2(640f, 575f);
+        public override Vector2 InitialSize => new Vector2(690f, 690f);
         public Dialog_BiomassAllocation(Pawn pawn)
         {
             this.pawn = pawn;
@@ -164,7 +167,7 @@ namespace AdaptiveExperiment
             y += 28f;
             Widgets.Label(new Rect(0f, y, r.width, 28f), $"허기 {core.FoodFactor:P0}   수면 {core.RestFactor:P0}   무드 {core.MoodFactor:P0}   건강 {core.HealthFactor:P0}");
             y += 28f;
-            Widgets.Label(new Rect(0f, y, r.width, 28f), $"현재 생성 {core.DailyProduction:F2}   ·   유지비 차감 후 {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"현재 생성 {core.DailyProduction:F2}   ·   투자 전 순생성 {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
             y += 35f;
             core.CapacityBudget = BudgetRow(new Rect(0f, y, r.width, 30f), "최대량 성장", core.CapacityBudget);
             y += 36f;
@@ -178,10 +181,21 @@ namespace AdaptiveExperiment
             if (Widgets.ButtonText(new Rect(r.width - 64f, y, 62f, 28f), "0%"))
                 core.ReserveFraction = 0f;
             y += 36f;
+            var plan = core.ForecastGrowth();
+            float days = Gene_AdaptiveCore.ForecastDays;
             float planned = core.BiomassDailyRate - core.CapacityBudget - core.OrganBudget;
-            Widgets.Label(new Rect(0f, y, r.width, 28f), $"설정량 전부 집행 시 순변화 {planned:+0.00;-0.00;0.00}/일   ·   최대량 +1 비용 {Gene_AdaptiveCore.CapacityUnitCost(core.BiomassCapacity):F1}");
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"설정 전부 집행 시 {planned:+0.00;-0.00;0.00}/일   ·   최대량 +1 비용 {Gene_AdaptiveCore.CapacityUnitCost(core.BiomassCapacity):F1}");
+            y += 28f;
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"예상 실투자 (일 환산): 최대량 {plan.Capacity / days:F2} / 장기 {plan.Organ / days:F2}");
+            y += 28f;
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"투자 후 예상 저장량 증감: {core.ForecastStockRate(plan):+0.00;-0.00;0.00}/일 환산 (다음 1시간 기준)");
             y += 28f;
             Widgets.Label(new Rect(0f, y, r.width, 28f), $"현재 투자 가능한 장기 적응량 (비용 환산): {core.ReadyOrganCost:F2}");
+            y += 28f;
+            string actual = core.LastGrowthDays > 0f
+                ? $"직전 실제 소비: 최대량 {core.LastCapacitySpent:F3} / 장기 {core.LastOrganSpent:F3} · 보유량 증감 {core.LastStockChange:+0.000;-0.000;0.000}"
+                : "직전 실제 소비: 아직 계산 전 (게임 시간 진행 필요)";
+            Widgets.Label(new Rect(0f, y, r.width, 28f), actual);
             y += 28f;
             Widgets.Label(new Rect(0f, y, r.width, 54f), "투자량이 순생성보다 많으면 비축분을 사용합니다. 부족하면 두 투자를 비례 축소하며, 적응 부족으로 사용하지 못한 자원은 남깁니다.");
             y += 58f;
