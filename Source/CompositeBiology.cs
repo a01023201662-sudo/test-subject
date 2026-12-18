@@ -49,7 +49,10 @@ namespace AdaptiveExperiment
             get
             {
                 if(!MilestonesEnabled||SkinTier<4)return false;
-                foreach(var p in pawn.RaceProps.body.AllParts)if(OrganTier(p)<4)return false;
+                // Previously grown tissue retains its stored growth after loss; prostheses do not qualify.
+                // This preserves the earned repair discount when a mature limb is severed.
+                foreach(var p in pawn.RaceProps.body.AllParts)
+                    if(Efficiency(p)<2f-0.00001f||!PartEfficiency.IsNatural(pawn.health.hediffSet,p))return false;
                 return true;
             }
         }
@@ -68,8 +71,12 @@ namespace AdaptiveExperiment
             // amputations. This uses the native tending API, not HP restoration.
             var bleeding=pawn.health.hediffSet.hediffs.Where(h=>
                 (h is Hediff_Injury||h is Hediff_MissingPart)&&h.Bleeding&&h.TendableNow()&&!h.IsTended()).ToList();
+            int batch=0;
             foreach(var h in bleeding)
-                if(pawn.health.hediffSet.hediffs.Contains(h))h.Tended(quality,quality);
+                if(pawn.health.hediffSet.hediffs.Contains(h))
+                    // Native TendDuration adds +/-0.25 before clamping to maxQuality.
+                    // Set the input high enough to obtain the exact agreed quality.
+                    h.Tended(quality+.25f,quality,batch++);
         }
         public string ClotStatus=>ClotInterval==0?"잠김 · 심장·양쪽 폐 150% 필요":$"{ClotInterval/60f:F0}초마다 · 치료 품질 {ClotQuality:P0}";
     }
@@ -96,9 +103,10 @@ namespace AdaptiveExperiment
     {
         public static void Prefix(Pawn ___pawn,ref float __0,bool __2)
         {
-            if(__0<=0f||__2)return;
             var c=Gene_AdaptiveCore.Get(___pawn);
-            if(c!=null&&!c.PayingChronosHeat)__0*=c.ParallelHeatFactor;
+            if(c==null)return;
+            if(__0>0f&&!__2&&!c.PayingChronosHeat)__0*=c.ParallelHeatFactor;
+            else if(__0<0f&&__2)__0/=c.ParallelHeatFactor;
         }
     }
 
@@ -109,7 +117,7 @@ namespace AdaptiveExperiment
         {
             if(__1!=SkillDefOf.Crafting&&__1!=SkillDefOf.Construction)return;
             var c=Gene_AdaptiveCore.Get(__0);
-            if(c==null||__result>=QualityCategory.Legendary)return;
+            if(c==null||(int)__result>=(int)QualityCategory.Legendary)return;
             float bonus=c.PrecisionBonus;
             // Fractional grade is a probability of one additional quality level.
             // The native inspiration/role bonuses and legendary cap remain intact.
