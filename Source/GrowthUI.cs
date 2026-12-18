@@ -17,14 +17,14 @@ namespace AdaptiveExperiment
             Rect r = new Rect(12f, 12f, size.x - 24f, size.y - 24f);
             Listing_Standard list = new Listing_Standard();
             list.Begin(r);
-            list.Label("적응형 실패 실험체 · 신체 탐색 시험판");
+            list.Label("적응형 실패 실험체 · 조직재생 시험판");
             list.GapLine();
             list.Label("신체 성장: " + core.AverageGrowthEfficiency.ToString("P0") + " (평균 기본 효율)");
             list.Label("기술: " + (p.skills?.skills.Sum(s => s.Level) ?? 0) + " 레벨 합계");
             list.Label($"바이오매스: {core.Biomass:F1} / {core.BiomassCapacity:F0}");
             var plan = core.ForecastGrowth();
             list.Label($"투자 전 순생성: {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
-            list.Label($"투자 후 예상 증감: {core.ForecastStockRate(plan):+0.00;-0.00;0.00}/일 환산");
+            list.Label($"재생 제외 예상 증감: {core.ForecastStockRate(plan):+0.00;-0.00;0.00}/일 환산");
             list.Label($"일일 투자 설정: 저장량 {core.CapacityBudget:F1} / 장기 {core.OrganBudget:F1}");
             if (list.ButtonText("상세 성장 정보")) Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
             list.End();
@@ -181,6 +181,9 @@ namespace AdaptiveExperiment
             if (Widgets.ButtonText(new Rect(x, y, width, 28f), "기관 특수 효과 확인"))
                 Find.WindowStack.Add(new Dialog_OrganMilestones(pawn));
             y += 33f;
+            if (Widgets.ButtonText(new Rect(x, y, width, 28f), "심장 · 조직재생 관리"))
+                Find.WindowStack.Add(new Dialog_Regeneration(pawn));
+            y += 33f;
             if (Prefs.DevMode)
             {
                 if (Widgets.ButtonText(new Rect(x, y, width, 28f), core.BypassPhysiology ? "DEV: 생체 효율 다시 적용" : "DEV: 생체 효율 보정 해제"))
@@ -223,7 +226,7 @@ namespace AdaptiveExperiment
             list.Label($"대사 상태: {core.MetabolicCondition:P0}");
             list.Label($"투자 전 순생성: {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
             list.Label($"투자 후 예상 증감: {core.ForecastStockRate(core.ForecastGrowth()):+0.00;-0.00;0.00}/일 환산");
-            list.Label("재생·각성 및 안정도 능력 보정은 후속 단계에서 활성화");
+            list.Label("재생 소비는 심장 관리창에서 확인 · 각성 및 안정도 보정은 미구현");
             if (Prefs.DevMode)
             {
                 if (list.ButtonText("DEV: 바이오매스 +20")) core.DebugChangeBiomass(20f);
@@ -261,7 +264,7 @@ namespace AdaptiveExperiment
                     list.Label(def.label + " : " + (core.PreventsChronicCondition(name) ? "활성" : "미활성"));
             }
             list.GapLine();
-            list.Label("기존 질환 제거, 감염 면역, 예지안, 크로노스, 재생은 미구현.");
+            list.Label("심장 조직재생: 신체 탭의 재생 관리창 참조. 예지안·크로노스 미구현.");
             list.End();
         }
     }
@@ -321,7 +324,7 @@ namespace AdaptiveExperiment
             y += 28f;
             Widgets.Label(new Rect(0f, y, r.width, 28f), $"예상 실투자 (일 환산): 최대량 {plan.Capacity / days:F2} / 장기 {plan.Organ / days:F2}");
             y += 28f;
-            Widgets.Label(new Rect(0f, y, r.width, 28f), $"투자 후 예상 저장량 증감: {core.ForecastStockRate(plan):+0.00;-0.00;0.00}/일 환산 (다음 1시간 기준)");
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"재생 제외 예상 저장량 증감: {core.ForecastStockRate(plan):+0.00;-0.00;0.00}/일 환산 (다음 1시간 기준)");
             y += 28f;
             Widgets.Label(new Rect(0f, y, r.width, 28f), $"현재 투자 가능한 장기 적응량 (비용 환산): {core.ReadyOrganCost:F2}");
             y += 28f;
