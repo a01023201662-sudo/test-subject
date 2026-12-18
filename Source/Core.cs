@@ -51,6 +51,7 @@ namespace AdaptiveExperiment
             if (!Active || pawn == null || pawn.Dead || !pawn.Spawned || AwaitingFirstSpawn) return;
             InitializeBiomass();
             TickEmergency();
+            TickComposite(delta);
             TickChronos(delta);
             RefreshStabilityStats();
             biomassTicks += delta;
@@ -115,6 +116,9 @@ namespace AdaptiveExperiment
             pawn.health.hediffSet.DirtyCache();
             pawn.health.capacities.Notify_CapacityLevelsDirty();
             StatDefOf.MaxNutrition.Worker.ClearCacheForThing(pawn);
+            StatDefOf.PsychicEntropyGain.Worker.ClearCacheForThing(pawn);
+            StatDefOf.StaggerDurationFactor.Worker.ClearCacheForThing(pawn);
+            StatDefOf.MentalBreakThreshold.Worker.ClearCacheForThing(pawn);
             RefreshStabilityStats();
         }
         public override void ExposeData()
@@ -178,6 +182,11 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(BiomassStabilityStats));
             Apply(harmony, typeof(LiverAddiction));
             Apply(harmony, typeof(LiverOverdose));
+            Apply(harmony, typeof(CompositeStats));
+            Apply(harmony, typeof(CompositeQuality));
+            Apply(harmony, typeof(CompositeAge));
+            Apply(harmony, typeof(CompositeDetection));
+            if (ModsConfig.RoyaltyActive) Apply(harmony, typeof(CompositeUnscaledHeat));
             if (ModsConfig.AnomalyActive) Apply(harmony, typeof(DefenseMetalhorror));
         }
         private static void Apply(Harmony h, Type type)
