@@ -32,7 +32,7 @@ namespace AdaptiveExperiment
             Widgets.Label(new Rect(0f, 190f, r.width, 28f), "결손 재생 진행: " + core.RebuildStatus);
             Widgets.Label(new Rect(0f, 218f, r.width, 28f), "강제재생: " + (core.ForceRegenerationUnlocked ? "해금 · 아래 대상별 즉시 복원" : "잠김 (심장 200%)") + " · 일반 강제재생 쿨다운 없음");
             Widgets.Label(new Rect(0f, 246f, r.width, 28f), "비상재생: " + core.EmergencyStatus);
-            Widgets.Label(new Rect(0f, 274f, r.width, 28f), "비상: 매스 전량·허기 소모 → 60초 과충전 → 5일 대사위기 / 15일 대기");
+            Widgets.Label(new Rect(0f, 274f, r.width, 28f), "비상: 매스 전량·허기 소모 → 60초(1배속) 과충전 → 5일 대사위기 / 15일 대기");
             var injuries = pawn.health.hediffSet.hediffs.OfType<Hediff_Injury>().Where(core.CanHealInjury).ToList();
             var missing = pawn.health.hediffSet.GetMissingPartsCommonAncestors().Select(h => h.Part).Where(core.CanRestoreMissing).ToList();
             var outer = new Rect(0f, 306f, r.width, Mathf.Max(30f, r.height - 361f));
