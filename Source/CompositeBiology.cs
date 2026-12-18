@@ -133,26 +133,15 @@ namespace AdaptiveExperiment
         {if(Gene_AdaptiveCore.Get(___pawn)?.CompleteBody==true)__result=0f;}
     }
 
-    // Vanilla invisibility component: temporary forced visibility while a hostile
-    // target is inside an awake player's detector radius. No permanent removal
-    // of invisibility, fog bypass or guessed third-party mod hooks.
+    // The native visibility getter is also invoked by parallel pawn rendering.
+    // It must not enumerate map pawns, evaluate genes, or mutate shared state.
     [HarmonyPatch(typeof(HediffComp_Invisibility),"ForcedVisible",MethodType.Getter)]
     public static class CompositeDetection
     {
         [HarmonyPostfix]
         public static void Postfix(HediffComp_Invisibility __instance,ref bool __result)
         {
-            if(__result)return;
-            var target=__instance.parent.pawn;
-            if(target==null||!target.Spawned||target.Dead||target.Faction==Faction.OfPlayer)return;
-            foreach(var detector in target.Map.mapPawns.FreeColonistsSpawned)
-            {
-                if(detector.Dead||detector.Downed||!detector.Awake()||detector.Suspended||!detector.HostileTo(target))continue;
-                var core=Gene_AdaptiveCore.Get(detector);
-                if(core==null)continue;
-                int radius=core.SensoryRadius;
-                if(radius>0&&detector.Position.DistanceTo(target.Position)<=radius){__result=true;return;}
-            }
+            if(!__result)__result=CompositeDetectionCache.Contains(__instance);
         }
     }
 }
