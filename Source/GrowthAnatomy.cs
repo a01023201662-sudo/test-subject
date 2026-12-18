@@ -7,135 +7,128 @@ using Verse;
 
 namespace AdaptiveExperiment
 {
-    // Cached original anatomical masks. Rendering and hit-testing use the same
-    // geometry; only the tint changes when the pawn's growth changes.
+    // Independent authored PNG layers. The package contains the finished artwork;
+    // gameplay only loads/caches textures and tests their original alpha masks.
     internal static class GrowthAnatomy
     {
-        internal const int W=240,H=460;
+        internal const int W=480,H=920;
         internal sealed class Zone
         {
-            internal string Name,Def;
-            internal int Side;
-            internal Func<float,float,bool> Shape;
+            internal readonly string Name,Def;
+            internal readonly int Side;
+            internal string Key=>Def+"_"+Side;
             internal Texture2D Fill,Edge;
-            internal Zone(string name,string def,int side,Func<float,float,bool> shape)
-            { Name=name;Def=def;Side=side;Shape=shape; }
+            internal byte[] Alpha;
+            internal Rect Pixels;
+            internal bool Attempted;
+            internal Zone(string name,string def,int side=0){Name=name;Def=def;Side=side;}
         }
-        private static bool E(float x,float y,float a,float b,float w,float h)
-        {float dx=(x-a)/w,dy=(y-b)/h;return dx*dx+dy*dy<=1f;}
-        private static bool S(float x,float y,float a,float b,float c,float d,float r)
-        {float dx=c-a,dy=d-b,t=Mathf.Clamp01(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy));dx=x-a-t*dx;dy=y-b-t*dy;return dx*dx+dy*dy<=r*r;}
-        // All artwork is monochrome, with independent tintable silhouettes.
-        private static Func<float,float,bool> P(params float[] xy)
-        {
-            return (x,y)=>{
-                bool inside=false;
-                for(int i=0,j=xy.Length-2;i<xy.Length;j=i,i+=2)
-                    if((xy[i+1]>y)!=(xy[j+1]>y)&&x<(xy[j]-xy[i])*(y-xy[i+1])/(xy[j+1]-xy[i+1])+xy[i])inside=!inside;
-                return inside;
-            };
-        }
-        private static Func<float,float,bool> Mirror(Func<float,float,bool> shape)=> (x,y)=>shape(240-x,y);
-        private static readonly Func<float,float,bool> HeadShape=P(94,19,105,10,120,7,135,10,146,19,150,39,146,58,138,70,130,79,110,79,102,70,94,58,90,39);
-        private static readonly Func<float,float,bool> TorsoShape=P(106,78,134,78,139,92,166,99,178,116,173,144,160,175,157,201,166,228,151,249,120,239,89,249,74,228,83,201,80,175,67,144,62,116,74,99,101,92);
-        private static readonly Func<float,float,bool> RightArm=P(68,103,82,117,71,143,59,166,54,185,44,222,27,220,33,185,39,162,44,143,51,116);
-        private static readonly Func<float,float,bool> RightHand=P(27,218,44,222,45,233,49,246,45,250,38,238,37,259,33,263,30,247,28,267,24,268,23,248,19,263,15,261,17,243,12,251,9,247,17,230);
-        private static readonly Func<float,float,bool> RightLeg=P(77,226,119,236,118,272,109,307,105,331,108,348,103,382,97,423,76,423,75,390,68,357,72,330,68,296,68,261);
-        private static readonly Func<float,float,bool> RightFoot=P(76,420,97,420,101,438,94,447,60,447,56,442,62,435,73,430);
-        private static bool Body(float x,float y)=>HeadShape(x,y)||TorsoShape(x,y)||E(x,y,91,46,5,10)||E(x,y,149,46,5,10)
-            ||RightArm(x,y)||RightArm(240-x,y)||RightHand(x,y)||RightHand(240-x,y)
-            ||RightLeg(x,y)||RightLeg(240-x,y)||RightFoot(x,y)||RightFoot(240-x,y);
-        private static bool Bone(float x,float y,float ax,float ay,float bx,float by,float radius)
-            =>S(x,y,ax,ay,bx,by,radius)||E(x,y,ax,ay,radius*1.5f,radius*1.5f)||E(x,y,bx,by,radius*1.5f,radius*1.5f);
-        private static readonly Func<float,float,bool> RightLung=P(110,110,103,104,93,108,85,120,80,137,79,157,85,170,100,165,110,153,112,132);
-        private static readonly Func<float,float,bool> HeartShape=P(113,134,111,123,116,119,121,130,126,118,131,121,130,133,138,135,143,147,139,160,128,174,118,165,109,153,107,142);
-        private static readonly Func<float,float,bool> LiverShape=P(81,174,96,170,119,173,135,180,127,190,107,195,91,194,82,188);
-        private static readonly Func<float,float,bool> StomachShape=P(137,166,144,165,144,175,154,176,163,183,164,195,157,204,145,210,130,208,124,201,131,196,142,197,149,191,146,183,138,179);
-        private static readonly Func<float,float,bool> RightKidney=(x,y)=>E(x,y,91,207,9,15)&&!E(x,y,97,205,4,6);
-        private static readonly Func<float,float,bool> Gut=(x,y)=>E(x,y,120,226,25,15)&&(!E(x,y,120,226,19,9)||S(x,y,104,220,137,220,3)||S(x,y,103,231,134,231,3)||S(x,y,105,220,105,231,3)||S(x,y,135,220,135,231,3));
-        private static readonly Func<float,float,bool> BrainShape=(x,y)=>
-            (E(x,y,109,29,12,16)||E(x,y,131,29,12,16)||E(x,y,104,37,8,10)||E(x,y,136,37,8,10))
-            &&!(Math.Abs(x-120)<1.3f&&y<43)
-            &&!S(x,y,100,25,109,30,1.2f)&&!S(x,y,109,30,106,38,1.2f)
-            &&!S(x,y,140,25,131,30,1.2f)&&!S(x,y,131,30,134,38,1.2f);
-        private static readonly Zone Skin=new Zone("피부","Skin",0,Body);
+        private static readonly Zone Skin=new Zone("피부","Skin");
+        private static readonly Zone Bones=new Zone("골격","Skeleton");
         private static readonly Zone[] External={
-            Skin,new Zone("몸통","Torso",0,TorsoShape),new Zone("머리","Head",0,HeadShape),
-            new Zone("오른팔","Arm",2,RightArm),new Zone("왼팔","Arm",1,Mirror(RightArm)),
-            new Zone("오른손","Hand",2,RightHand),new Zone("왼손","Hand",1,Mirror(RightHand)),
-            new Zone("오른다리","Leg",2,RightLeg),new Zone("왼다리","Leg",1,Mirror(RightLeg)),
-            new Zone("오른발","Foot",2,RightFoot),new Zone("왼발","Foot",1,Mirror(RightFoot))
+            Skin,new Zone("몸통","Torso"),new Zone("머리","Head"),
+            new Zone("오른팔","Arm",2),new Zone("왼팔","Arm",1),
+            new Zone("오른손","Hand",2),new Zone("왼손","Hand",1),
+            new Zone("오른다리","Leg",2),new Zone("왼다리","Leg",1),
+            new Zone("오른발","Foot",2),new Zone("왼발","Foot",1)
         };
-        private static readonly Func<float,float,bool> Skull=(x,y)=>
-            (HeadShape(x,y)&&!(E(x,y,120,31,21,22)||E(x,y,109,48,9,7)||E(x,y,131,48,9,7)||E(x,y,120,57,5,7)))&&y<64;
-        private static readonly Func<float,float,bool> Ribs=(x,y)=>{
-            if(y<99||y>170)return false;
-            for(int i=0;i<6;i++){
-                float cy=111+i*9,rx=35-i*1.8f;
-                if(E(x,y,120,cy,rx,14)&&!E(x,y,120,cy,rx-2.8f,10.8f)&&y>=cy-4&&Math.Abs(x-120)>5)return true;
-            }
-            return false;
-        };
-        private static readonly Func<float,float,bool> Spine=(x,y)=>S(x,y,120,82,120,222,4)&&((int)y%9<6);
-        private static readonly Func<float,float,bool> Pelvis=(x,y)=>
-            (E(x,y,101,222,22,17)||E(x,y,139,222,22,17)||S(x,y,102,237,138,237,5))
-            &&!E(x,y,100,228,8,6)&&!E(x,y,140,228,8,6);
-        private static readonly Zone Bones=new Zone("골격","Skeleton",0,(x,y)=>false);
         private static readonly Zone[] Skeletal={
-            new Zone("두개골","Skull",0,Skull),new Zone("척추","Spine",0,Spine),
-            new Zone("늑골","Rib",0,Ribs),new Zone("골반","Pelvis",0,Pelvis),
-            new Zone("오른쇄골","Clavicle",2,(x,y)=>Bone(x,y,119,98,76,109,3)),
-            new Zone("왼쇄골","Clavicle",1,(x,y)=>Bone(240-x,y,119,98,76,109,3)),
-            new Zone("오른상완골","Humerus",2,(x,y)=>Bone(x,y,66,119,48,164,4)),
-            new Zone("왼상완골","Humerus",1,(x,y)=>Bone(240-x,y,66,119,48,164,4)),
-            new Zone("오른요골","Radius",2,(x,y)=>Bone(x,y,43,173,29,220,2.8f)),
-            new Zone("왼요골","Radius",1,(x,y)=>Bone(240-x,y,43,173,29,220,2.8f)),
-            new Zone("오른척골","Ulna",2,(x,y)=>Bone(x,y,50,173,36,221,2.5f)),
-            new Zone("왼척골","Ulna",1,(x,y)=>Bone(240-x,y,50,173,36,221,2.5f)),
-            new Zone("오른대퇴골","Femur",2,(x,y)=>Bone(x,y,98,247,89,327,6)),
-            new Zone("왼대퇴골","Femur",1,(x,y)=>Bone(240-x,y,98,247,89,327,6)),
-            new Zone("오른경골","Tibia",2,(x,y)=>Bone(x,y,88,341,88,419,4.5f)),
-            new Zone("왼경골","Tibia",1,(x,y)=>Bone(240-x,y,88,341,88,419,4.5f)),
-            new Zone("오른비골","Fibula",2,(x,y)=>Bone(x,y,76,344,81,416,2.4f)),
-            new Zone("왼비골","Fibula",1,(x,y)=>Bone(240-x,y,76,344,81,416,2.4f))
+            new Zone("두개골","Skull"),new Zone("척추","Spine"),
+            new Zone("늑골","Rib"),new Zone("골반","Pelvis"),
+            new Zone("오른쇄골","Clavicle",2),new Zone("왼쇄골","Clavicle",1),
+            new Zone("오른상완골","Humerus",2),new Zone("왼상완골","Humerus",1),
+            new Zone("오른요골","Radius",2),new Zone("왼요골","Radius",1),
+            new Zone("오른척골","Ulna",2),new Zone("왼척골","Ulna",1),
+            new Zone("오른대퇴골","Femur",2),new Zone("왼대퇴골","Femur",1),
+            new Zone("오른경골","Tibia",2),new Zone("왼경골","Tibia",1),
+            new Zone("오른비골","Fibula",2),new Zone("왼비골","Fibula",1)
         };
         private static readonly Zone[] Organs={
-            new Zone("오른폐","Lung",2,RightLung),new Zone("왼폐","Lung",1,Mirror(RightLung)),
-            new Zone("심장","Heart",0,HeartShape),new Zone("간","Liver",0,LiverShape),
-            new Zone("위","Stomach",0,StomachShape),new Zone("오른신장","Kidney",2,RightKidney),
-            new Zone("왼신장","Kidney",1,Mirror(RightKidney)),new Zone("장","Intestines",0,Gut),
-            new Zone("뇌","Brain",0,BrainShape),new Zone("오른귀","Ear",2,(x,y)=>E(x,y,91,46,5,10)),
-            new Zone("왼귀","Ear",1,(x,y)=>E(x,y,149,46,5,10)),
-            new Zone("오른눈","Eye",2,(x,y)=>E(x,y,109,48,7,4)),new Zone("왼눈","Eye",1,(x,y)=>E(x,y,131,48,7,4)),
-            new Zone("코","Nose",0,P(120,50,115,61,125,61)),new Zone("턱","Jaw",0,P(103,65,110,73,130,73,137,65,134,76,127,81,113,81,106,76))
+            new Zone("오른폐","Lung",2),new Zone("왼폐","Lung",1),
+            new Zone("심장","Heart"),new Zone("간","Liver"),new Zone("위","Stomach"),
+            new Zone("오른신장","Kidney",2),new Zone("왼신장","Kidney",1),new Zone("장","Intestines"),
+            new Zone("뇌","Brain"),new Zone("오른귀","Ear",2),new Zone("왼귀","Ear",1),
+            new Zone("오른눈","Eye",2),new Zone("왼눈","Eye",1),new Zone("코","Nose"),new Zone("턱","Jaw")
         };
         private static readonly Zone[] Zones=External.Concat(Skeletal).Concat(Organs).ToArray();
+        private static readonly Zone[] SkeletonOrder=External.Concat(Organs).Concat(Skeletal).ToArray();
+        private static Dictionary<string,Rect> manifest;
+        private static string directory;
+        private static bool manifestAttempted;
+        private static void LoadManifest()
+        {
+            if(manifestAttempted)return;
+            manifestAttempted=true;
+            manifest=new Dictionary<string,Rect>();
+            try
+            {
+                var mod=LoadedModManager.RunningModsListForReading.FirstOrDefault(m=>
+                    string.Equals(m.PackageIdPlayerFacing,"yj.adaptiveexperiment",StringComparison.OrdinalIgnoreCase));
+                if(mod==null)throw new InvalidOperationException("Adaptive Experiment content pack unavailable");
+                directory=System.IO.Path.Combine(mod.RootDir,"1.7","AnatomyArt");
+                if(!System.IO.Directory.Exists(directory))directory=System.IO.Path.Combine(mod.RootDir,"AnatomyArt");
+                foreach(string line in System.IO.File.ReadAllLines(System.IO.Path.Combine(directory,"manifest.tsv")))
+                {
+                    var t=line.Split('\t');if(t.Length!=5)continue;
+                    manifest[t[0]]=new Rect(int.Parse(t[1]),int.Parse(t[2]),int.Parse(t[3]),int.Parse(t[4]));
+                }
+            }
+            catch(Exception e){Log.Error("[AE] Anatomy artwork manifest: "+e.Message);}
+        }
+        private static Texture2D LoadTexture(string name)
+        {
+            var tex=new Texture2D(2,2,TextureFormat.RGBA32,false);
+            try
+            {
+                if(!tex.LoadImage(System.IO.File.ReadAllBytes(System.IO.Path.Combine(directory,name+".png"))))
+                    throw new InvalidOperationException("Invalid PNG: "+name);
+                tex.name="AE_Anatomy_"+name;tex.filterMode=FilterMode.Bilinear;tex.wrapMode=TextureWrapMode.Clamp;
+                return tex;
+            }
+            catch{UnityEngine.Object.Destroy(tex);throw;}
+        }
+        private static bool Build(Zone z)
+        {
+            if(z==null)return false;
+            if(z.Attempted)return z.Fill!=null&&z.Alpha!=null&&z.Edge!=null;
+            z.Attempted=true;LoadManifest();
+            if(!manifest.TryGetValue(z.Key,out z.Pixels))return false;
+            try
+            {
+                z.Fill=LoadTexture(z.Key);
+                z.Edge=LoadTexture(z.Key+"_edge");
+                int w=z.Fill.width,h=z.Fill.height;
+                if(w!=(int)z.Pixels.width||h!=(int)z.Pixels.height||z.Edge.width!=w||z.Edge.height!=h)
+                    throw new InvalidOperationException("Artwork dimensions mismatch: "+z.Key);
+                var pixels=z.Fill.GetPixels32();
+                z.Alpha=new byte[pixels.Length];
+                for(int i=0;i<pixels.Length;i++)z.Alpha[i]=pixels[i].a;
+                z.Fill.Apply(false,true);z.Edge.Apply(false,true);
+                return true;
+            }
+            catch(Exception e){Log.Error("[AE] Anatomy layer "+z.Key+": "+e.Message);return false;}
+        }
         internal static Rect Fit(Rect area)
         {float w=Mathf.Min(area.width,area.height*W/H),h=w*H/W;return new Rect(area.center.x-w/2f,area.center.y-h/2f,w,h);}
-        private static void Build(Zone z)
+        private static Rect LayerRect(Rect r,Zone z)=>new Rect(r.x+z.Pixels.x*r.width/W,r.y+z.Pixels.y*r.height/H,z.Pixels.width*r.width/W,z.Pixels.height*r.height/H);
+        private static bool HasAlpha(Zone z,float x,float y)
         {
-            if(z.Fill!=null)return;
-            var fill=new Color32[W*H];var edge=new Color32[W*H];
-            for(int y=0;y<H;y++)for(int x=0;x<W;x++)
-            {
-                if(!z.Shape(x,y))continue;
-                int i=(H-1-y)*W+x;
-                bool border=!z.Shape(x-1,y)||!z.Shape(x+1,y)||!z.Shape(x,y-1)||!z.Shape(x,y+1);
-                byte shade=255;
-                fill[i]=new Color32(shade,shade,shade,255);
-                if(border)edge[i]=new Color32(255,255,255,255);
-            }
-            z.Fill=new Texture2D(W,H,TextureFormat.RGBA32,false);z.Fill.SetPixels32(fill);z.Fill.Apply(false,true);
-            z.Edge=new Texture2D(W,H,TextureFormat.RGBA32,false);z.Edge.SetPixels32(edge);z.Edge.Apply(false,true);
-            z.Fill.filterMode=FilterMode.Bilinear;z.Edge.filterMode=FilterMode.Bilinear;
+            if(!Build(z)||!z.Pixels.Contains(new Vector2(x,y)))return false;
+            int px=(int)(x-z.Pixels.x),py=(int)(y-z.Pixels.y),w=(int)z.Pixels.width,h=(int)z.Pixels.height;
+            return z.Alpha[(h-1-py)*w+px]>=64;
         }
-        private static IEnumerable<Zone> VisibleZones(bool skeleton)
-            =>skeleton?External.Concat(Organs).Concat(Skeletal):Zones;
+        private static Zone[] VisibleZones(bool skeleton)=>skeleton?SkeletonOrder:Zones;
         internal static Zone Hit(Rect r,Vector2 p,bool skeleton,Pawn pawn)
         {
-            if(!r.Contains(p))return null;
+            if(!r.Contains(p)||r.width<=0||r.height<=0)return null;
             float x=(p.x-r.x)/r.width*W,y=(p.y-r.y)/r.height*H;
-            return VisibleZones(skeleton).Reverse().FirstOrDefault(z=>z.Shape(x,y)&&(z==Skin||Part(pawn,z)!=null));
+            var zones=VisibleZones(skeleton);
+            for(int i=zones.Length-1;i>=0;i--)
+            {
+                var z=zones[i];
+                if((z==Skin||Part(pawn,z)!=null)&&HasAlpha(z,x,y))return z;
+            }
+            return null;
         }
         internal static Zone ZoneFor(Pawn p,BodyPartRecord part)
             =>part==null?null:Zones.FirstOrDefault(z=>Part(p,z)==part);
@@ -177,18 +170,19 @@ namespace AdaptiveExperiment
             try{
                 foreach(var z in VisibleZones(skeleton))
                 {
-                    Build(z);
+                    if(!Build(z))continue;
                     string status=Status(p,z);
                     Color col=status=="결손"?new Color(.5f,.19f,.22f):status=="의체"?new Color(.64f,.57f,.79f):GrowthColor(Efficiency(p,c,z));
                     if(z==Skin)col=Color.Lerp(col,new Color(.10f,.14f,.19f),.4f);
                     else if(Part(p,z)==null)col=new Color(.20f,.26f,.30f);
                     if(skeleton&&z!=Skin&&!Skeletal.Contains(z))col=Color.Lerp(col,new Color(.13f,.16f,.20f),.72f);
-                    GUI.color=col;GUI.DrawTexture(r,z.Fill);
-                    GUI.color=new Color(.08f,.13f,.18f,.85f);GUI.DrawTexture(r,z.Edge);
+                    Rect layer=LayerRect(r,z);
+                    GUI.color=col;GUI.DrawTexture(layer,z.Fill);
+                    GUI.color=z==Skin?new Color(.49f,.65f,.70f,.9f):new Color(.08f,.13f,.18f,.80f);GUI.DrawTexture(layer,z.Edge);
                 }
                 
-                if(pin!=null){Build(pin);GUI.color=GrowthTheme.Teal;GUI.DrawTexture(r,pin.Edge);}
-                if(hover!=null){Build(hover);GUI.color=Color.white;GUI.DrawTexture(r,hover.Edge);}
+                if(Build(pin)){GUI.color=GrowthTheme.Teal;GUI.DrawTexture(LayerRect(r,pin),pin.Edge);}
+                if(Build(hover)){GUI.color=Color.white;GUI.DrawTexture(LayerRect(r,hover),hover.Edge);}
             }finally{GUI.color=old;}
         }
     }
