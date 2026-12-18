@@ -109,7 +109,7 @@ namespace AdaptiveExperiment
                 int cols=view.width>=520f?2:1;
                 float cw=(view.width-(cols-1)*8f)/cols;
                 Heading(new Rect(0f,0f,view.width,30f),"기술 성장");
-                GrowthTheme.Label(new Rect(0f,32f,view.width,25f),$"훈련 레벨 합계 {c.TotalTrainedSkillLevels}/360 · 별자리 포인트 {c.AvailableConstellationPoints}/{c.TotalConstellationPoints} (투자 미구현)",GrowthTheme.Muted);
+                GrowthTheme.Label(new Rect(0f,32f,view.width,25f),$"훈련 레벨 합계 {c.TotalTrainedSkillLevels}/360 · 별자리 포인트 {c.AvailableConstellationPoints}/{c.TotalConstellationPoints}",GrowthTheme.Muted);
                 GrowthTheme.Label(new Rect(0f,58f,view.width,25f),"20 이후: 정상 경험치의 1% · 일일 포화 및 기술 감쇠 없음",GrowthTheme.Muted);
                 for(int i=0;i<count;i++)
                 {
@@ -132,7 +132,7 @@ namespace AdaptiveExperiment
                         if(GrowthTheme.Button(new Rect(inner.x+2f*(bw+2f),inner.y+63f,bw,19f),"XP +100",false,level>=20&&level<30))skill.Learn(10000f,true,true);
                     }
                 }
-                GrowthTheme.Label(new Rect(0f,95f+Mathf.CeilToInt(count/(float)cols)*100f,view.width,28f),"훈련 레벨 5당 1P · 적성 보너스 제외 · 별자리 투자 후속 구현",GrowthTheme.Muted);
+                GrowthTheme.Label(new Rect(0f,95f+Mathf.CeilToInt(count/(float)cols)*100f,view.width,28f),"훈련 레벨 5당 1P · 적성 보너스 제외 · 별자리 탭에서 투자",GrowthTheme.Muted);
             }
             Widgets.EndScrollView();
         }
