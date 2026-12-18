@@ -1,5 +1,5 @@
 
-name: Build Adaptive Experiment
+name: Build Adaptive Experiment (RimWorld 1.7)
 
 on:
   workflow_dispatch:
@@ -18,7 +18,13 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
+
+      - name: Prepare 1.7 content
+        shell: pwsh
+        run: |
+          if (Test-Path AdaptiveExperiment/1.7) { throw 'Unexpected existing 1.7 content directory' }
+          Move-Item AdaptiveExperiment/1.6 AdaptiveExperiment/1.7
 
       - name: Build DLL
         run: dotnet build Source/AdaptiveExperiment.csproj -c Release
@@ -26,13 +32,13 @@ jobs:
       - name: Package Mod
         shell: pwsh
         run: |
-          $dll = 'AdaptiveExperiment/1.6/Assemblies/YJ.AdaptiveExperiment.dll'
+          $dll = 'AdaptiveExperiment/1.7/Assemblies/YJ.AdaptiveExperiment.dll'
 
           if (!(Test-Path $dll)) {
             throw 'Missing compiled mod DLL'
           }
 
-          Get-ChildItem AdaptiveExperiment/1.6/Assemblies -File |
+          Get-ChildItem AdaptiveExperiment/1.7/Assemblies -File |
             Where-Object { $_.Name -ne 'YJ.AdaptiveExperiment.dll' } |
             Remove-Item -Force
 
