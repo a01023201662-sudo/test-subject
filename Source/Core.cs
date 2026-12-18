@@ -50,6 +50,7 @@ namespace AdaptiveExperiment
             base.TickInterval(delta);
             if (!Active || pawn == null || pawn.Dead || !pawn.Spawned || AwaitingFirstSpawn) return;
             InitializeBiomass();
+            NormalizeTranscendentSkills();
             TickEmergency();
             TickComposite(delta);
             TickChronos(delta);
@@ -163,6 +164,18 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(ChildWorkUnlock));
             Apply(harmony, typeof(AdaptMovement));
             Apply(harmony, typeof(AdaptLearning));
+            Apply(harmony, typeof(TranscendentLearn));
+            Apply(harmony, typeof(TranscendentRate));
+            Apply(harmony, typeof(TranscendentSaturation));
+            Apply(harmony, typeof(TranscendentLevelSetter));
+            Apply(harmony, typeof(TranscendentLevel));
+            Apply(harmony, typeof(TranscendentLevelUI));
+            Apply(harmony, typeof(TranscendentRequiredXP));
+            Apply(harmony, typeof(TranscendentTotalXP));
+            Apply(harmony, typeof(TranscendentDescriptor));
+            Apply(harmony, typeof(TranscendentBar));
+            Apply(harmony, typeof(TranscendentTooltip));
+            Apply(harmony, typeof(TranscendentQualityGuard));
             Apply(harmony, typeof(AdaptNutrition));
             Apply(harmony, typeof(AdaptDamage));
             Apply(harmony, typeof(MilestoneStats));
