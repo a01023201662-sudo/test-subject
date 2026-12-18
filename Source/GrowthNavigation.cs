@@ -111,7 +111,7 @@ namespace AdaptiveExperiment
                 finally{GUI.color=old;}
                 GrowthTheme.Label(node,(i+1).ToString(),owned?GrowthTheme.Teal:available?GrowthTheme.ReserveColor:GrowthTheme.Muted,TextAnchor.MiddleCenter);
                 if(Widgets.ButtonInvisible(node))selectedStar=i;
-                TooltipHandler.TipRegion(node,n.LabelCap+"\n"+n.description+"\n"+(owned?"투자 완료":available?"투자 가능":c.NodeBlockReason(n)));
+                TooltipHandler.TipRegion(node,n.LabelCap+"\n"+n.description+"\n"+(owned?"투자 완료":available?"투자 가능":c.NodeBlockReason(n))+(constellationGroup==1?"\n\n"+c.StarCombatStatus:""));
             }
             var detail=new Rect(inner.x,inner.yMax-detailH,inner.width,detailH);
             Widgets.DrawBoxSolid(detail,GrowthTheme.Track);
@@ -128,7 +128,10 @@ namespace AdaptiveExperiment
             foreach(var pre in selected.prerequisites)requirements+=(requirements==""?"":" / ")+pre.LabelCap;
             if(requirements=="")requirements="조건 미정";
             GrowthTheme.Label(new Rect(detail.x+7,detail.y+27,detail.width-14,22),requirements,GrowthTheme.Muted);
-            GrowthTheme.Label(new Rect(detail.x+7,detail.y+50,detail.width-14,Mathf.Max(18,detail.height-83)),selected.description,Color.white,TextAnchor.UpperLeft);
+            string desc=selected.description;
+            if(c.OwnsNode(selected)&&(selected.defName=="AE_Star_Melee_BloodMist"||selected.defName=="AE_Star_Melee_Desperate"))
+                desc=c.StarCombatStatus;
+            GrowthTheme.Label(new Rect(detail.x+7,detail.y+50,detail.width-14,Mathf.Max(18,detail.height-83)),desc,Color.white,TextAnchor.UpperLeft);
             Rect buy=new Rect(detail.x+7,detail.yMax-29,detail.width-14,24);
             if(GrowthTheme.Button(buy,reason==""?"1P 투자":reason,false,reason==""))c.InvestNode(selected);
         }
