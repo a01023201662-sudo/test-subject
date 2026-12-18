@@ -271,7 +271,7 @@ namespace AdaptiveExperiment
     public sealed class Dialog_BiomassAllocation : Window
     {
         private readonly Pawn pawn;
-        public override Vector2 InitialSize => new Vector2(690f, 690f);
+        public override Vector2 InitialSize => new Vector2(690f, Prefs.DevMode ? 760f : 690f);
         public Dialog_BiomassAllocation(Pawn pawn)
         {
             this.pawn = pawn;
@@ -337,6 +337,19 @@ namespace AdaptiveExperiment
             y += 58f;
             if (Widgets.ButtonText(new Rect(0f, y, r.width, 30f), "투자 중지 (두 투자량 0)"))
             { core.CapacityBudget = 0f; core.OrganBudget = 0f; }
+            if (Prefs.DevMode)
+            {
+                // Separate controls for capacity and stock; no resource costs in developer mode.
+                y += 36f;
+                float w = (r.width - 8f) / 3f;
+                if (Widgets.ButtonText(new Rect(0f, y, w, 28f), "DEV: 최대량 -1000")) core.DebugChangeBiomassCapacity(-1000f);
+                if (Widgets.ButtonText(new Rect(w + 4f, y, w, 28f), "DEV: 최대량 +1000")) core.DebugChangeBiomassCapacity(1000f);
+                if (Widgets.ButtonText(new Rect(2f * (w + 4f), y, w, 28f), "DEV: 최대량 +5000")) core.DebugChangeBiomassCapacity(5000f);
+                y += 32f;
+                if (Widgets.ButtonText(new Rect(0f, y, w, 28f), "DEV: 보유량 -1000")) core.DebugChangeBiomass(-1000f);
+                if (Widgets.ButtonText(new Rect(w + 4f, y, w, 28f), "DEV: 보유량 +1000")) core.DebugChangeBiomass(1000f);
+                if (Widgets.ButtonText(new Rect(2f * (w + 4f), y, w, 28f), "DEV: 최대량까지 충전")) core.DebugChangeBiomass(core.BiomassCapacity - core.Biomass);
+            }
         }
     }
 
