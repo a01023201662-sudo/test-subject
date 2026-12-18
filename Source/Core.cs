@@ -17,7 +17,75 @@ namespace AdaptiveExperiment
         private Dictionary<int, float> organEfficiency = new Dictionary<int, float>();
         public bool BypassPhysiology;
         public bool AwaitingFirstSpawn;
+        public const float InitialBiomass = 140f;
+        public const float InitialBiomassCapacity = 200f;
         public float Biomass;
+        public float BiomassCapacity = InitialBiomassCapacity;
+        private bool biomassInitialized;
+        private int biomassTicks;
+
+        public void InitializeBiomass()
+        {
+            if (biomassInitialized) return;
+            BiomassCapacity = InitialBiomassCapacity;
+            Biomass = InitialBiomass;
+            biomassInitialized = true;
+        }
+
+        // Trial balance only: food, rest, mood and actual injury/illness health.
+        // No use of scaled capacities here, so the initial 50% is not itself an illness.
+        public float MetabolicCondition
+        {
+            get
+            {
+                float food = pawn.needs?.food?.CurLevelPercentage ?? 1f;
+                float rest = pawn.needs?.rest?.CurLevelPercentage ?? 1f;
+                float mood = pawn.needs?.mood?.CurLevelPercentage ?? 1f;
+                float health = pawn.health?.summaryHealth?.SummaryHealthPercent ?? 1f;
+                return Mathf.Clamp01(0.4f * food + 0.25f * rest + 0.15f * mood + 0.2f * health);
+            }
+        }
+
+        public float BiomassDailyRate => 18f * MetabolicCondition - 6f;
+
+        public override void PostAdd()
+        {
+            base.PostAdd();
+            InitializeBiomass();
+            pawn.Notify_DisabledWorkTypesChanged();
+        }
+
+        public override void PostRemove()
+        {
+            base.PostRemove();
+            pawn.Notify_DisabledWorkTypesChanged();
+        }
+
+        public override void TickInterval(int delta)
+        {
+            base.TickInterval(delta);
+            if (!Active || pawn == null || pawn.Dead || !pawn.Spawned || AwaitingFirstSpawn) return;
+            InitializeBiomass();
+            biomassTicks += delta;
+            if (biomassTicks < 2500) return;
+            int elapsed = biomassTicks;
+            biomassTicks = 0;
+            Biomass = Mathf.Clamp(Biomass + BiomassDailyRate * elapsed / 60000f, 0f, BiomassCapacity);
+        }
+
+        public bool TrySpendBiomass(float amount)
+        {
+            InitializeBiomass();
+            if (float.IsNaN(amount) || float.IsInfinity(amount) || amount < 0f || amount > Biomass) return false;
+            Biomass -= amount;
+            return true;
+        }
+
+        public void DebugChangeBiomass(float delta)
+        {
+            InitializeBiomass();
+            Biomass = Mathf.Clamp(Biomass + delta, 0f, BiomassCapacity);
+        }
         public int InvestedPoints;
         public List<string> FusionGenes = new List<string>();
         public List<string> UnlockedNodes = new List<string>();
@@ -56,12 +124,18 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref BypassPhysiology, "aeBypassPhysiology", false);
             Scribe_Values.Look(ref AwaitingFirstSpawn, "aeAwaitingFirstSpawn", false);
             Scribe_Values.Look(ref Biomass, "aeBiomass", 0f);
+            Scribe_Values.Look(ref BiomassCapacity, "aeBiomassCapacity", InitialBiomassCapacity);
+            Scribe_Values.Look(ref biomassInitialized, "aeBiomassInitialized", false);
+            Scribe_Values.Look(ref biomassTicks, "aeBiomassTicks", 0);
             Scribe_Values.Look(ref InvestedPoints, "aeInvestedPoints", 0);
             Scribe_Collections.Look(ref FusionGenes, "aeFusionGenes", LookMode.Value);
             Scribe_Collections.Look(ref UnlockedNodes, "aeUnlockedNodes", LookMode.Value);
             Scribe_Collections.Look(ref TranscendentXp, "aeTranscendentXp", LookMode.Value, LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
+                InitializeBiomass();
+                BiomassCapacity = Mathf.Max(InitialBiomassCapacity, BiomassCapacity);
+                Biomass = Mathf.Clamp(Biomass, 0f, BiomassCapacity);
                 if (organEfficiency == null) organEfficiency = new Dictionary<int, float>();
                 if (FusionGenes == null) FusionGenes = new List<string>();
                 if (UnlockedNodes == null) UnlockedNodes = new List<string>();
@@ -81,6 +155,7 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(RawCapacityScope));
             Apply(harmony, typeof(CapacityGrowth));
             Apply(harmony, typeof(FirstSpawn));
+            Apply(harmony, typeof(ChildWorkUnlock));
         }
         private static void Apply(Harmony h, Type type)
         {
@@ -148,9 +223,27 @@ namespace AdaptiveExperiment
         public static void Postfix(Pawn __instance)
         {
             var core = Gene_AdaptiveCore.Get(__instance);
-            if (core == null || !core.AwaitingFirstSpawn) return;
-            core.AwaitingFirstSpawn = false;
-            core.Refresh();
+            if (core == null) return;
+            core.InitializeBiomass();
+            __instance.Notify_DisabledWorkTypesChanged();
+            if (core.AwaitingFirstSpawn)
+            {
+                core.AwaitingFirstSpawn = false;
+                core.Refresh();
+            }
+        }
+    }
+
+    // Only bypass the life-stage age restriction, not traits, injuries, genes or ideoligion.
+    [HarmonyPatch(typeof(LifeStageWorkSettings), nameof(LifeStageWorkSettings.IsDisabled))]
+    public static class ChildWorkUnlock
+    {
+        [HarmonyPostfix, HarmonyPriority(Priority.Last)]
+        public static void Postfix(Pawn pawn, ref bool __result)
+        {
+            if (__result && pawn != null && pawn.DevelopmentalStage == DevelopmentalStage.Child
+                && Gene_AdaptiveCore.Get(pawn) != null)
+                __result = false;
         }
     }
 
