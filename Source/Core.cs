@@ -116,7 +116,7 @@ namespace AdaptiveExperiment
             pawn.health.hediffSet.DirtyCache();
             pawn.health.capacities.Notify_CapacityLevelsDirty();
             StatDefOf.MaxNutrition.Worker.ClearCacheForThing(pawn);
-            StatDefOf.PsychicEntropyGain.Worker.ClearCacheForThing(pawn);
+            StatDefOf.PsychicEntropyGain?.Worker.ClearCacheForThing(pawn);
             StatDefOf.StaggerDurationFactor.Worker.ClearCacheForThing(pawn);
             StatDefOf.MentalBreakThreshold.Worker.ClearCacheForThing(pawn);
             RefreshStabilityStats();
