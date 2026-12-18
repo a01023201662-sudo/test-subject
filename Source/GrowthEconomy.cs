@@ -270,9 +270,9 @@ namespace AdaptiveExperiment
         public float LastStockChange { get; private set; }
         public float LastGrowthDays { get; private set; }
 
-        private GrowthPlan PlanGrowth(float days, float demand)
+        private GrowthPlan PlanGrowth(float days, float demand, float? afterRegeneration = null)
         {
-            float available = Mathf.Max(0f, Biomass + BiomassDailyRate * days);
+            float available = afterRegeneration ?? Mathf.Max(0f, Biomass + BiomassDailyRate * days);
             float capacityRequest = Mathf.Max(0f, CapacityBudget) * days;
             float organRequest = Mathf.Min(Mathf.Max(0f, OrganBudget) * days, demand);
             float requested = capacityRequest + organRequest;
@@ -322,8 +322,10 @@ namespace AdaptiveExperiment
             var candidates = Candidates();
             float demand = 0f;
             foreach (var c in candidates) demand += c.Demand;
-            var plan = PlanGrowth(days, demand);
             float before = Biomass;
+            float available = Mathf.Max(0f, Biomass + BiomassDailyRate * days);
+            available = RunRegeneration(available, days);
+            var plan = PlanGrowth(days, demand, available);
             LastCapacitySpent = InvestCapacity(plan.Capacity);
             LastOrganSpent = InvestOrgans(candidates, plan.Organ);
             Biomass = Mathf.Clamp(plan.Available - LastCapacitySpent - LastOrganSpent, 0f, BiomassCapacity);
@@ -342,6 +344,7 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref skinPotential, "aeSkinPotential", InitialEfficiency);
             Scribe_Values.Look(ref skinPriority, "aeSkinPriority", 2);
             ExposeActivityData();
+            ExposeRegenerationData();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 organPriorities ??= new Dictionary<int, int>();
