@@ -58,36 +58,18 @@ namespace AdaptiveExperiment
             GrowthTheme.Label(new Rect(panel.x,panel.y+76,panel.width,54),"융합 슬롯 · 각성 · 초월 인자: 후속 구현 예정",GrowthTheme.Muted);
             Widgets.EndScrollView();
         }
-        private int StarCount=>constellationGroup<2?13:constellationGroup==12?12:7;
         private int StarSkillLevel()
         {
             if(constellationGroup>=12||pawn.skills==null)return 0;
             foreach(var s in pawn.skills.skills)if(s.def.defName==StarSkills[constellationGroup])return s.levelInt;
             return 0;
         }
-        private static Vector2[] StarPositions(int count,Rect area)
-        {
-            // A central star surrounded by two staggered orbits. These are
-            // layout placeholders only, not finalized prerequisite links.
-            var p=new Vector2[count];
-            p[0]=area.center;
-            int inner=count==7?3:5;
-            float rx=area.width*.40f,ry=area.height*.39f;
-            for(int i=1;i<count;i++)
-            {
-                bool near=i<=inner;
-                int index=near?i-1:i-inner-1;
-                int total=near?inner:count-inner-1;
-                float angle=-Mathf.PI/2+2*Mathf.PI*index/Mathf.Max(1,total)+(near?0f:.3f);
-                float scale=near?.46f:1f;
-                p[i]=area.center+new Vector2(Mathf.Cos(angle)*rx*scale,Mathf.Sin(angle)*ry*scale);
-            }
-            return p;
-        }
         private void DrawConstellation(Rect r,Gene_AdaptiveCore c)
         {
             Heading(new Rect(r.x,r.y,r.width,28),"별자리");
-            GrowthTheme.Label(new Rect(r.x,r.y+30,r.width,27),$"가용 {c.AvailableConstellationPoints}P / 총 {c.TotalConstellationPoints}P  ·  사용 {c.InvestedPoints}P  ·  108개 노드 예정",GrowthTheme.Muted);
+            GrowthTheme.Label(new Rect(r.x,r.y+30,r.width-110,27),$"가용 {c.AvailableConstellationPoints}P / 총 {c.TotalConstellationPoints}P · 사용 {c.InvestedPoints}P",GrowthTheme.Muted);
+            if(Prefs.DevMode&&GrowthTheme.Button(new Rect(r.xMax-105,r.y+29,105,27),"DEV 초기화"))
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("별자리 투자 전체를 초기화할까요?",c.ResetConstellations));
             Rect area=new Rect(r.x,r.y+62,r.width,Mathf.Max(40,r.height-62));
             float listW=Mathf.Clamp(area.width*.20f,112f,185f);
             var list=new Rect(area.x,area.y,listW,area.height);
@@ -103,32 +85,52 @@ namespace AdaptiveExperiment
             GrowthTheme.PanelBox(main);
             var inner=main.ContractedBy(8);
             string level=constellationGroup==12?"복수 기술 연계":$"훈련 Lv. {StarSkillLevel()}/30";
-            GrowthTheme.Label(new Rect(inner.x,inner.y,inner.width,28),StarGroups[constellationGroup]+" 별자리  ·  "+level,GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
-            float detailH=78;
-            var graph=new Rect(inner.x,inner.y+32,inner.width,Mathf.Max(30,inner.height-40-detailH));
-            int count=StarCount;
-            var points=StarPositions(count,graph);
+            GrowthTheme.Label(new Rect(inner.x,inner.y,inner.width,28),StarGroups[constellationGroup]+" 별자리 · "+level,GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
+            var nodes=ConstellationCatalog.Group(constellationGroup);
+            float detailH=Mathf.Min(150f,inner.height*.42f);
+            var graph=new Rect(inner.x+8,inner.y+36,Mathf.Max(20,inner.width-16),Mathf.Max(30,inner.height-45-detailH));
+            var points=new Vector2[nodes.Count];
+            for(int i=0;i<nodes.Count;i++)
+                points[i]=new Vector2(graph.x+graph.width*Mathf.Clamp01(nodes[i].x),graph.y+graph.height*Mathf.Clamp01(nodes[i].y));
             if(Event.current.type==EventType.Repaint)
+                for(int i=0;i<nodes.Count;i++)
+                    foreach(var parent in nodes[i].prerequisites)
+                    {
+                        int j=nodes.IndexOf(parent);
+                        if(j>=0)Widgets.DrawLine(points[j],points[i],c.OwnsNode(parent)?GrowthTheme.Teal:GrowthTheme.Muted,1.5f);
+                    }
+            float size=Mathf.Clamp(Mathf.Min(graph.width/9f,graph.height/7f),18,36);
+            for(int i=0;i<nodes.Count;i++)
             {
-                for(int i=1;i<count;i++)
-                {
-                    int branch=i<=(count==7?3:5)?0:1+(i-(count==7?4:6))%(count==7?3:5);
-                    Widgets.DrawLine(points[branch],points[i],new Color(.25f,.37f,.44f),1.4f);
-                }
-            }
-            float size=Mathf.Clamp(Mathf.Min(graph.width/9f,graph.height/7f),19,40);
-            for(int i=0;i<count;i++)
-            {
-                var p=points[i];var node=new Rect(p.x-size/2,p.y-size/2,size,size);
-                bool selected=selectedStar==i;
-                if(GrowthTheme.Button(node,(i+1).ToString(),selected))selectedStar=i;
-                TooltipHandler.TipRegion(node,$"{StarGroups[constellationGroup]} 노드 {i+1:00} · 미정");
+                var n=nodes[i];var p=points[i];var node=new Rect(p.x-size/2,p.y-size/2,size,size);
+                bool owned=c.OwnsNode(n),available=c.NodeBlockReason(n)=="";
+                Color color=owned?new Color(.15f,.48f,.39f):available?new Color(.30f,.34f,.15f):n.implemented?GrowthTheme.Track:new Color(.13f,.15f,.18f);
+                Widgets.DrawBoxSolid(node,color);
+                var old=GUI.color;
+                try{GUI.color=selectedStar==i?Color.white:owned?GrowthTheme.Teal:available?GrowthTheme.ReserveColor:GrowthTheme.Muted;Widgets.DrawBox(node,selectedStar==i?2:1);}
+                finally{GUI.color=old;}
+                GrowthTheme.Label(node,(i+1).ToString(),owned?GrowthTheme.Teal:available?GrowthTheme.ReserveColor:GrowthTheme.Muted,TextAnchor.MiddleCenter);
+                if(Widgets.ButtonInvisible(node))selectedStar=i;
+                TooltipHandler.TipRegion(node,n.LabelCap+"\n"+n.description+"\n"+(owned?"투자 완료":available?"투자 가능":c.NodeBlockReason(n)));
             }
             var detail=new Rect(inner.x,inner.yMax-detailH,inner.width,detailH);
             Widgets.DrawBoxSolid(detail,GrowthTheme.Track);
-            GrowthTheme.Label(new Rect(detail.x+7,detail.y+2,detail.width-14,23),selectedStar<0?"노드를 선택하세요":$"{StarGroups[constellationGroup]} 노드 {selectedStar+1:00} · 1P 예정",GrowthTheme.Teal);
-            GrowthTheme.Label(new Rect(detail.x+7,detail.y+25,detail.width-14,23),"효과 · 기술 레벨 · 선행 조건은 후속 정의",GrowthTheme.Muted);
-            GrowthTheme.Label(new Rect(detail.x+7,detail.y+49,detail.width-14,25),"배치 미리보기 · 실제 투자 비활성",GrowthTheme.Warning);
+            if(selectedStar<0||selectedStar>=nodes.Count)
+            {
+                GrowthTheme.Label(detail.ContractedBy(7),"노드 선택 · 녹색: 투자 완료 / 노란색: 가능 / 회색: 잠김",GrowthTheme.Muted);
+                return;
+            }
+            var selected=nodes[selectedStar];
+            string reason=c.NodeBlockReason(selected);
+            GrowthTheme.Label(new Rect(detail.x+7,detail.y+2,detail.width-14,24),selected.LabelCap+" · "+selected.cost+"P",GrowthTheme.Teal);
+            string requirements="";
+            foreach(var req in selected.requirements)requirements+=(requirements==""?"":" / ")+req.skill.LabelCap+" "+req.level;
+            foreach(var pre in selected.prerequisites)requirements+=(requirements==""?"":" / ")+pre.LabelCap;
+            if(requirements=="")requirements="조건 미정";
+            GrowthTheme.Label(new Rect(detail.x+7,detail.y+27,detail.width-14,22),requirements,GrowthTheme.Muted);
+            GrowthTheme.Label(new Rect(detail.x+7,detail.y+50,detail.width-14,Mathf.Max(18,detail.height-83)),selected.description,Color.white,TextAnchor.UpperLeft);
+            Rect buy=new Rect(detail.x+7,detail.yMax-29,detail.width-14,24);
+            if(GrowthTheme.Button(buy,reason==""?"1P 투자":reason,false,reason==""))c.InvestNode(selected);
         }
     }
 }
