@@ -21,7 +21,7 @@
     <factionlessGenerationWeight>0</factionlessGenerationWeight>
     <genes><li>AE_AdaptiveCore</li></genes>
   </XenotypeDef>
-  <ScenarioDef>
+  <ScenarioDef ParentName="ScenarioBase">
     <defName>AE_ExperimentStart</defName>
     <label>버려진 실험체</label>
     <description>실패로 분류된 하나의 생명. 아무런 장비도, 식량도, 보호자도 없이 홀로 생존해야 한다.</description>
