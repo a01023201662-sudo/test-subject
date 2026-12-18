@@ -23,6 +23,23 @@ namespace AdaptiveExperiment
             try { GUI.color = color; Text.Font = font; Text.Anchor = anchor; Widgets.Label(rect, text); }
             finally { GUI.color = oldColor; Text.Font = oldFont; Text.Anchor = oldAnchor; }
         }
+        internal static bool Button(Rect r,string text,bool selected=false,bool enabled=true)
+        {
+            enabled=enabled&&GUI.enabled;
+            bool hover=enabled&&Mouse.IsOver(r);
+            Color bg=!enabled?new Color(.13f,.15f,.18f):selected?new Color(.15f,.34f,.33f):hover?new Color(.23f,.30f,.37f):Track;
+            Color accent=text.Contains("과충전")?Warning:text.Contains("크로노스")?Blue:Teal;
+            Widgets.DrawBoxSolid(r,bg);
+            var old=GUI.color;
+            try{GUI.color=!enabled?new Color(.25f,.28f,.31f):selected?accent:hover?accent:new Color(.34f,.40f,.46f);Widgets.DrawBox(r,selected?2:1);}
+            finally{GUI.color=old;}
+            Label(r,text,!enabled?Muted:selected?accent:Color.white,TextAnchor.MiddleCenter);
+            return enabled&&Widgets.ButtonInvisible(r);
+        }
+        internal static bool ListButton(Listing_Standard list,string text)
+        {
+            bool result=Button(list.GetRect(30f),text);list.Gap(3f);return result;
+        }
         internal static void PanelBox(Rect r)
         {
             Widgets.DrawBoxSolid(r, Panel);
