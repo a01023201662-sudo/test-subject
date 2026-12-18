@@ -63,6 +63,7 @@ namespace AdaptiveExperiment
         {
             if(s.levelInt<20){c.TranscendentXp.Remove(s.def.defName);return;}
             s.levelInt=Mathf.Clamp(s.levelInt,20,MaxLevel);
+            s.xpSinceMidnight=0f;
             float xp=Progress(s);
             c.TranscendentXp[s.def.defName]=xp;
             s.xpSinceLastLevel=xp;
@@ -153,8 +154,8 @@ namespace AdaptiveExperiment
             {
                 // No skill decay or daily XP counter at transcendence.
                 // ignoreLearnRate bypasses ordinary bonuses, not the 1% gate.
+                TranscendentSkills.Normalize(s,c);
                 if(__0>0f)TranscendentSkills.Add(s,c,__0*(__2?TranscendentSkills.GainFactor:s.LearnRateFactor(__1)));
-                else TranscendentSkills.Normalize(s,c);
                 return false;
             }
             if(__0<=0f)return true;
