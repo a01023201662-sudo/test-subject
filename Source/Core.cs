@@ -71,6 +71,15 @@ namespace AdaptiveExperiment
             InitializeBiomass();
             Biomass = Mathf.Clamp(Biomass + delta, 0f, BiomassCapacity);
         }
+        public void DebugChangeBiomassCapacity(float delta)
+        {
+            if (!Prefs.DevMode || !float.IsFinite(delta)) return;
+            InitializeBiomass();
+            float next = BiomassCapacity + delta;
+            if (!float.IsFinite(next)) return;
+            BiomassCapacity = Mathf.Max(InitialBiomassCapacity, next);
+            Biomass = Mathf.Clamp(Biomass, 0f, BiomassCapacity);
+        }
         public int InvestedPoints;
         public List<string> FusionGenes = new List<string>();
         public List<string> UnlockedNodes = new List<string>();
