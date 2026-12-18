@@ -52,6 +52,7 @@ namespace AdaptiveExperiment
             InitializeBiomass();
             TickEmergency();
             TickChronos(delta);
+            RefreshStabilityStats();
             biomassTicks += delta;
             if (biomassTicks < 2500) return;
             int elapsed = biomassTicks;
@@ -64,6 +65,7 @@ namespace AdaptiveExperiment
             InitializeBiomass();
             if (float.IsNaN(amount) || float.IsInfinity(amount) || amount < 0f || amount > Biomass) return false;
             Biomass -= amount;
+            RefreshStabilityStats();
             return true;
         }
 
@@ -71,6 +73,7 @@ namespace AdaptiveExperiment
         {
             InitializeBiomass();
             Biomass = Mathf.Clamp(Biomass + delta, 0f, BiomassCapacity);
+            RefreshStabilityStats();
         }
         public void DebugChangeBiomassCapacity(float delta)
         {
@@ -112,6 +115,7 @@ namespace AdaptiveExperiment
             pawn.health.hediffSet.DirtyCache();
             pawn.health.capacities.Notify_CapacityLevelsDirty();
             StatDefOf.MaxNutrition.Worker.ClearCacheForThing(pawn);
+            RefreshStabilityStats();
         }
         public override void ExposeData()
         {
@@ -171,7 +175,7 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(DefenseDiseaseChance));
             Apply(harmony, typeof(StomachCapacity));
             Apply(harmony, typeof(SkeletonHealth));
-            SkeletonHealth.InstallCallSites(harmony);
+            Apply(harmony, typeof(BiomassStabilityStats));
             Apply(harmony, typeof(LiverAddiction));
             Apply(harmony, typeof(LiverOverdose));
             if (ModsConfig.AnomalyActive) Apply(harmony, typeof(DefenseMetalhorror));
