@@ -9,5 +9,5 @@
     <li><packageId>Ludeon.RimWorld.Biotech</packageId><displayName>Biotech</displayName></li>
   </modDependencies>
   <loadAfter><li>brrainz.harmony</li><li>Ludeon.RimWorld.Biotech</li></loadAfter>
-  <description>적응형 실패 실험체 v0.5.1 — 신체 구역 탐색 UI 및 독립 피부 성장. 킨드레드 및 HAR 불필요. DLL 빌드 후 사용.</description>
+  <description>적응형 실패 실험체 v0.6.0 — 심장 조직재생 및 결손 복원 시험판. 킨드레드 및 HAR 불필요. DLL 빌드 후 사용.</description>
 </ModMetaData>
