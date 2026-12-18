@@ -240,7 +240,7 @@ namespace AdaptiveExperiment
     public sealed class Dialog_OrganMilestones : Window
     {
         private readonly Pawn pawn;
-        public override Vector2 InitialSize => new Vector2(620f, 580f);
+        public override Vector2 InitialSize => new Vector2(660f, 700f);
         public Dialog_OrganMilestones(Pawn pawn)
         {
             this.pawn = pawn;
@@ -257,13 +257,19 @@ namespace AdaptiveExperiment
             list.Label($"피부 150% · 적정 온도 범위 ±10도 : {(core.SkinTemperatureBonus > 0f ? "활성" : "미활성")}");
             list.Label($"피부 175/200% · 가연성 배율 : {core.SkinFlammabilityFactor:P0}");
             list.Label($"눈 150% · 유전자 기반 어둠 적응 : {(core.DarknessAdapted ? "활성" : "미활성")}");
-            list.Label("기관 200% · 다음 만성질환의 일반 발생 예방");
+            list.Label("기관 200% · 다음 만성질환의 신규 발생 예방");
             foreach (string name in new[] { "Asthma", "BadBack", "Cataract", "HearingLoss", "Dementia", "Alzheimers", "ArteryBlockage" })
             {
                 var def = DefDatabase<HediffDef>.GetNamedSilentFail(name);
                 if (def != null)
                     list.Label(def.label + " : " + (core.PreventsChronicCondition(name) ? "활성" : "미활성"));
             }
+            list.GapLine();
+            list.Label("생체방어 · 시험 해금 조건");
+            list.Label("간·양쪽 신장 175% · 기계입자 면역: " + (core.MechaniteDefense ? "활성" : "미활성"));
+            if (ModsConfig.AnomalyActive)
+                list.Label("간·양쪽 신장·심장·뇌 200% · 메탈호러 면역: " + (core.MetalhorrorDefense ? "활성" : "미활성"));
+            list.Label("기존 질환 제거 및 일반 감염 면역 없음.");
             list.GapLine();
             list.Label("심장 조직재생: 신체 탭의 재생 관리창 참조.");
             list.Label($"크로노스: 최대 ×{core.ChronosMaximum:F1} / 선택 ×{core.ChronosSelected:F1} · {(core.ChronosActive ? "활성" : "비활성")}");
