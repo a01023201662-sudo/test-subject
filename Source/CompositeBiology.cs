@@ -32,7 +32,7 @@ namespace AdaptiveExperiment
         public int SensoryTier=>CompositeTier("Eye","Ear","Nose","Tongue","Skin");
         public int ParallelTier=>CompositeTier("Brain","Spine");
         public int CirculationTier=>CompositeTier("Heart","Lung");
-        public int MetabolismTier=>CompositeTier("Stomach","Intestines","Liver","Kidney");
+        public int MetabolismTier=>CompositeTier("Stomach","Liver","Kidney");
         public int CoordinationTier=>CompositeTier("Skeleton","Spine","Arm","Leg");
         public int PrecisionTier=>CompositeTier("Brain","Eye","Hand");
         public int ResonanceTier=>CompositeTier("Brain","Ear","Tongue","Jaw");
