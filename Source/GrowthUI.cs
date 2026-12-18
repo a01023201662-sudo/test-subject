@@ -60,7 +60,7 @@ namespace AdaptiveExperiment
         }
         private void DrawBody(Rect r, Gene_AdaptiveCore core)
         {
-            Widgets.Label(new Rect(r.x, r.y, r.width, 30f), "자연 부위 성장 효율 · 부상/결손/의체 및 실제 능력치와 구분됨");
+            Widgets.Label(new Rect(r.x, r.y, r.width, 30f), "장기별 성장 효율 · 최종 신체 능력에 계통 평균을 1회 반영");
             float top = 36f;
             if (Prefs.DevMode)
             {
