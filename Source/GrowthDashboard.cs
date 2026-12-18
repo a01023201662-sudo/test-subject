@@ -148,13 +148,13 @@ namespace AdaptiveExperiment
             Line(new Rect(a.x,a.y+300f,a.width,26f),"현재 생성 / 일",c.DailyProduction.ToString("F2"));
             Line(new Rect(a.x,a.y+328f,a.width,26f),"유지비 / 일",c.DailyUpkeep.ToString("F2"));
             Line(new Rect(a.x,a.y+356f,a.width,26f),"투자 전 순생성",c.BiomassDailyRate.ToString("+0.00;-0.00;0.00"));
-            GrowthTheme.Label(new Rect(a.x,a.y+386f,a.width,36f),"흰 표시선 = 안정도 100% 기준",GrowthTheme.Muted);
+            GrowthTheme.Label(new Rect(a.x,a.y+386f,a.width,36f),"흰 선: 안정도 기준 / 노란 선: 최소 비축량",GrowthTheme.Muted);
 
             var b=Inner(new Rect(cols==2?w+8f:0f,cols==2?0f:494f,w,484f),"성장 투자");
             c.CapacityBudget=Budget(new Rect(b.x,b.y,b.width,58f),"저장량 성장",c.CapacityBudget);
             c.OrganBudget=Budget(new Rect(b.x,b.y+63f,b.width,58f),"기관 성장",c.OrganBudget);
             GrowthTheme.Label(new Rect(b.x,b.y+127f,b.width,26f),$"최소 비축 {c.ReserveFraction:P0} ({c.ReserveAmount:F1})",GrowthTheme.Muted);
-            c.ReserveFraction=Widgets.HorizontalSlider(new Rect(b.x,b.y+156f,b.width,23f),c.ReserveFraction,0f,1f,roundTo:.05f);
+            c.ReserveFraction=Widgets.HorizontalSlider(new Rect(b.x,b.y+156f,b.width,23f),c.ReserveFraction,0f,1f,roundTo:.01f);
             var plan=c.ForecastGrowth();float days=Gene_AdaptiveCore.ForecastDays;
             Line(new Rect(b.x,b.y+185f,b.width,25f),"실투자 / 일",$"{plan.Capacity/days:F1} / {plan.Organ/days:F1}");
             Line(new Rect(b.x,b.y+211f,b.width,25f),"예상 증감 / 일",c.ForecastStockRate(plan).ToString("+0.00;-0.00;0.00"));
