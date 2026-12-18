@@ -11,6 +11,66 @@ namespace AdaptiveExperiment
     public sealed partial class Gene_AdaptiveCore
     {
         public bool RegenerationRequested;
+        private int overchargeUntil, crisisUntil, emergencyReadyAt;
+        private bool crashPending;
+        public const int OverchargeTicks = 3600; // 60 real-time seconds at normal game speed
+        public const int CrisisTicks = 5 * 60000;
+        public const int EmergencyCooldownTicks = 15 * 60000;
+        public bool EmergencyOvercharge => MilestonesEnabled && overchargeUntil > GenTicks.TicksGame;
+        public bool MetabolicCrisis => MilestonesEnabled && GenTicks.TicksGame >= overchargeUntil && crisisUntil > GenTicks.TicksGame;
+        public bool EmergencyReady => ForceRegenerationUnlocked && GenTicks.TicksGame >= emergencyReadyAt;
+        public bool CanEmergency(float cost) => EmergencyReady && Biomass > 0f && cost > Biomass;
+        public string EmergencyStatus
+        {
+            get
+            {
+                int now = GenTicks.TicksGame;
+                if (EmergencyOvercharge) return $"과충전 {(overchargeUntil-now)/60f:F0}초";
+                if (MetabolicCrisis) return $"대사위기 {(crisisUntil-now)/60000f:F2}일";
+                if (emergencyReadyAt > now) return $"비상재생 대기 {(emergencyReadyAt-now)/60000f:F2}일";
+                return EmergencyReady ? "비상재생 가능 (비용 부족 시)" : "비상재생 잠김";
+            }
+        }
+        private void BeginEmergency()
+        {
+            Biomass = 0f;
+            RegenerationRequested = false;
+            int now = GenTicks.TicksGame;
+            overchargeUntil = now + OverchargeTicks;
+            crisisUntil = overchargeUntil + CrisisTicks;
+            emergencyReadyAt = now + EmergencyCooldownTicks;
+            crashPending = true;
+            if (pawn.needs?.food != null) pawn.needs.food.CurLevelPercentage = 0f;
+            var malnutrition = pawn.health.GetOrAddHediff(HediffDefOf.Malnutrition);
+            malnutrition.Severity = Mathf.Max(malnutrition.Severity, 0.1f);
+            Refresh();
+        }
+        private void TickEmergency()
+        {
+            if (!crashPending || GenTicks.TicksGame < overchargeUntil) return;
+            crashPending = false;
+            if (pawn.needs?.rest != null)
+                pawn.needs.rest.CurLevelPercentage = Mathf.Min(pawn.needs.rest.CurLevelPercentage, 0.30f);
+            Refresh();
+        }
+        public bool EmergencyHeal(Hediff_Injury injury)
+        {
+            if (!ForceRegenerationUnlocked || !CanHealInjury(injury) ||
+                !pawn.health.hediffSet.hediffs.Contains(injury) || !CanEmergency(injury.Severity * InjuryUnitCost(injury))) return false;
+            // Heal first, so an immediately applied metabolic penalty cannot prevent restoration.
+            HealInjury(injury, injury.Severity);
+            BeginEmergency();
+            return true;
+        }
+        public bool EmergencyRestore(BodyPartRecord part)
+        {
+            if (!ForceRegenerationUnlocked || !CanRestoreMissing(part) || !CanEmergency(MissingRemainingCost(part))) return false;
+            int oldPart = rebuildingPart; float oldPaid = rebuildPaid;
+            RestoreMissing(part);
+            if (oldPart != PartKey(part)) { rebuildingPart = oldPart; rebuildPaid = oldPaid; }
+            BeginEmergency();
+            return true;
+        }
         private int rebuildingPart = -1;
         private float rebuildPaid;
         public float LastRegenerationSpent { get; private set; }
@@ -59,7 +119,8 @@ namespace AdaptiveExperiment
                 case "Arm": return 2200f;
                 case "Leg": return 2500f;
                 case "Ear": case "Nose": return 160f;
-                case "Kidney": case "Stomach": return 800f;
+                case "Kidney": return 600f;
+                case "Stomach": return 800f;
                 default:
                     float hp = 0f;
                     foreach (var p in pawn.RaceProps.body.AllParts)
@@ -158,6 +219,10 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref RegenerationRequested, "aeRegenerationRequested", false);
             Scribe_Values.Look(ref rebuildingPart, "aeRebuildingPart", -1);
             Scribe_Values.Look(ref rebuildPaid, "aeRebuildPaid", 0f);
+            Scribe_Values.Look(ref overchargeUntil, "aeOverchargeUntil", 0);
+            Scribe_Values.Look(ref crisisUntil, "aeCrisisUntil", 0);
+            Scribe_Values.Look(ref emergencyReadyAt, "aeEmergencyReadyAt", 0);
+            Scribe_Values.Look(ref crashPending, "aeCrashPending", false);
         }
     }
 
@@ -183,11 +248,17 @@ namespace AdaptiveExperiment
         public static void Postfix(StatRequest __0, bool __1, StatDef ___stat, ref float __result)
         {
             if (!__1 || !(__0.Thing is Pawn pawn)) return;
-            if (___stat != StatDefOf.InjuryHealingFactor && ___stat != StatDefOf.ImmunityGainSpeed) return;
+            bool activityStat = ___stat == StatDefOf.MoveSpeed || ___stat?.defName == "GlobalWorkSpeed";
+            if (___stat != StatDefOf.InjuryHealingFactor && ___stat != StatDefOf.ImmunityGainSpeed && !activityStat) return;
             var core = Gene_AdaptiveCore.Get(pawn);
             if (core == null) return;
-            if (___stat == StatDefOf.InjuryHealingFactor) __result *= core.HeartHealingFactor;
-            else if (core.RegenerationActive) __result *= 0.5f;
+            if (___stat == StatDefOf.InjuryHealingFactor)
+                __result *= core.HeartHealingFactor * (core.MetabolicCrisis ? 0.25f : 1f);
+            else if (___stat == StatDefOf.ImmunityGainSpeed)
+            {
+                if (core.RegenerationActive || core.MetabolicCrisis) __result *= 0.5f;
+            }
+            else if (activityStat && core.MetabolicCrisis) __result *= 0.7f;
         }
     }
 }
