@@ -178,7 +178,7 @@ namespace AdaptiveExperiment
         }
         public override void ProcessInput(Event ev)
         {
-            if(Gene_AdaptiveCore.Get(pawn)!=null)Find.WindowStack.Add(new Dialog_ExperimentGrowth(pawn,3));
+            if(Gene_AdaptiveCore.Get(pawn)!=null)Find.WindowStack.Add(new Dialog_ExperimentGrowth(pawn,Dialog_ExperimentGrowth.ResourceTab));
         }
     }
 }
