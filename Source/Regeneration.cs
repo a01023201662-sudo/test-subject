@@ -213,10 +213,11 @@ namespace AdaptiveExperiment
                 && NaturalAvailable(injury.Part) && injury.def.everCurableByItem;
         public float InjuryUnitCost(Hediff_Injury injury)
         {
-            if (injury.IsPermanent()) return injury.Part.def.defName == "Brain" ? 40f : 20f;
-            return injury.def.defName == "Burn" || injury.Part.depth == BodyPartDepth.Inside ? 8f : 5f;
+            if (injury.IsPermanent()) return (injury.Part.def.defName == "Brain" ? 40f : 20f) * CompleteRepairFactor;
+            return (injury.def.defName == "Burn" || injury.Part.depth == BodyPartDepth.Inside ? 8f : 5f) * CompleteRepairFactor;
         }
-        public float MissingCost(BodyPartRecord part)
+        public float MissingCost(BodyPartRecord part) => BaseMissingCost(part) * CompleteRepairFactor;
+        private float BaseMissingCost(BodyPartRecord part)
         {
             switch (part.def.defName)
             {
@@ -274,7 +275,7 @@ namespace AdaptiveExperiment
         {
             LastRegenerationSpent = 0f;
             if (!RegenerationRequested || !RegenerationUnlocked || available <= 0f) return available;
-            float upkeep = Mathf.Min(available, RegenUpkeepPerDay * days);
+            float upkeep = Mathf.Min(available, RegenUpkeepPerDay * CompleteAbilityFactor * days);
             available -= upkeep;
             LastRegenerationSpent = upkeep;
             float work = Mathf.Min(available, RegenWorkPerDay * days);
