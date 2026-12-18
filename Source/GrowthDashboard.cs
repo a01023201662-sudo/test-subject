@@ -56,7 +56,7 @@ namespace AdaptiveExperiment
             GrowthTheme.Resource(new Rect(mid.x,mid.y,mid.width,68f),c);
             Line(new Rect(mid.x,mid.y+73f,mid.width,25f),"안정도 기준",c.StabilityReference.ToString("F1"));
             Line(new Rect(mid.x,mid.y+100f,mid.width,25f),"순생성 / 일",c.BiomassDailyRate.ToString("+0.00;-0.00;0.00"));
-            if(ActionButton(new Rect(mid.x,mid.y+130f,mid.width,32f),"자원·대사 관리"))ChangeTab(3);
+            if(ActionButton(new Rect(mid.x,mid.y+130f,mid.width,32f),"자원·대사 관리"))OpenResources();
             Heading(new Rect(mid.x,mid.y+177f,mid.width,30f),"주요 효과");
             string[] effectNames={"영양 저장량","약물 면역","골격 최대 HP","자연 부상 회복","가연性".Replace("性","성"),"어둠 적응"};
             string[] effects={"×"+c.StomachCapacityFactor.ToString("F1"),c.HardDrugDefense?"강한 약물":c.SoftDrugDefense?"약한 약물":"미해금","×"+c.SkeletonHpFactor.ToString("F2"),"×"+c.HeartHealingFactor.ToString("F2"),c.SkinFlammabilityFactor.ToString("P0"),c.DarknessAdapted?"활성":"미해금"};
@@ -95,8 +95,9 @@ namespace AdaptiveExperiment
         {
             float w=(r.width-4f)/2f;
             if(ActionButton(new Rect(r.x,r.y,w,32f),progressionTab==0?"● 기술":"기술")){progressionTab=0;scroll=Vector2.zero;}
-            if(ActionButton(new Rect(r.x+w+4f,r.y,w,32f),progressionTab==1?"● 유전자":"유전자")){progressionTab=1;scroll=Vector2.zero;}
+            if(ActionButton(new Rect(r.x+w+4f,r.y,w,32f),progressionTab==1?"● 별자리":"별자리")){progressionTab=1;scroll=Vector2.zero;}
             var outer=new Rect(r.x,r.y+40f,r.width,r.height-40f);
+            if(progressionTab==1){DrawConstellation(outer,c);return;}
             int skillCount=pawn.skills?.skills.Count??0;
             int skillCols=r.width-18f>=520f?2:1;
             float skillHeight=95f+Mathf.CeilToInt(skillCount/(float)skillCols)*100f+38f;
@@ -132,13 +133,6 @@ namespace AdaptiveExperiment
                     }
                 }
                 GrowthTheme.Label(new Rect(0f,95f+Mathf.CeilToInt(count/(float)cols)*100f,view.width,28f),"훈련 레벨 5당 1P · 적성 보너스 제외 · 별자리 투자 후속 구현",GrowthTheme.Muted);
-            }
-            else
-            {
-                var panel=Inner(new Rect(0f,0f,view.width,190f),"융합 유전자");
-                Line(new Rect(panel.x,panel.y,panel.width,30f),"적응형 생체 핵","활성");
-                Line(new Rect(panel.x,panel.y+34f,panel.width,30f),"등록 융합 유전자",c.FusionGenes.Count.ToString());
-                GrowthTheme.Label(new Rect(panel.x,panel.y+70f,panel.width,50f),"융합 슬롯 · 각성 · 초월 인자: 후속 구현 예정",GrowthTheme.Muted);
             }
             Widgets.EndScrollView();
         }
@@ -194,7 +188,7 @@ namespace AdaptiveExperiment
             if(ActionButton(new Rect(a.x+w+6f,a.y,w,34f),"조직재생 상세"))Find.WindowStack.Add(new Dialog_Regeneration(pawn));
             if(ActionButton(new Rect(a.x,a.y+40f,w,34f),"기관 특수 효과"))Find.WindowStack.Add(new Dialog_OrganMilestones(pawn));
             if(ActionButton(new Rect(a.x+w+6f,a.y+40f,w,34f),"위·간·골격 상세"))Find.WindowStack.Add(new Dialog_MetabolicMilestones(pawn));
-            GrowthTheme.Label(new Rect(a.x,a.y+80f,a.width,36f),"투자 설정은 자원·대사 탭에서 변경.",GrowthTheme.Muted);
+            GrowthTheme.Label(new Rect(a.x,a.y+80f,a.width,36f),"투자 설정은 설정 내 자원·대사에서 변경.",GrowthTheme.Muted);
             if(Prefs.DevMode)
             {
                 var b=Inner(new Rect(0f,188f,view.width,280f),"개발자 도구");
