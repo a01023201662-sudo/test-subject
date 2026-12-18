@@ -13,6 +13,17 @@ namespace AdaptiveExperiment
         private int hits;
         private float total,last,peak;
         private int firstTick=-1,lastTick=-1;
+        public override void SpawnSetup(Map map,bool respawningAfterLoad)
+        {
+            // Both new and pre-hotfix targets must have a valid hostile faction.
+            // Do this before registering the building with the map's target lists.
+            if(Faction==null||Faction==Faction.OfPlayer)
+            {
+                var hostile=Faction.OfAncientsHostile;
+                if(hostile!=null)SetFaction(hostile);
+            }
+            base.SpawnSetup(map,respawningAfterLoad);
+        }
         public override void PostApplyDamage(DamageInfo dinfo,float totalDamageDealt)
         {
             base.PostApplyDamage(dinfo,totalDamageDealt);
@@ -32,7 +43,7 @@ namespace AdaptiveExperiment
         public override string GetInspectString()
         {
             string dps=lastTick>firstTick&&firstTick>=0?(total*60f/(lastTick-firstTick)).ToString("F1"):"-";
-            return $"시험용 고정 표적 · 자동 복구\n최근 피해 {last:F1} / 최고 {peak:F1}\n누적 피해 {total:F1} · {hits}회\n첫~마지막 피격 기준 DPS {dps}";
+            return $"시험용 적대 고정 표적 · 자동 복구\n최근 피해 {last:F1} / 최고 {peak:F1}\n누적 피해 {total:F1} · {hits}회\n첫~마지막 피격 기준 DPS {dps}";
         }
         public override IEnumerable<Gizmo> GetGizmos()
         {
