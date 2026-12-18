@@ -161,6 +161,7 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(RegenHunger));
             Apply(harmony, typeof(RegenRest));
             Apply(harmony, typeof(RegenStats));
+            Apply(harmony, typeof(OverchargeMalnutrition));
         }
         private static void Apply(Harmony h, Type type)
         {
