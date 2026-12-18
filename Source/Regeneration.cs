@@ -13,14 +13,14 @@ namespace AdaptiveExperiment
         public bool RegenerationRequested;
         private int overchargeUntil, crisisUntil, emergencyReadyAt;
         private bool crashPending;
+        private float deferredMalnutrition;
         private int displayedEmergencyPhase = -1;
         public const int OverchargeTicks = 3600; // 60 real-time seconds at normal game speed
         public const int CrisisTicks = 5 * 60000;
         public const int EmergencyCooldownTicks = 15 * 60000;
         public bool EmergencyOvercharge => MilestonesEnabled && crashPending && overchargeUntil > 0;
         public bool MetabolicCrisis => MilestonesEnabled && !crashPending && crisisUntil > GenTicks.TicksGame;
-        public bool EmergencyReady => ForceRegenerationUnlocked && GenTicks.TicksGame >= emergencyReadyAt;
-        public bool CanEmergency(float cost) => EmergencyReady && Biomass > 0f && cost > Biomass;
+        public bool EmergencyReady => ForceRegenerationUnlocked && !EmergencyOvercharge && !MetabolicCrisis && GenTicks.TicksGame >= emergencyReadyAt;
         public string EmergencyStatus
         {
             get
@@ -29,7 +29,7 @@ namespace AdaptiveExperiment
                 if (EmergencyOvercharge) return $"과충전 {Mathf.Max(0, overchargeUntil-now)/60f:F1}초 (1배속 기준)";
                 if (MetabolicCrisis) return $"대사위기 {(crisisUntil-now)/60000f:F2}일";
                 if (emergencyReadyAt > now) return $"비상재생 대기 {(emergencyReadyAt-now)/60000f:F2}일";
-                return EmergencyReady ? "비상재생 가능 (비용 부족 시)" : "비상재생 잠김";
+                return EmergencyReady ? "과충전 발동 가능 (매스 무관)" : "과충전 잠김";
             }
         }
         private void BeginEmergency()
@@ -41,9 +41,9 @@ namespace AdaptiveExperiment
             crisisUntil = overchargeUntil + CrisisTicks;
             emergencyReadyAt = now + EmergencyCooldownTicks;
             crashPending = true;
-            if (pawn.needs?.food != null) pawn.needs.food.CurLevelPercentage = 0f;
-            var malnutrition = pawn.health.GetOrAddHediff(HediffDefOf.Malnutrition);
-            malnutrition.Severity = Mathf.Max(malnutrition.Severity, 0.1f);
+            // Existing starvation is suspended, not erased. The penalty is paid at the end.
+            deferredMalnutrition = 0f;
+            SuspendMalnutrition();
             Refresh();
             SyncEmergencyMarkers();
             // Let the player see the newly entered phase even at high simulation speeds.
@@ -52,14 +52,19 @@ namespace AdaptiveExperiment
         private void TickEmergency()
         {
             int now = GenTicks.TicksGame;
+            if (crashPending && now < overchargeUntil) SuspendMalnutrition();
             if (crashPending && now >= overchargeUntil)
             {
                 crashPending = false;
+                if (pawn.needs?.food != null) pawn.needs.food.CurLevelPercentage = 0f;
+                var malnutrition = pawn.health.GetOrAddHediff(HediffDefOf.Malnutrition);
+                malnutrition.Severity = Mathf.Max(malnutrition.Severity, Mathf.Max(0.1f, deferredMalnutrition));
+                deferredMalnutrition = 0f;
                 if (now < crisisUntil && pawn.needs?.rest != null)
                     pawn.needs.rest.CurLevelPercentage = Mathf.Min(pawn.needs.rest.CurLevelPercentage, 0.30f);
                 Refresh();
                 if (now < crisisUntil)
-                    Messages.Message("과충전 종료: 대사위기 진입", pawn, MessageTypeDefOf.NegativeEvent);
+                    Messages.Message("과충전 종료: 영양실조 및 대사위기 진입", pawn, MessageTypeDefOf.NegativeEvent);
             }
             SyncEmergencyMarkers();
         }
@@ -81,23 +86,94 @@ namespace AdaptiveExperiment
             if (wanted && marker == null) pawn.health.AddHediff(def);
             else if (!wanted && marker != null) pawn.health.RemoveHediff(marker);
         }
-        public bool EmergencyHeal(Hediff_Injury injury)
+        private void SuspendMalnutrition()
         {
-            if (!ForceRegenerationUnlocked || !CanHealInjury(injury) ||
-                !pawn.health.hediffSet.hediffs.Contains(injury) || !CanEmergency(injury.Severity * InjuryUnitCost(injury))) return false;
-            // Heal first, so an immediately applied metabolic penalty cannot prevent restoration.
-            HealInjury(injury, injury.Severity);
+            var existing = pawn.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.Malnutrition);
+            if (existing == null) return;
+            deferredMalnutrition = Mathf.Max(deferredMalnutrition, existing.Severity);
+            pawn.health.RemoveHediff(existing);
+        }
+
+        public List<Hediff_Injury> RegenerableInjuries()
+            => pawn.health.hediffSet.hediffs.OfType<Hediff_Injury>().Where(CanHealInjury).ToList();
+
+        public List<BodyPartRecord> RegenerableMissingParts()
+            => pawn.health.hediffSet.GetMissingPartsCommonAncestors().Select(h => h.Part).Where(CanRestoreMissing).ToList();
+
+        public float FullRegenerationCost => RegenerableInjuries().Sum(h => h.Severity * InjuryUnitCost(h))
+            + RegenerableMissingParts().Sum(MissingRemainingCost);
+
+        private void RestoreWholeBody(List<Hediff_Injury> injuries, List<BodyPartRecord> missing)
+        {
+            foreach (var injury in injuries)
+                if (pawn.health.hediffSet.hediffs.Contains(injury))
+                    HealInjury(injury, injury.Severity);
+            foreach (var part in missing)
+            {
+                int oldPart = rebuildingPart; float oldPaid = rebuildPaid;
+                RestoreMissing(part);
+                if (oldPart != PartKey(part)) { rebuildingPart = oldPart; rebuildPaid = oldPaid; }
+            }
+        }
+
+        public bool ForceRegenerateAll()
+        {
+            if (!ForceRegenerationUnlocked) return false;
+            var injuries = RegenerableInjuries();
+            var missing = RegenerableMissingParts();
+            if (injuries.Count == 0 && missing.Count == 0) return false;
+            float cost = injuries.Sum(h => h.Severity * InjuryUnitCost(h)) + missing.Sum(MissingRemainingCost);
+            if (!TrySpendBiomass(cost)) return false;
+            RestoreWholeBody(injuries, missing);
+            return true;
+        }
+
+        public bool ActivateOvercharge()
+        {
+            if (!EmergencyReady) return false;
+            var injuries = RegenerableInjuries();
+            var missing = RegenerableMissingParts();
+            Biomass = 0f;
+            RestoreWholeBody(injuries, missing);
             BeginEmergency();
             return true;
         }
-        public bool EmergencyRestore(BodyPartRecord part)
+
+        public void ConfirmOvercharge()
         {
-            if (!ForceRegenerationUnlocked || !CanRestoreMissing(part) || !CanEmergency(MissingRemainingCost(part))) return false;
-            int oldPart = rebuildingPart; float oldPaid = rebuildPaid;
-            RestoreMissing(part);
-            if (oldPart != PartKey(part)) { rebuildingPart = oldPart; rebuildPaid = oldPaid; }
-            BeginEmergency();
-            return true;
+            if (!EmergencyReady) return;
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                "보유 바이오매스를 전량 소모하고 모든 재생 가능한 부상과 결손을 즉시 복원합니다. 60초(1배속) 후 허기 고갈, 영양실조와 5일 대사위기가 발생하며 과충전은 15일간 재사용할 수 없습니다. 발동하시겠습니까?",
+                () => ActivateOvercharge(), true));
+        }
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            if (!ForceRegenerationUnlocked || !pawn.Spawned || pawn.Faction != Faction.OfPlayer) yield break;
+            var icon = ContentFinder<Texture2D>.Get("UI/AdaptiveExperiment/Core", false);
+            float cost = FullRegenerationCost;
+            var force = new Command_Action
+            {
+                defaultLabel = "강제재생",
+                defaultDesc = $"전신의 재생 가능한 부상과 결손을 즉시 복원합니다. 필요 바이오매스: {cost:F2}. 쿨다운 없음.",
+                icon = icon,
+                groupable = false,
+                action = () => ForceRegenerateAll()
+            };
+            if (RegenerableInjuries().Count == 0 && RegenerableMissingParts().Count == 0) force.Disable("재생할 손상이 없습니다.");
+            else if (Biomass < cost) force.Disable("바이오매스가 부족합니다.");
+            yield return force;
+            var overcharge = new Command_Action
+            {
+                defaultLabel = "과충전",
+                defaultDesc = "매스 잔량에 관계없이 전신을 복원하고 보유 매스를 전량 소모합니다. 60초 뒤 영양실조 및 대사위기 발생. " + EmergencyStatus,
+                icon = icon,
+                defaultIconColor = new Color(1f, 0.65f, 0.35f),
+                groupable = false,
+                action = ConfirmOvercharge
+            };
+            if (!EmergencyReady) overcharge.Disable(EmergencyStatus);
+            yield return overcharge;
         }
         private int rebuildingPart = -1;
         private float rebuildPaid;
@@ -225,23 +301,6 @@ namespace AdaptiveExperiment
             if (rebuildPaid + 0.0001f >= MissingCost(target)) RestoreMissing(target);
             return Mathf.Max(0f, available);
         }
-        public bool ForceHeal(Hediff_Injury injury)
-        {
-            if (!ForceRegenerationUnlocked || !CanHealInjury(injury) || !pawn.health.hediffSet.hediffs.Contains(injury)) return false;
-            float cost = injury.Severity * InjuryUnitCost(injury);
-            if (!TrySpendBiomass(cost)) return false;
-            HealInjury(injury, injury.Severity);
-            return true;
-        }
-        public bool ForceRestore(BodyPartRecord part)
-        {
-            if (!ForceRegenerationUnlocked || !CanRestoreMissing(part) || !TrySpendBiomass(MissingRemainingCost(part))) return false;
-            // Preserve unrelated partially funded restoration.
-            int oldPart = rebuildingPart; float oldPaid = rebuildPaid;
-            RestoreMissing(part);
-            if (oldPart != PartKey(part)) { rebuildingPart = oldPart; rebuildPaid = oldPaid; }
-            return true;
-        }
         private void ExposeRegenerationData()
         {
             Scribe_Values.Look(ref RegenerationRequested, "aeRegenerationRequested", false);
@@ -251,6 +310,7 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref crisisUntil, "aeCrisisUntil", 0);
             Scribe_Values.Look(ref emergencyReadyAt, "aeEmergencyReadyAt", 0);
             Scribe_Values.Look(ref crashPending, "aeCrashPending", false);
+            Scribe_Values.Look(ref deferredMalnutrition, "aeDeferredMalnutrition", 0f);
         }
     }
 
@@ -266,6 +326,13 @@ namespace AdaptiveExperiment
             }
         }
         public override string LabelInBrackets => Gene_AdaptiveCore.Get(pawn)?.EmergencyStatus ?? base.LabelInBrackets;
+    }
+
+    [HarmonyPatch(typeof(HealthUtility), nameof(HealthUtility.AdjustSeverity), new Type[] { typeof(Pawn), typeof(HediffDef), typeof(float) })]
+    public static class OverchargeMalnutrition
+    {
+        public static bool Prefix(Pawn __0, HediffDef __1)
+            => __1 != HediffDefOf.Malnutrition || Gene_AdaptiveCore.Get(__0)?.EmergencyOvercharge != true;
     }
 
     [HarmonyPatch(typeof(HediffSet), nameof(HediffSet.GetHungerRateFactor))]
