@@ -15,6 +15,26 @@ namespace AdaptiveExperiment
         // Maximum naturally earned efficiency, independent from efficiency purchased with biomass.
         private Dictionary<int, float> naturalPotential = new Dictionary<int, float>();
         private const float PassiveEfficiencyPerDay = 0.001f;
+        // A virtual whole-body tissue, not a new BodyPartDef. Dedicated saved fields avoid index collisions.
+        private float skinEfficiency = InitialEfficiency;
+        private float skinPotential = InitialEfficiency;
+        private int skinPriority = 2;
+        private const float SkinWeight = 4f;
+        public float SkinEfficiency => Mathf.Clamp(skinEfficiency, InitialEfficiency, MaximumEfficiency);
+        public float SkinPotential => Mathf.Clamp(Mathf.Max(SkinEfficiency, skinPotential), InitialEfficiency, MaximumEfficiency);
+        public int SkinPriority => Mathf.Clamp(skinPriority, 0, 4);
+        public void SetSkinPriority(int value) => skinPriority = Mathf.Clamp(value, 0, 4);
+        public void DebugSetSkin(float value) { skinEfficiency = Mathf.Clamp(value, InitialEfficiency, MaximumEfficiency); Refresh(); }
+        public float AverageGrowthEfficiency
+        {
+            get
+            {
+                float sum = SkinEfficiency;
+                int count = 1;
+                foreach (var part in pawn.RaceProps.body.AllParts) { sum += Efficiency(part); count++; }
+                return sum / count;
+            }
+        }
 
         public float FoodFactor => Mathf.Clamp01((pawn.needs?.food?.CurLevelPercentage ?? 1f) / 0.30f);
         public float RestFactor => Mathf.Clamp01((pawn.needs?.rest?.CurLevelPercentage ?? 1f) / 0.25f);
@@ -50,14 +70,7 @@ namespace AdaptiveExperiment
         {
             get
             {
-                float total = 0f;
-                int count = 0;
-                foreach (var part in pawn.RaceProps.body.AllParts)
-                {
-                    total += Efficiency(part);
-                    count++;
-                }
-                return 100f + 200f * (count > 0 ? total / count : InitialEfficiency);
+                return 100f + 200f * AverageGrowthEfficiency;
             }
         }
         public float Stability => Mathf.Clamp01(Biomass / StabilityReference);
@@ -97,7 +110,7 @@ namespace AdaptiveExperiment
         {
             get
             {
-                float sum = 0f;
+                float sum = SkinWeight;
                 foreach (var part in pawn.RaceProps.body.AllParts) sum += RawWeight(part);
                 return Mathf.Max(1f, sum);
             }
@@ -121,7 +134,7 @@ namespace AdaptiveExperiment
 
         private sealed class GrowthCandidate
         {
-            public BodyPartRecord Part;
+            public BodyPartRecord Part; // null represents virtual skin only
             public float Demand;
             public float Weight;
             public float Target;
@@ -143,6 +156,17 @@ namespace AdaptiveExperiment
                 float weight = RawWeight(part) / totalWeight;
                 float cost = (GrowthCostIntegral(target) - GrowthCostIntegral(current)) * weight;
                 result.Add(new GrowthCandidate { Part = part, Demand = cost, Weight = weight, Target = target, Priority = priority });
+            }
+            if (SkinPriority > 0)
+            {
+                float target = SkinPotential;
+                if (target < 1f) target = Mathf.Min(1f, target + PassiveEfficiencyPerDay * forecastDays);
+                if (target - SkinEfficiency > 0.000001f)
+                {
+                    float weight = SkinWeight / totalWeight;
+                    result.Add(new GrowthCandidate { Part = null, Target = target, Weight = weight,
+                        Demand = (GrowthCostIntegral(target) - GrowthCostIntegral(SkinEfficiency)) * weight, Priority = SkinPriority });
+                }
             }
             return result;
         }
@@ -211,13 +235,14 @@ namespace AdaptiveExperiment
                 {
                     var c = candidates[i];
                     float share = Mathf.Min(remaining, Mathf.Min(c.Demand, round * c.Priority / prioritySum));
-                    float old = Efficiency(c.Part);
+                    float old = c.Part == null ? SkinEfficiency : Efficiency(c.Part);
                     float oldCost = GrowthCostIntegral(old);
                     float next = Mathf.Clamp(EfficiencyFromIntegral(oldCost + share / c.Weight), old, c.Target);
                     float spent = Mathf.Clamp((GrowthCostIntegral(next) - oldCost) * c.Weight, 0f, share);
                     if (spent > 0f)
                     {
-                        organEfficiency[PartKey(c.Part)] = next;
+                        if (c.Part == null) skinEfficiency = next;
+                        else organEfficiency[PartKey(c.Part)] = next;
                         remaining = Mathf.Max(0f, remaining - spent);
                         c.Demand = Mathf.Max(0f, c.Demand - spent);
                         changed = true;
@@ -313,6 +338,9 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref ReserveFraction, "aeReserveFraction", 0f);
             Scribe_Collections.Look(ref organPriorities, "aeOrganPriorities", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref naturalPotential, "aeNaturalPotential", LookMode.Value, LookMode.Value);
+            Scribe_Values.Look(ref skinEfficiency, "aeSkinEfficiency", InitialEfficiency);
+            Scribe_Values.Look(ref skinPotential, "aeSkinPotential", InitialEfficiency);
+            Scribe_Values.Look(ref skinPriority, "aeSkinPriority", 2);
             ExposeActivityData();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
