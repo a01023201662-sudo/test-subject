@@ -46,9 +46,9 @@ namespace AdaptiveExperiment
             }
             if (Prefs.DevMode)
             {
-                if (list.ButtonText("DEV: 모든 자연 골격 100%")) core.DebugSetSkeleton(1f);
-                if (list.ButtonText("DEV: 모든 자연 골격 150%")) core.DebugSetSkeleton(1.5f);
-                if (list.ButtonText("DEV: 모든 자연 골격 200%")) core.DebugSetSkeleton(2f);
+                if (GrowthTheme.ListButton(list,"DEV: 모든 자연 골격 100%")) core.DebugSetSkeleton(1f);
+                if (GrowthTheme.ListButton(list,"DEV: 모든 자연 골격 150%")) core.DebugSetSkeleton(1.5f);
+                if (GrowthTheme.ListButton(list,"DEV: 모든 자연 골격 200%")) core.DebugSetSkeleton(2f);
             }
             list.End();
             Widgets.EndScrollView();
