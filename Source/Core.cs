@@ -78,7 +78,8 @@ namespace AdaptiveExperiment
             var harmony = new Harmony("yj.adaptiveexperiment");
             // Apply separately, so a compatibility failure is reported rather than masking other features.
             Apply(harmony, typeof(StartingGeneration));
-            Apply(harmony, typeof(PartEfficiency));
+            Apply(harmony, typeof(RawCapacityScope));
+            Apply(harmony, typeof(CapacityGrowth));
             Apply(harmony, typeof(FirstSpawn));
         }
         private static void Apply(Harmony h, Type type)
@@ -153,18 +154,10 @@ namespace AdaptiveExperiment
         }
     }
 
-    [HarmonyPatch]
+    // Keep natural-organ detection for the growth UI and final capacity factors.
+    // Do not patch CalculatePartEfficiency: vanilla recursively combines organs and limbs.
     public static class PartEfficiency
     {
-        // Bind the game overload by its actual leading argument types; report API drift loudly.
-        public static MethodBase TargetMethod()
-        {
-            return typeof(PawnCapacityUtility).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
-                .Single(m => m.Name == "CalculatePartEfficiency" && m.ReturnType == typeof(float)
-                    && m.GetParameters().Length == 4 && m.GetParameters()[0].ParameterType == typeof(HediffSet)
-                    && m.GetParameters()[1].ParameterType == typeof(BodyPartRecord));
-        }
-        // A prosthetic or its descendants do not inherit natural-organ growth factors.
         public static bool IsNatural(HediffSet set, BodyPartRecord part)
         {
             for (BodyPartRecord current = part; current != null; current = current.parent)
@@ -172,13 +165,109 @@ namespace AdaptiveExperiment
                     if (h.Part == current && h is Hediff_AddedPart) return false;
             return true;
         }
-        [HarmonyPostfix, HarmonyPriority(Priority.Last)]
-        public static void Postfix(HediffSet __0, BodyPartRecord __1, ref float __result)
+    }
+
+    // All calculations and caches inside the vanilla utility must remain unscaled.
+    // Nested GetLevel calls therefore see the underlying vanilla health capacity.
+    [HarmonyPatch]
+    public static class RawCapacityScope
+    {
+        [ThreadStatic] private static int depth;
+        public static bool Active => depth > 0;
+
+        public static MethodBase TargetMethod()
         {
-            if (__0 == null || __1 == null || __result <= 0f) return;
-            Gene_AdaptiveCore core = Gene_AdaptiveCore.Get(__0.pawn);
-            if (core == null || core.BypassPhysiology || core.AwaitingFirstSpawn || StartingGeneration.InProgress || !IsNatural(__0, __1)) return;
-            __result *= core.Efficiency(__1);
+            return typeof(PawnCapacityUtility).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+                .Single(m => m.Name == "CalculateCapacityLevel" && m.ReturnType == typeof(float)
+                    && m.GetParameters().Length >= 2 && m.GetParameters()[0].ParameterType == typeof(HediffSet)
+                    && m.GetParameters()[1].ParameterType == typeof(PawnCapacityDef));
+        }
+        [HarmonyPrefix, HarmonyPriority(Priority.First)]
+        public static void Prefix(out bool __state)
+        {
+            depth++;
+            __state = true;
+        }
+        [HarmonyFinalizer, HarmonyPriority(Priority.Last)]
+        public static void Finalizer(bool __state)
+        {
+            if (__state) depth--;
+        }
+    }
+
+    [HarmonyPatch(typeof(PawnCapacitiesHandler), nameof(PawnCapacitiesHandler.GetLevel), new Type[] { typeof(PawnCapacityDef) })]
+    public static class CapacityGrowth
+    {
+        [ThreadStatic] private static int depth;
+
+        [HarmonyPrefix, HarmonyPriority(Priority.First)]
+        public static void Prefix(out bool __state)
+        {
+            depth++;
+            __state = true;
+        }
+
+        // Apply once, on the returned capacity rather than on the cached vanilla value.
+        [HarmonyPostfix, HarmonyPriority(Priority.Last)]
+        public static void Postfix(Pawn ___pawn, PawnCapacityDef __0, ref float __result)
+        {
+            if (depth != 1 || RawCapacityScope.Active || StartingGeneration.InProgress || __result <= 0f) return;
+            Gene_AdaptiveCore core = Gene_AdaptiveCore.Get(___pawn);
+            if (core == null || core.BypassPhysiology || core.AwaitingFirstSpawn || __0 == null) return;
+            __result *= Factor(___pawn, core, __0.defName);
+        }
+
+        [HarmonyFinalizer, HarmonyPriority(Priority.Last)]
+        public static void Finalizer(bool __state)
+        {
+            if (__state) depth--;
+        }
+
+        private static bool IsPart(BodyPartRecord part, params string[] names)
+        {
+            return Array.IndexOf(names, part.def.defName) >= 0;
+        }
+
+        private static bool IsPartOrDescendant(BodyPartRecord part, params string[] names)
+        {
+            for (BodyPartRecord current = part; current != null; current = current.parent)
+                if (IsPart(current, names)) return true;
+            return false;
+        }
+
+        private static bool Contributes(BodyPartRecord part, string capacity)
+        {
+            switch (capacity)
+            {
+                case "Consciousness": return IsPart(part, "Brain");
+                case "Sight": return IsPart(part, "Eye");
+                case "Hearing": return IsPart(part, "Ear");
+                case "BloodPumping": return IsPart(part, "Heart");
+                case "Breathing": return IsPart(part, "Lung");
+                case "BloodFiltration": return IsPart(part, "Kidney", "Liver");
+                case "Metabolism": return IsPart(part, "Stomach", "Liver");
+                case "Eating": return IsPart(part, "Jaw", "Tongue", "Stomach");
+                case "Talking": return IsPart(part, "Jaw", "Tongue");
+                case "Moving": return IsPart(part, "Spine") || IsPartOrDescendant(part, "Leg", "Foot", "Pelvis");
+                case "Manipulation": return IsPartOrDescendant(part, "Shoulder", "Arm", "Hand");
+                default: return false;
+            }
+        }
+
+        public static float Factor(Pawn pawn, Gene_AdaptiveCore core, string capacity)
+        {
+            var set = pawn.health.hediffSet;
+            float sum = 0f;
+            int count = 0;
+            foreach (BodyPartRecord part in pawn.RaceProps.body.AllParts)
+            {
+                if (!Contributes(part, capacity) || set.PartIsMissing(part)) continue;
+                // Prostheses keep their native efficiency; do not inherit natural growth.
+                sum += PartEfficiency.IsNatural(set, part) ? core.Efficiency(part) : 1f;
+                count++;
+            }
+            // Unknown/modded capacities are left alone; missing parts are handled by vanilla.
+            return count > 0 ? sum / count : 1f;
         }
     }
 }
