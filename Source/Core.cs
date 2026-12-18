@@ -163,7 +163,9 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(RegenRest));
             Apply(harmony, typeof(RegenStats));
             Apply(harmony, typeof(OverchargeMalnutrition));
-            Apply(harmony, typeof(ChronosStats));
+            Apply(harmony, typeof(ChronosFrame));
+            Apply(harmony, typeof(ChronosWorldStep));
+            Apply(harmony, typeof(ChronosVisuals));
         }
         private static void Apply(Harmony h, Type type)
         {
