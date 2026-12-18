@@ -50,6 +50,7 @@ namespace AdaptiveExperiment
             for(int i=0;i<labels.Length;i++)GrowthTheme.Metric(new Rect(data.x,data.y+i*39f,data.width,32f),labels[i],values[i].ToString("P0"),(values[i]-.5f)/1.5f,i==3?GrowthTheme.Purple:GrowthTheme.Teal);
             GrowthTheme.Metric(new Rect(left.x,left.y+322f,left.width,34f),"평균 기관 효율",c.AverageGrowthEfficiency.ToString("P0"),(c.AverageGrowthEfficiency-.5f)/1.5f,GrowthTheme.Blue);
             if(ActionButton(new Rect(left.x,left.y+365f,left.width,34f),"신체 성장 상세"))ChangeTab(1);
+            if(ActionButton(new Rect(left.x,left.y+402f,left.width,29f),"복합 생체 능력"))Find.WindowStack.Add(new Dialog_CompositeBiology(pawn));
 
             Rect mid=Inner(Card(1),"바이오매스");
             GrowthTheme.Resource(new Rect(mid.x,mid.y,mid.width,68f),c);
