@@ -52,6 +52,7 @@ namespace AdaptiveExperiment
             InitializeBiomass();
             NormalizeTranscendentSkills();
             TickEmergency();
+            TickConstellationCombat(delta);
             TickComposite(delta);
             TickChronos(delta);
             RefreshStabilityStats();
@@ -179,6 +180,7 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(TranscendentQualityGuard));
             Apply(harmony, typeof(ConstellationStatPatch));
             Apply(harmony, typeof(StarMeleeMastery));
+            Apply(harmony, typeof(StarMeleeContext));
             Apply(harmony, typeof(StarMeleeDamage));
             Apply(harmony, typeof(StarBloodMist));
             Apply(harmony, typeof(StarJointShot));
