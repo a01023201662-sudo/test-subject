@@ -149,7 +149,9 @@ namespace AdaptiveExperiment
 
         public override IEnumerable<Gizmo> GetGizmos()
         {
-            if (!ForceRegenerationUnlocked || !pawn.Spawned || pawn.Faction != Faction.OfPlayer) yield break;
+            if (!Active || !pawn.Spawned || pawn.Faction != Faction.OfPlayer) yield break;
+            if (ChronosMaximum > 1f) yield return ChronosCommand();
+            if (!ForceRegenerationUnlocked) yield break;
             var icon = ContentFinder<Texture2D>.Get("UI/AdaptiveExperiment/Core", false);
             float cost = FullRegenerationCost;
             var force = new Command_Action
