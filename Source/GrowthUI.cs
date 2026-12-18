@@ -280,7 +280,7 @@ namespace AdaptiveExperiment
                 }
                 Find.WindowStack.Add(new FloatMenu(options));
             }
-            list.Label("예지안은 미구현. 크로노스는 회피율·직접 피해량 보정 없음.");
+            list.Label("크로노스: 세계 틱 감속 / 사용자 이동·전투 틱 유지. 스탯 보정 없음.");
             list.End();
         }
     }
