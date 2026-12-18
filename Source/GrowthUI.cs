@@ -7,63 +7,56 @@ namespace AdaptiveExperiment
 {
     public sealed class ITab_ExperimentGrowth : ITab
     {
-        public ITab_ExperimentGrowth() { size = new Vector2(380f, 340f); labelKey = "AE_GrowthTab"; }
+        public ITab_ExperimentGrowth() { size = new Vector2(390f, 248f); labelKey = "AE_GrowthTab"; }
         public override bool IsVisible => Gene_AdaptiveCore.Get(SelPawn) != null;
         protected override void FillTab()
         {
             Pawn p = SelPawn;
-            Gene_AdaptiveCore core = Gene_AdaptiveCore.Get(p);
+            var core = Gene_AdaptiveCore.Get(p);
             if (core == null) return;
-            Rect r = new Rect(12f, 12f, size.x - 24f, size.y - 24f);
-            Listing_Standard list = new Listing_Standard();
-            list.Begin(r);
-            list.Label("적응형 실패 실험체 · 조직재생 시험판");
-            list.GapLine();
-            list.Label("신체 성장: " + core.AverageGrowthEfficiency.ToString("P0") + " (평균 기본 효율)");
-            list.Label("기술: " + (p.skills?.skills.Sum(s => s.Level) ?? 0) + " 레벨 합계");
-            list.Label($"바이오매스: {core.Biomass:F1} / {core.BiomassCapacity:F0}");
-            var plan = core.ForecastGrowth();
-            list.Label($"투자 전 순생성: {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
-            list.Label($"재생 제외 예상 증감: {core.ForecastStockRate(plan):+0.00;-0.00;0.00}/일 환산");
-            list.Label($"일일 투자 설정: 저장량 {core.CapacityBudget:F1} / 장기 {core.OrganBudget:F1}");
-            if (core.EmergencyOvercharge || core.MetabolicCrisis) list.Label(core.EmergencyStatus);
-            if (list.ButtonText("상세 성장 정보")) Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
-            list.End();
+            var r = new Rect(12f,12f,size.x-24f,size.y-24f);
+            GrowthTheme.Label(new Rect(r.x,r.y,r.width,30f),"적응형 실패 실험체",GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
+            GrowthTheme.Resource(new Rect(r.x,r.y+35f,r.width,70f),core);
+            GrowthTheme.Metric(new Rect(r.x,r.y+109f,r.width,32f),"평균 신체 효율",core.AverageGrowthEfficiency.ToString("P0"),(core.AverageGrowthEfficiency-.5f)/1.5f,GrowthTheme.Blue);
+            GrowthTheme.Label(new Rect(r.x,r.y+146f,r.width,26f),core.EmergencyOvercharge||core.MetabolicCrisis?core.EmergencyStatus:"기술 합계 "+(p.skills?.skills.Sum(x=>x.Level)??0)+"  ·  "+core.StabilityStatus,GrowthTheme.Muted);
+            if(Widgets.ButtonText(new Rect(r.x,r.y+180f,r.width,34f),"상세 성장 정보"))Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
         }
     }
 
-    public sealed class Dialog_ExperimentGrowth : Window
+    public sealed partial class Dialog_ExperimentGrowth : Window
     {
         private readonly Pawn pawn;
         private int tab;
         private Vector2 scroll;
-        public override Vector2 InitialSize => new Vector2(840f, 680f);
-        public Dialog_ExperimentGrowth(Pawn pawn)
+        public override Vector2 InitialSize => new Vector2(Mathf.Min(1150f,UI.screenWidth-30f),Mathf.Min(760f,UI.screenHeight-30f));
+        public Dialog_ExperimentGrowth(Pawn pawn, int initialTab=0)
         {
             this.pawn = pawn;
+            tab=Mathf.Clamp(initialTab,0,4);
             doCloseX = true; doCloseButton = true; absorbInputAroundWindow = true;
         }
+        private void ChangeTab(int next) { if(tab==next)return; tab=next; scroll=Vector2.zero; }
         public override void DoWindowContents(Rect inRect)
         {
-            Gene_AdaptiveCore core = Gene_AdaptiveCore.Get(pawn);
-            if (core == null) { Widgets.Label(inRect, "활성 생체 핵이 없습니다."); return; }
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(0f, 0f, inRect.width, 36f), pawn.LabelShortCap + " · 성장 정보");
-            Text.Font = GameFont.Small;
-            Widgets.Label(new Rect(0f, 36f, inRect.width - 190f, 30f), $"바이오매스 {core.Biomass:F1} / {core.BiomassCapacity:F1}  · 증감 {core.ForecastStockRate(core.ForecastGrowth()):+0.0;-0.0;0.0}/일");
-            if (Widgets.ButtonText(new Rect(inRect.width - 184f, 36f, 184f, 30f), "바이오매스 투자 설정"))
-                Find.WindowStack.Add(new Dialog_BiomassAllocation(pawn));
-            string[] tabs = { "신체", "기술", "유전자" };
-            float w = (inRect.width - 8f) / 3f;
-            for (int i = 0; i < 3; i++)
+            var core=Gene_AdaptiveCore.Get(pawn);
+            if(core==null){Widgets.Label(inRect,"활성 생체 핵이 없습니다.");return;}
+            GrowthTheme.Label(new Rect(0f,0f,inRect.width-34f,35f),pawn.LabelShortCap+"  ·  실험체 성장 관리",GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
+            string[] tabs={"개요","신체 성장","기술·유전자","자원·대사","설정"};
+            float w=(inRect.width-16f)/5f;
+            for(int i=0;i<tabs.Length;i++)
             {
-                if (Widgets.ButtonText(new Rect(i * (w + 4f), 72f, w, 34f), (tab == i ? "● " : "") + tabs[i]))
-                { tab = i; scroll = Vector2.zero; }
+                var rr=new Rect(i*(w+4f),40f,w,36f);
+                GrowthTheme.PanelBox(rr);
+                if(tab==i)Widgets.DrawBoxSolid(new Rect(rr.x,rr.yMax-3f,rr.width,3f),GrowthTheme.Teal);
+                GrowthTheme.Label(rr,tabs[i],tab==i?GrowthTheme.Teal:GrowthTheme.Muted,TextAnchor.MiddleCenter);
+                if(Widgets.ButtonInvisible(rr))ChangeTab(i);
             }
-            Rect body = new Rect(0f, 116f, inRect.width, inRect.height - 171f);
-            if (tab == 0) DrawBody(body, core);
-            else if (tab == 1) DrawSkills(body, core);
-            else DrawGenes(body, core);
+            Rect body=new Rect(0f,86f,inRect.width,Mathf.Max(60f,inRect.height-141f));
+            if(tab==0)DrawOverview(body,core);
+            else if(tab==1)DrawBody(body,core);
+            else if(tab==2)DrawProgression(body,core);
+            else if(tab==3)DrawResources(body,core);
+            else DrawSettings(body,core);
         }
         private int bodyRegion;
         private string bodySearch = "";
@@ -96,19 +89,19 @@ namespace AdaptiveExperiment
 
         private void DrawRegionMap(Rect r)
         {
-            Widgets.Label(new Rect(r.x, r.y, r.width, 25f), "신체 구역 선택");
-            RegionButton(new Rect(r.x, r.y + 28f, r.width, 28f), 0, "전체 기관");
-            float center = r.x + r.width / 2f;
-            // Schematic paper doll: independent of external textures or health-tab patches.
-            RegionButton(new Rect(center - 50f, r.y + 66f, 100f, 43f), 1, "머리·감각");
-            RegionButton(new Rect(center - 47f, r.y + 115f, 94f, 48f), 3, "몸통·골격");
-            RegionButton(new Rect(r.x, r.y + 115f, 40f, 86f), 4, "팔");
-            RegionButton(new Rect(r.xMax - 40f, r.y + 115f, 40f, 86f), 4, "팔");
-            RegionButton(new Rect(center - 47f, r.y + 166f, 94f, 48f), 2, "내장");
-            RegionButton(new Rect(center - 47f, r.y + 220f, 45f, 63f), 5, "다리");
-            RegionButton(new Rect(center + 2f, r.y + 220f, 45f, 63f), 5, "다리");
-            RegionButton(new Rect(r.x, r.y + 291f, r.width, 29f), 6, "피부 · 전신 조직");
-            Widgets.Label(new Rect(r.x, r.y + 324f, r.width, 46f), "구역 클릭 → 기관 목록\nP 0: 성장 중지");
+            GrowthTheme.PanelBox(r);
+            GrowthTheme.Label(new Rect(r.x+8f,r.y+5f,r.width-16f,24f),"신체 구역",GrowthTheme.Teal);
+            float diagramH=Mathf.Clamp(r.height-252f,65f,220f);
+            Rect diagram=new Rect(r.x+8f,r.y+29f,r.width-16f,diagramH);
+            GrowthTheme.Anatomy(diagram);
+            float y=diagram.yMax+4f;
+            for(int i=0;i<Regions.Length;i++)
+            {
+                var rr=new Rect(r.x+7f,y+i*27f,r.width-14f,25f);
+                if(bodyRegion==i)Widgets.DrawBoxSolid(rr,new Color(.18f,.36f,.34f));
+                GrowthTheme.Label(rr,Regions[i],bodyRegion==i?GrowthTheme.Teal:GrowthTheme.Muted,TextAnchor.MiddleCenter);
+                if(Widgets.ButtonInvisible(rr)){bodyRegion=i;bodySearch="";scroll=Vector2.zero;}
+            }
         }
 
         private bool MatchPart(BodyPartRecord part)
@@ -129,6 +122,7 @@ namespace AdaptiveExperiment
             float potential = skin ? core.SkinPotential : core.Potential(part);
             int tier = skin ? core.SkinTier : core.OrganTier(part);
             int priority = skin ? core.SkinPriority : core.Priority(part);
+            Widgets.DrawBoxSolid(row, new Color(.12f,.15f,.18f));
             float controls = Prefs.DevMode ? 82f : 0f;
             float priorityX = row.xMax - controls - 45f;
             float statsX = priorityX - 144f;
@@ -179,18 +173,10 @@ namespace AdaptiveExperiment
             if (Widgets.ButtonText(new Rect(x + width - 58f, y, 58f, 28f), "초기화"))
             { bodySearch = ""; bodyRegion = 0; scroll = Vector2.zero; }
             y += 33f;
-            if (Widgets.ButtonText(new Rect(x, y, width, 28f), "기관 특수 효과 확인"))
-                Find.WindowStack.Add(new Dialog_OrganMilestones(pawn));
-            y += 33f;
-            if (Widgets.ButtonText(new Rect(x, y, width, 28f), "심장 · 조직재생 관리"))
-                Find.WindowStack.Add(new Dialog_Regeneration(pawn));
-            y += 33f;
-            if (Prefs.DevMode)
-            {
-                if (Widgets.ButtonText(new Rect(x, y, width, 28f), core.BypassPhysiology ? "DEV: 생체 효율 다시 적용" : "DEV: 생체 효율 보정 해제"))
-                { core.BypassPhysiology = !core.BypassPhysiology; core.Refresh(); }
-                y += 33f;
-            }
+            float half=(width-4f)/2f;
+            if(Widgets.ButtonText(new Rect(x,y,half,28f),"기관 효과 상세"))Find.WindowStack.Add(new Dialog_OrganMilestones(pawn));
+            if(Widgets.ButtonText(new Rect(x+half+4f,y,half,28f),"조직재생 관리"))Find.WindowStack.Add(new Dialog_Regeneration(pawn));
+            y+=34f;
             var parts = pawn.RaceProps.body.AllParts.Where(MatchPart).OrderBy(RegionFor).ThenBy(p => p.def.defName).ToList();
             string query = bodySearch.Trim();
             bool showSkin = query.Length == 0 ? bodyRegion == 0 || bodyRegion == 6 :
@@ -207,34 +193,6 @@ namespace AdaptiveExperiment
                 DrawGrowthRow(new Rect(0f, index++ * 35f, view.width, 33f), core, part);
             if (index == 0) Widgets.Label(new Rect(0f, 0f, view.width, 28f), "해당 기관이 없습니다.");
             Widgets.EndScrollView();
-        }
-        private void DrawSkills(Rect r, Gene_AdaptiveCore core)
-        {
-            Listing_Standard list = new Listing_Standard(); list.Begin(r);
-            list.Label("현재 기술 · 바닐라 레벨 표시 (30레벨 확장은 후속 단계)");
-            foreach (SkillRecord s in pawn.skills.skills) list.Label(s.def.label + "  Lv. " + s.Level);
-            list.GapLine();
-            list.Label("별자리: 미활성 · 5레벨당 1P 예정 / 사용 포인트 " + core.InvestedPoints);
-            list.End();
-        }
-        private void DrawGenes(Rect r, Gene_AdaptiveCore core)
-        {
-            Listing_Standard list = new Listing_Standard(); list.Begin(r);
-            list.Label("적응형 생체 핵: 활성");
-            list.Label("융합 유전자: " + core.FusionGenes.Count + " / 슬롯 시스템 미활성");
-            list.GapLine();
-            list.Label($"바이오매스: {core.Biomass:F1} / {core.BiomassCapacity:F0}");
-            list.Label($"대사 상태: {core.MetabolicCondition:P0}");
-            list.Label($"투자 전 순생성: {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
-            list.Label($"투자 후 예상 증감: {core.ForecastStockRate(core.ForecastGrowth()):+0.00;-0.00;0.00}/일 환산");
-            list.Label($"매스 안정도 {core.Stability:P1} · {core.StabilityStatus} · 능력 배율 ×{core.StabilityFactor:F2}");
-            if (Prefs.DevMode)
-            {
-                if (list.ButtonText("DEV: 바이오매스 +20")) core.DebugChangeBiomass(20f);
-                if (list.ButtonText("DEV: 바이오매스 -20")) core.DebugChangeBiomass(-20f);
-            }
-            list.Label("외부 유전자 제어 / 각성 / 초월 인자는 후속 단계에서 구현합니다.");
-            list.End();
         }
     }
     public sealed class Dialog_OrganMilestones : Window
