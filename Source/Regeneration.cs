@@ -148,10 +148,11 @@ namespace AdaptiveExperiment
                 () => ActivateOvercharge(), true));
         }
 
+        private Gizmo_Biomass biomassGizmo;
         public override IEnumerable<Gizmo> GetGizmos()
         {
             if (!Active || !pawn.Spawned || pawn.Faction != Faction.OfPlayer) yield break;
-            if (Find.Selector.SingleSelectedThing == pawn) yield return new Gizmo_Biomass(pawn);
+            if (Find.Selector.SingleSelectedThing == pawn) yield return (biomassGizmo ??= new Gizmo_Biomass(pawn));
             if (ChronosMaximum > 1f) yield return ChronosCommand();
             if (!ForceRegenerationUnlocked) yield break;
             var icon = ContentFinder<Texture2D>.Get("UI/AdaptiveExperiment/Core", false);
