@@ -7,7 +7,7 @@ namespace AdaptiveExperiment
 {
     public sealed class ITab_ExperimentGrowth : ITab
     {
-        public ITab_ExperimentGrowth() { size = new Vector2(380f, 255f); labelKey = "AE_GrowthTab"; }
+        public ITab_ExperimentGrowth() { size = new Vector2(380f, 275f); labelKey = "AE_GrowthTab"; }
         public override bool IsVisible => Gene_AdaptiveCore.Get(SelPawn) != null;
         protected override void FillTab()
         {
@@ -17,12 +17,13 @@ namespace AdaptiveExperiment
             Rect r = new Rect(12f, 12f, size.x - 24f, size.y - 24f);
             Listing_Standard list = new Listing_Standard();
             list.Begin(r);
-            list.Label("적응형 실패 실험체 · 생존 시험판");
+            list.Label("적응형 실패 실험체 · 자연 적응 시험판");
             list.GapLine();
             list.Label("신체 성장: " + p.RaceProps.body.AllParts.Average(part => core.Efficiency(part)).ToString("P0") + " (평균 기본 효율)");
             list.Label("기술: " + (p.skills?.skills.Sum(s => s.Level) ?? 0) + " 레벨 합계");
             list.Label($"바이오매스: {core.Biomass:F1} / {core.BiomassCapacity:F0}");
-            list.Label($"대사 상태: {core.MetabolicCondition:P0} · 일일 순변화 {core.BiomassDailyRate:+0.0;-0.0;0.0}");
+            list.Label($"대사 상태: {core.MetabolicCondition:P0} · 일일 순생성 {core.BiomassDailyRate:+0.0;-0.0;0.0}");
+            list.Label($"일일 투자 설정: 저장량 {core.CapacityBudget:F1} / 장기 {core.OrganBudget:F1}");
             if (list.ButtonText("상세 성장 정보")) Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
             list.End();
         }
@@ -46,21 +47,24 @@ namespace AdaptiveExperiment
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, inRect.width, 36f), pawn.LabelShortCap + " · 성장 정보");
             Text.Font = GameFont.Small;
+            Widgets.Label(new Rect(0f, 36f, inRect.width - 190f, 30f), $"바이오매스 {core.Biomass:F1} / {core.BiomassCapacity:F1}  ·  순생성 {core.BiomassDailyRate:+0.0;-0.0;0.0}/일");
+            if (Widgets.ButtonText(new Rect(inRect.width - 184f, 36f, 184f, 30f), "바이오매스 투자 설정"))
+                Find.WindowStack.Add(new Dialog_BiomassAllocation(pawn));
             string[] tabs = { "신체", "기술", "유전자" };
             float w = (inRect.width - 8f) / 3f;
             for (int i = 0; i < 3; i++)
             {
-                if (Widgets.ButtonText(new Rect(i * (w + 4f), 42f, w, 34f), (tab == i ? "● " : "") + tabs[i]))
+                if (Widgets.ButtonText(new Rect(i * (w + 4f), 72f, w, 34f), (tab == i ? "● " : "") + tabs[i]))
                 { tab = i; scroll = Vector2.zero; }
             }
-            Rect body = new Rect(0f, 90f, inRect.width, inRect.height - 145f);
+            Rect body = new Rect(0f, 116f, inRect.width, inRect.height - 171f);
             if (tab == 0) DrawBody(body, core);
             else if (tab == 1) DrawSkills(body, core);
             else DrawGenes(body, core);
         }
         private void DrawBody(Rect r, Gene_AdaptiveCore core)
         {
-            Widgets.Label(new Rect(r.x, r.y, r.width, 30f), "장기별 성장 효율 · 최종 신체 능력에 계통 평균을 1회 반영");
+            Widgets.Label(new Rect(r.x, r.y, r.width, 30f), "현재 효율 / 적응 한계 · 우선순위 0(중지)~4(최우선), 클릭하여 변경");
             float top = 36f;
             if (Prefs.DevMode)
             {
@@ -80,11 +84,13 @@ namespace AdaptiveExperiment
                 Rect row = new Rect(0f, i * 28f, view.width, 26f);
                 bool missing = pawn.health.hediffSet.PartIsMissing(part);
                 bool natural = PartEfficiency.IsNatural(pawn.health.hediffSet, part);
-                string state = missing ? "결손" : !natural ? "의체" : core.Efficiency(part).ToString("P0");
+                string state = missing ? "결손" : !natural ? "의체" : $"{core.Efficiency(part):P2} / {core.Potential(part):P2}";
                 float controls = Prefs.DevMode ? 96f : 0f;
-                float labelWidth = row.width - controls - 80f;
+                float labelWidth = row.width - controls - 225f;
                 Widgets.Label(new Rect(6f, row.y, labelWidth - 6f, 26f), part.LabelCap);
-                Widgets.Label(new Rect(labelWidth, row.y, 76f, 26f), state);
+                Widgets.Label(new Rect(labelWidth, row.y, 160f, 26f), state);
+                if (!missing && natural && Widgets.ButtonText(new Rect(row.width - controls - 60f, row.y, 56f, 24f), "P " + core.Priority(part)))
+                    core.SetPriority(part, (core.Priority(part) + 1) % 5);
                 if (Prefs.DevMode && !missing && natural)
                 {
                     if (Widgets.ButtonText(new Rect(row.width - 94f, row.y, 44f, 24f), "-10"))
@@ -113,7 +119,7 @@ namespace AdaptiveExperiment
             list.Label($"바이오매스: {core.Biomass:F1} / {core.BiomassCapacity:F0}");
             list.Label($"대사 상태: {core.MetabolicCondition:P0}");
             list.Label($"일일 순변화 (현재 상태 기준): {core.BiomassDailyRate:+0.0;-0.0;0.0}");
-            list.Label("시험판: 재생·성장 소비 및 보유량에 따른 능력 보정은 미활성");
+            list.Label("재생·각성 및 안정도 능력 보정은 후속 단계에서 활성화");
             if (Prefs.DevMode)
             {
                 if (list.ButtonText("DEV: 바이오매스 +20")) core.DebugChangeBiomass(20f);
@@ -123,4 +129,65 @@ namespace AdaptiveExperiment
             list.End();
         }
     }
+    public sealed class Dialog_BiomassAllocation : Window
+    {
+        private readonly Pawn pawn;
+        public override Vector2 InitialSize => new Vector2(640f, 575f);
+        public Dialog_BiomassAllocation(Pawn pawn)
+        {
+            this.pawn = pawn;
+            doCloseX = true; doCloseButton = true; absorbInputAroundWindow = true;
+        }
+
+        private float BudgetRow(Rect r, string label, float value)
+        {
+            Widgets.Label(new Rect(r.x, r.y, r.width - 248f, 30f), label + $": {value:F1}/일");
+            float[] amounts = { -5f, -0.5f, 0.5f, 5f };
+            string[] labels = { "-5", "-0.5", "+0.5", "+5" };
+            for (int i = 0; i < amounts.Length; i++)
+                if (Widgets.ButtonText(new Rect(r.xMax - 244f + i * 61f, r.y, 58f, 29f), labels[i]))
+                    value = Mathf.Max(0f, value + amounts[i]);
+            return value;
+        }
+
+        public override void DoWindowContents(Rect r)
+        {
+            var core = Gene_AdaptiveCore.Get(pawn);
+            if (core == null) { Widgets.Label(r, "활성 생체 핵이 없습니다."); return; }
+            Text.Font = GameFont.Medium;
+            Widgets.Label(new Rect(0f, 0f, r.width, 34f), "바이오매스 투자 설정");
+            Text.Font = GameFont.Small;
+            float y = 40f;
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"보유량 {core.Biomass:F2} / {core.BiomassCapacity:F2}   ·   안정도 {core.Stability:P1} (기준 {core.StabilityReference:F0})");
+            y += 28f;
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"대사계 {core.MetabolicEfficiency:P1}   ·   최대 생성 {core.MaxDailyProduction:F2} / 유지비 {core.DailyUpkeep:F2}");
+            y += 28f;
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"허기 {core.FoodFactor:P0}   수면 {core.RestFactor:P0}   무드 {core.MoodFactor:P0}   건강 {core.HealthFactor:P0}");
+            y += 28f;
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"현재 생성 {core.DailyProduction:F2}   ·   유지비 차감 후 {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
+            y += 35f;
+            core.CapacityBudget = BudgetRow(new Rect(0f, y, r.width, 30f), "최대량 성장", core.CapacityBudget);
+            y += 36f;
+            core.OrganBudget = BudgetRow(new Rect(0f, y, r.width, 30f), "장기 성장", core.OrganBudget);
+            y += 36f;
+            Widgets.Label(new Rect(0f, y, r.width - 200f, 28f), $"최소 비축 {core.ReserveFraction:P0} ({core.ReserveAmount:F1})");
+            if (Widgets.ButtonText(new Rect(r.width - 192f, y, 62f, 28f), "-5%"))
+                core.ReserveFraction = Mathf.Max(0f, core.ReserveFraction - 0.05f);
+            if (Widgets.ButtonText(new Rect(r.width - 128f, y, 62f, 28f), "+5%"))
+                core.ReserveFraction = Mathf.Min(1f, core.ReserveFraction + 0.05f);
+            if (Widgets.ButtonText(new Rect(r.width - 64f, y, 62f, 28f), "0%"))
+                core.ReserveFraction = 0f;
+            y += 36f;
+            float planned = core.BiomassDailyRate - core.CapacityBudget - core.OrganBudget;
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"설정량 전부 집행 시 순변화 {planned:+0.00;-0.00;0.00}/일   ·   최대량 +1 비용 {Gene_AdaptiveCore.CapacityUnitCost(core.BiomassCapacity):F1}");
+            y += 28f;
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"현재 투자 가능한 장기 적응량 (비용 환산): {core.ReadyOrganCost:F2}");
+            y += 28f;
+            Widgets.Label(new Rect(0f, y, r.width, 54f), "투자량이 순생성보다 많으면 비축분을 사용합니다. 부족하면 두 투자를 비례 축소하며, 적응 부족으로 사용하지 못한 자원은 남깁니다.");
+            y += 58f;
+            if (Widgets.ButtonText(new Rect(0f, y, r.width, 30f), "투자 중지 (두 투자량 0)"))
+            { core.CapacityBudget = 0f; core.OrganBudget = 0f; }
+        }
+    }
+
 }
