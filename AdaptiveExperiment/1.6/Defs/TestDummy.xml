@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BuildingBase">
+    <defName>AE_TestDummy</defName>
+    <label>시험용 샌드백</label>
+    <description>개발자 모드로 생성하는 고정 피해량 시험 표적. 움직이거나 공격하지 않으며 피격 후 내구도를 복구한다.</description>
+    <thingClass>AdaptiveExperiment.Building_TestDummy</thingClass>
+    <graphicData>
+      <texPath>UI/AdaptiveExperiment/Core</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <fillPercent>0</fillPercent>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <tickerType>Never</tickerType>
+    <scatterableOnMapGen>false</scatterableOnMapGen>
+    <tradeability>None</tradeability>
+    <useHitPoints>true</useHitPoints>
+    <statBases>
+      <MaxHitPoints>1000000</MaxHitPoints>
+      <MarketValue>0</MarketValue>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+    </building>
+  </ThingDef>
+</Defs>
