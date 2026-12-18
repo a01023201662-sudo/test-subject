@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>AE_EmergencyOvercharge</defName>
+    <label>과충전</label>
+    <description>비상재생 직후의 대사위기 유예 상태. 3600틱(1배속에서 약 60초) 동안 지속된다. 허기와 영양실조는 이미 발생했지만 대사위기 추가 페널티는 아직 적용되지 않는다.</description>
+    <hediffClass>AdaptiveExperiment.Hediff_EmergencyPhase</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+  </HediffDef>
+  <HediffDef>
+    <defName>AE_MetabolicCrisis</defName>
+    <label>대사위기</label>
+    <description>과충전 종료 이후의 대사적 후유증. 이동 및 작업속도, 자연 부상 회복과 면역 획득이 감소한다. 추가 효과는 생체 핵에서 처리하며 중복 적용되지 않는다.</description>
+    <hediffClass>AdaptiveExperiment.Hediff_EmergencyPhase</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+  </HediffDef>
+</Defs>
