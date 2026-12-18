@@ -165,6 +165,7 @@ namespace AdaptiveExperiment
     public static class AdaptLearning
     {
         // Raw work XP, not passion or daily learning multipliers; direct/debug XP grants excluded.
+        [HarmonyPriority(Priority.First)]
         public static void Prefix(SkillRecord __instance, Pawn ___pawn, float __0, bool __1)
         {
             if (__0 <= 0f || __1 || __instance.TotallyDisabled) return;
