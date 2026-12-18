@@ -389,7 +389,7 @@ namespace AdaptiveExperiment
             GrowthTheme.Label(new Rect(6,y,w,28),"기관 효과",GrowthTheme.Teal);y+=30;
             string[] effects=def switch
             {
-                "Heart"=>new[]{"자연 회복 ×"+c.HeartHealingFactor.ToString("F2"),"125% · 조직재생","150% · 소결손 복원","175% · 사지·내장 복원","200% · 강제재생 / 과충전"},
+                "Heart"=>new[]{"자연 회복 ×"+c.HeartHealingFactor.ToString("F2"),"125% · 조직재생","150% · 소결손 복원","175% · 사지·내장 복원","200% · 강제재생 / 과충전","생명순환 · "+c.ClotStatus},
                 "Stomach"=>new[]{"영양 저장량 ×"+c.StomachCapacityFactor.ToString("F1"),"125/150/175/200%: ×1.5/2/2.5/3"},
                 "Liver"=>new[]{"150% · 약한 약물 면역: "+(c.SoftDrugDefense?"활성":"잠김"),"200% · 강한 약물 면역: "+(c.HardDrugDefense?"활성":"잠김"),"175% 간·신장: 기계입자 면역"},
                 "Kidney"=>new[]{"175% 간·양쪽 신장: 기계입자 면역","200% 간·신장·심장·뇌: 메탈호러 면역"},
@@ -399,7 +399,7 @@ namespace AdaptiveExperiment
                 "Skeleton"=>new[]{"150% · 최대 HP ×1.25","200% · 최대 HP ×1.5","현재 ×"+c.SkeletonHpFactor.ToString("F2")},
                 "Eye"=>new[]{"150% · 어둠 적응","200% · 백내장 예방"},
                 "Ear"=>new[]{"200% · 청력 손실 예방"},
-                "Lung"=>new[]{"200% · 천식 예방"},
+                "Lung"=>new[]{"200% · 천식 예방","생명순환 · "+c.ClotStatus},
                 _=>new[]{Gene_AdaptiveCore.IsSkeletalPart(p?.def)?"골격 최대 HP ×"+c.SkeletonHpFactor.ToString("F2"):"기본 신체 능률 성장","추가 특수 효과 없음"}
             };
             foreach(string e in effects){GrowthTheme.Label(new Rect(6,y,w,45),e,GrowthTheme.Muted);y+=46;}
