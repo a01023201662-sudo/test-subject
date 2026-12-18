@@ -35,6 +35,7 @@ namespace AdaptiveExperiment
         private void BeginEmergency()
         {
             Biomass = 0f;
+            RefreshStabilityStats();
             RegenerationRequested = false;
             int now = GenTicks.TicksGame;
             overchargeUntil = now + OverchargeTicks;
