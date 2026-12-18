@@ -1,0 +1,261 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Verse;
+
+namespace AdaptiveExperiment
+{
+    public sealed partial class Gene_AdaptiveCore
+    {
+        // Opt-in budgets: existing saves never start spending stock without player consent.
+        public float CapacityBudget;
+        public float OrganBudget;
+        public float ReserveFraction;
+        private Dictionary<int, int> organPriorities = new Dictionary<int, int>();
+        // Maximum naturally earned efficiency, independent from efficiency purchased with biomass.
+        private Dictionary<int, float> naturalPotential = new Dictionary<int, float>();
+        private const float PassiveEfficiencyPerDay = 0.001f;
+
+        public float FoodFactor => Mathf.Clamp01((pawn.needs?.food?.CurLevelPercentage ?? 1f) / 0.30f);
+        public float RestFactor => Mathf.Clamp01((pawn.needs?.rest?.CurLevelPercentage ?? 1f) / 0.25f);
+        public float MoodFactor => 0.35f + 0.65f * Mathf.Clamp01(pawn.needs?.mood?.CurLevelPercentage ?? 1f);
+        public float HealthFactor => Mathf.Clamp01(pawn.health?.summaryHealth?.SummaryHealthPercent ?? 1f);
+        public float MetabolicCondition => FoodFactor * RestFactor * MoodFactor * HealthFactor;
+
+        private bool NaturalAvailable(BodyPartRecord part)
+            => !pawn.health.hediffSet.PartIsMissing(part) && PartEfficiency.IsNatural(pawn.health.hediffSet, part);
+
+        private float MetabolicGroup(string name)
+        {
+            float sum = 0f;
+            int count = 0;
+            foreach (var part in pawn.RaceProps.body.AllParts)
+            {
+                if (part.def.defName != name) continue;
+                // An artificial or missing organ cannot grant natural metabolic advancement.
+                sum += NaturalAvailable(part) ? Efficiency(part) : InitialEfficiency;
+                count++;
+            }
+            return count > 0 ? sum / count : InitialEfficiency;
+        }
+
+        public float MetabolicEfficiency => (MetabolicGroup("Heart") + MetabolicGroup("Lung")
+            + MetabolicGroup("Liver") + MetabolicGroup("Stomach") + MetabolicGroup("Kidney")) / 5f;
+        private float MetabolicProgress => Mathf.InverseLerp(0.5f, 2f, MetabolicEfficiency);
+        public float MaxDailyProduction => 18f + 18f * MetabolicProgress;
+        public float DailyUpkeep => 6f + 3f * MetabolicProgress;
+        public float DailyProduction => MaxDailyProduction * MetabolicCondition;
+        public float BiomassDailyRate => DailyProduction - DailyUpkeep;
+        public float StabilityReference
+        {
+            get
+            {
+                float total = 0f;
+                int count = 0;
+                foreach (var part in pawn.RaceProps.body.AllParts)
+                {
+                    total += Efficiency(part);
+                    count++;
+                }
+                return 100f + 200f * (count > 0 ? total / count : InitialEfficiency);
+            }
+        }
+        public float Stability => Mathf.Clamp01(Biomass / StabilityReference);
+        public float ReserveAmount => BiomassCapacity * Mathf.Clamp01(ReserveFraction);
+
+        public int Priority(BodyPartRecord part)
+            => organPriorities.TryGetValue(PartKey(part), out int value) ? Mathf.Clamp(value, 0, 4) : 2;
+        public void SetPriority(BodyPartRecord part, int value)
+        {
+            int key = PartKey(part);
+            if (key >= 0) organPriorities[key] = Mathf.Clamp(value, 0, 4);
+        }
+
+        public float Potential(BodyPartRecord part)
+        {
+            float current = Efficiency(part);
+            float earned = naturalPotential.TryGetValue(PartKey(part), out float value) ? value : InitialEfficiency;
+            return Mathf.Max(current, Mathf.Min(1f, earned));
+        }
+
+        private static float RawWeight(BodyPartRecord part)
+        {
+            switch (part.def.defName)
+            {
+                case "Brain": return 10f;
+                case "Heart": return 8f;
+                case "Liver": case "Spine": return 6f;
+                case "Lung": case "Stomach": return 4f;
+                case "Kidney": case "Eye": case "Arm": case "Leg": return 3f;
+                case "Hand": case "Foot": return 2f;
+                case "Finger": case "Toe": return 0.25f;
+                default: return 1f;
+            }
+        }
+
+        private float WeightTotal
+        {
+            get
+            {
+                float sum = 0f;
+                foreach (var part in pawn.RaceProps.body.AllParts) sum += RawWeight(part);
+                return Mathf.Max(1f, sum);
+            }
+        }
+
+        // 10 percentage points cost 3 * normalized weight * 0.5 below 100%.
+        // Higher tiers are reserved for the upcoming activity adaptation system.
+        private float NaturalCostPerEfficiency(BodyPartRecord part, float totalWeight)
+            => 1500f * RawWeight(part) / totalWeight;
+
+        private sealed class GrowthCandidate
+        {
+            public BodyPartRecord Part;
+            public float Demand;
+            public float UnitCost;
+            public int Priority;
+        }
+
+        private List<GrowthCandidate> Candidates()
+        {
+            var result = new List<GrowthCandidate>();
+            float totalWeight = WeightTotal;
+            foreach (var part in pawn.RaceProps.body.AllParts)
+            {
+                int priority = Priority(part);
+                if (priority == 0 || !NaturalAvailable(part)) continue;
+                float room = Mathf.Min(1f, Potential(part)) - Efficiency(part);
+                if (room <= 0.000001f) continue;
+                float unitCost = NaturalCostPerEfficiency(part, totalWeight);
+                result.Add(new GrowthCandidate { Part = part, Demand = room * unitCost, UnitCost = unitCost, Priority = priority });
+            }
+            return result;
+        }
+
+        public float ReadyOrganCost
+        {
+            get
+            {
+                float sum = 0f;
+                foreach (var c in Candidates()) sum += c.Demand;
+                return sum;
+            }
+        }
+
+        public static float CapacityUnitCost(float capacity)
+        {
+            if (capacity < 1000f) return 1f;
+            if (capacity < 2000f) return 1.5f;
+            if (capacity < 3500f) return 2f;
+            if (capacity < 5000f) return 3f;
+            if (capacity < 7500f) return 4f;
+            if (capacity < 10000f) return 5f;
+            return 6f + Mathf.Floor((capacity - 10000f) / 2500f);
+        }
+
+        private static float NextCapacityBand(float capacity)
+        {
+            if (capacity < 1000f) return 1000f;
+            if (capacity < 2000f) return 2000f;
+            if (capacity < 3500f) return 3500f;
+            if (capacity < 5000f) return 5000f;
+            if (capacity < 7500f) return 7500f;
+            if (capacity < 10000f) return 10000f;
+            return 10000f + 2500f * (1f + Mathf.Floor((capacity - 10000f) / 2500f));
+        }
+
+        private float InvestCapacity(float budget)
+        {
+            float remaining = budget;
+            while (remaining > 0.00001f)
+            {
+                float cost = CapacityUnitCost(BiomassCapacity);
+                float next = NextCapacityBand(BiomassCapacity);
+                if (next <= BiomassCapacity || cost <= 0f) break;
+                float increase = Mathf.Min(next - BiomassCapacity, remaining / cost);
+                float old = BiomassCapacity;
+                BiomassCapacity = Mathf.Min(next, old + increase);
+                float spent = (BiomassCapacity - old) * cost;
+                if (spent <= 0f) break;
+                remaining = Mathf.Max(0f, remaining - spent);
+            }
+            return budget - remaining;
+        }
+
+        private float InvestOrgans(List<GrowthCandidate> candidates, float budget)
+        {
+            float remaining = budget;
+            bool changed = false;
+            // Proportional priorities, redistributing only within the organ budget.
+            while (remaining > 0.00001f && candidates.Count > 0)
+            {
+                int prioritySum = 0;
+                foreach (var c in candidates) prioritySum += c.Priority;
+                float round = remaining;
+                for (int i = candidates.Count - 1; i >= 0; i--)
+                {
+                    var c = candidates[i];
+                    float share = Mathf.Min(remaining, Mathf.Min(c.Demand, round * c.Priority / prioritySum));
+                    float old = Efficiency(c.Part);
+                    float next = Mathf.Min(1f, Mathf.Min(Potential(c.Part), old + share / c.UnitCost));
+                    float spent = (next - old) * c.UnitCost;
+                    if (spent > 0f)
+                    {
+                        organEfficiency[PartKey(c.Part)] = next;
+                        remaining = Mathf.Max(0f, remaining - spent);
+                        c.Demand = Mathf.Max(0f, c.Demand - spent);
+                        changed = true;
+                    }
+                    if (c.Demand <= 0.00001f || spent <= 0f) candidates.RemoveAt(i);
+                }
+                if (round - remaining <= 0.00001f) break;
+            }
+            if (changed) Refresh();
+            return budget - remaining;
+        }
+
+        private void AdvanceGrowth(float days)
+        {
+            // Passive adaptation can accumulate even if investment and priorities are zero.
+            foreach (var part in pawn.RaceProps.body.AllParts)
+            {
+                if (!NaturalAvailable(part) || Efficiency(part) >= 1f) continue;
+                int key = PartKey(part);
+                naturalPotential[key] = Mathf.Min(1f, Potential(part) + PassiveEfficiencyPerDay * days);
+            }
+            // Pay upkeep before voluntary growth; don't discard new production at full stock until after investment.
+            float available = Mathf.Max(0f, Biomass + BiomassDailyRate * days);
+            var candidates = Candidates();
+            float demand = 0f;
+            foreach (var c in candidates) demand += c.Demand;
+            float capacityRequest = Mathf.Max(0f, CapacityBudget) * days;
+            float organRequest = Mathf.Min(Mathf.Max(0f, OrganBudget) * days, demand);
+            float requested = capacityRequest + organRequest;
+            float spendable = Mathf.Max(0f, available - ReserveAmount);
+            if (requested > 0f && spendable > 0f)
+            {
+                float scale = Mathf.Min(1f, spendable / requested);
+                available -= InvestCapacity(capacityRequest * scale);
+                available -= InvestOrgans(candidates, organRequest * scale);
+            }
+            Biomass = Mathf.Clamp(available, 0f, BiomassCapacity);
+        }
+
+        private void ExposeGrowthData()
+        {
+            Scribe_Values.Look(ref CapacityBudget, "aeCapacityBudget", 0f);
+            Scribe_Values.Look(ref OrganBudget, "aeOrganBudget", 0f);
+            Scribe_Values.Look(ref ReserveFraction, "aeReserveFraction", 0f);
+            Scribe_Collections.Look(ref organPriorities, "aeOrganPriorities", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref naturalPotential, "aeNaturalPotential", LookMode.Value, LookMode.Value);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                organPriorities ??= new Dictionary<int, int>();
+                naturalPotential ??= new Dictionary<int, float>();
+                CapacityBudget = float.IsFinite(CapacityBudget) ? Mathf.Max(0f, CapacityBudget) : 0f;
+                OrganBudget = float.IsFinite(OrganBudget) ? Mathf.Max(0f, OrganBudget) : 0f;
+                ReserveFraction = float.IsFinite(ReserveFraction) ? Mathf.Clamp01(ReserveFraction) : 0f;
+            }
+        }
+    }
+}
