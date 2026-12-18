@@ -34,7 +34,7 @@ namespace AdaptiveExperiment
             Row("초감각","눈·귀·코·혀·피부",c.SensoryTier,c.SensoryRadius==0?"은신 감지 잠김":$"주변 적 은신 감지 {c.SensoryRadius}칸","150/175/200%: 8 / 12 / 16칸 · 바닐라 은신 방식");
             Row("병렬연산","뇌·척추",c.ParallelTier,$"신경열 증가량 ×{c.ParallelHeatFactor:F2}","150/175/200%: -10 / -20 / -30% · 크로노스 포함");
             Row("생명순환","심장·양쪽 폐",c.CirculationTier,c.ClotStatus,"150/175/200%: 6초 50% / 3초 75% / 1초 100%");
-            Row("완전대사","위·장·간·양쪽 신장",c.MetabolismTier,$"바이오매스 생성량 ×{c.CompositeProductionFactor:F2}","150/175/200%: +10 / +20 / +30%");
+            Row("완전대사","위·간·양쪽 신장",c.MetabolismTier,$"바이오매스 생성량 ×{c.CompositeProductionFactor:F2}","150/175/200%: +10 / +20 / +30%");
             Row("전신협응","골격 전체·척추·양팔·양다리",c.CoordinationTier,$"경직 지속시간 ×{c.CoordinationFactor:F2}","150/175/200%: -20 / -40 / -60% · 기절 제외");
             Row("초정밀","뇌·양쪽 눈·양손",c.PrecisionTier,$"제작·건설 품질 추가 기대치 +{c.PrecisionBonus:F2}","150/175/200%: +1등급 확률 25 / 50 / 100% · 전설 상한");
             Row("공명","뇌·양쪽 귀·혀·턱",c.ResonanceTier,$"정신붕괴 한계 -{c.ResonanceOffset*100f:F0}%p","150/175/200%: -3 / -6 / -10%p");
