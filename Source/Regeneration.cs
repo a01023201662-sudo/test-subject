@@ -231,7 +231,7 @@ namespace AdaptiveExperiment
                     float hp = 0f;
                     foreach (var p in pawn.RaceProps.body.AllParts)
                         for (var a = p; a != null; a = a.parent)
-                            if (a == part) { hp += p.def.GetMaxHealth(pawn); break; }
+                            if (a == part) { hp += p.def.GetMaxHealth(pawn) / (IsSkeletalPart(p.def) ? SkeletonHpFactor : 1f); break; }
                     return Mathf.Max(80f, 35f * hp);
             }
         }
