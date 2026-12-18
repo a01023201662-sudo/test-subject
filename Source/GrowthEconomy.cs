@@ -329,6 +329,7 @@ namespace AdaptiveExperiment
             LastCapacitySpent = InvestCapacity(plan.Capacity);
             LastOrganSpent = InvestOrgans(candidates, plan.Organ);
             Biomass = Mathf.Clamp(plan.Available - LastCapacitySpent - LastOrganSpent, 0f, BiomassCapacity);
+            RefreshStabilityStats();
             LastStockChange = Biomass - before;
             LastGrowthDays = days;
         }
