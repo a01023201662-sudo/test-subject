@@ -75,7 +75,7 @@ namespace AdaptiveExperiment
         {
             float current = Efficiency(part);
             float earned = naturalPotential.TryGetValue(PartKey(part), out float value) ? value : InitialEfficiency;
-            return Mathf.Max(current, Mathf.Min(1f, earned));
+            return Mathf.Clamp(Mathf.Max(current, earned), InitialEfficiency, MaximumEfficiency);
         }
 
         private static float RawWeight(BodyPartRecord part)
@@ -103,16 +103,28 @@ namespace AdaptiveExperiment
             }
         }
 
-        // 10 percentage points cost 3 * normalized weight * 0.5 below 100%.
-        // Higher tiers are reserved for the upcoming activity adaptation system.
-        private float NaturalCostPerEfficiency(BodyPartRecord part, float totalWeight)
-            => 1500f * RawWeight(part) / totalWeight;
+        // Integrate cost across tier boundaries: normalized weights sum to 100.
+        // Per 10 percentage points: 3 * weight * (0.5 / 1.5 / 2.5).
+        private static float GrowthCostIntegral(float efficiency)
+        {
+            float low = Mathf.Clamp(efficiency - 0.5f, 0f, 0.5f);
+            float mid = Mathf.Clamp(efficiency - 1f, 0f, 0.5f);
+            float high = Mathf.Clamp(efficiency - 1.5f, 0f, 0.5f);
+            return 1500f * low + 4500f * mid + 7500f * high;
+        }
+        private static float EfficiencyFromIntegral(float cost)
+        {
+            if (cost <= 750f) return 0.5f + cost / 1500f;
+            if (cost <= 3000f) return 1f + (cost - 750f) / 4500f;
+            return Mathf.Min(2f, 1.5f + (cost - 3000f) / 7500f);
+        }
 
         private sealed class GrowthCandidate
         {
             public BodyPartRecord Part;
             public float Demand;
-            public float UnitCost;
+            public float Weight;
+            public float Target;
             public int Priority;
         }
 
@@ -124,10 +136,13 @@ namespace AdaptiveExperiment
             {
                 int priority = Priority(part);
                 if (priority == 0 || !NaturalAvailable(part)) continue;
-                float room = Mathf.Min(1f, Potential(part) + PassiveEfficiencyPerDay * forecastDays) - Efficiency(part);
-                if (room <= 0.000001f) continue;
-                float unitCost = NaturalCostPerEfficiency(part, totalWeight);
-                result.Add(new GrowthCandidate { Part = part, Demand = room * unitCost, UnitCost = unitCost, Priority = priority });
+                float current = Efficiency(part);
+                float target = Potential(part);
+                if (target < 1f) target = Mathf.Min(1f, target + PassiveEfficiencyPerDay * forecastDays);
+                if (target - current <= 0.000001f) continue;
+                float weight = RawWeight(part) / totalWeight;
+                float cost = (GrowthCostIntegral(target) - GrowthCostIntegral(current)) * weight;
+                result.Add(new GrowthCandidate { Part = part, Demand = cost, Weight = weight, Target = target, Priority = priority });
             }
             return result;
         }
@@ -197,8 +212,9 @@ namespace AdaptiveExperiment
                     var c = candidates[i];
                     float share = Mathf.Min(remaining, Mathf.Min(c.Demand, round * c.Priority / prioritySum));
                     float old = Efficiency(c.Part);
-                    float next = Mathf.Min(1f, Mathf.Min(Potential(c.Part), old + share / c.UnitCost));
-                    float spent = (next - old) * c.UnitCost;
+                    float oldCost = GrowthCostIntegral(old);
+                    float next = Mathf.Clamp(EfficiencyFromIntegral(oldCost + share / c.Weight), old, c.Target);
+                    float spent = Mathf.Clamp((GrowthCostIntegral(next) - oldCost) * c.Weight, 0f, share);
                     if (spent > 0f)
                     {
                         organEfficiency[PartKey(c.Part)] = next;
@@ -277,13 +293,7 @@ namespace AdaptiveExperiment
 
         private void AdvanceGrowth(float days)
         {
-            // Passive adaptation can accumulate even if investment and priorities are zero.
-            foreach (var part in pawn.RaceProps.body.AllParts)
-            {
-                if (!NaturalAvailable(part) || Efficiency(part) >= 1f) continue;
-                int key = PartKey(part);
-                naturalPotential[key] = Mathf.Min(1f, Potential(part) + PassiveEfficiencyPerDay * days);
-            }
+            AdvanceAdaptation(days);
             var candidates = Candidates();
             float demand = 0f;
             foreach (var c in candidates) demand += c.Demand;
@@ -303,6 +313,7 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref ReserveFraction, "aeReserveFraction", 0f);
             Scribe_Collections.Look(ref organPriorities, "aeOrganPriorities", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref naturalPotential, "aeNaturalPotential", LookMode.Value, LookMode.Value);
+            ExposeActivityData();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 organPriorities ??= new Dictionary<int, int>();
