@@ -10,7 +10,7 @@ using Verse;
 namespace AdaptiveExperiment
 {
     // Gene-owned save data: no global dictionaries retaining dead or discarded pawns.
-    public sealed class Gene_AdaptiveCore : Gene
+    public sealed partial class Gene_AdaptiveCore : Gene
     {
         public const float InitialEfficiency = 0.5f;
         public const float MaximumEfficiency = 2f;
@@ -31,22 +31,6 @@ namespace AdaptiveExperiment
             Biomass = InitialBiomass;
             biomassInitialized = true;
         }
-
-        // Trial balance only: food, rest, mood and actual injury/illness health.
-        // No use of scaled capacities here, so the initial 50% is not itself an illness.
-        public float MetabolicCondition
-        {
-            get
-            {
-                float food = pawn.needs?.food?.CurLevelPercentage ?? 1f;
-                float rest = pawn.needs?.rest?.CurLevelPercentage ?? 1f;
-                float mood = pawn.needs?.mood?.CurLevelPercentage ?? 1f;
-                float health = pawn.health?.summaryHealth?.SummaryHealthPercent ?? 1f;
-                return Mathf.Clamp01(0.4f * food + 0.25f * rest + 0.15f * mood + 0.2f * health);
-            }
-        }
-
-        public float BiomassDailyRate => 18f * MetabolicCondition - 6f;
 
         public override void PostAdd()
         {
@@ -70,7 +54,7 @@ namespace AdaptiveExperiment
             if (biomassTicks < 2500) return;
             int elapsed = biomassTicks;
             biomassTicks = 0;
-            Biomass = Mathf.Clamp(Biomass + BiomassDailyRate * elapsed / 60000f, 0f, BiomassCapacity);
+            AdvanceGrowth(elapsed / 60000f);
         }
 
         public bool TrySpendBiomass(float amount)
@@ -127,6 +111,7 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref BiomassCapacity, "aeBiomassCapacity", InitialBiomassCapacity);
             Scribe_Values.Look(ref biomassInitialized, "aeBiomassInitialized", false);
             Scribe_Values.Look(ref biomassTicks, "aeBiomassTicks", 0);
+            ExposeGrowthData();
             Scribe_Values.Look(ref InvestedPoints, "aeInvestedPoints", 0);
             Scribe_Collections.Look(ref FusionGenes, "aeFusionGenes", LookMode.Value);
             Scribe_Collections.Look(ref UnlockedNodes, "aeUnlockedNodes", LookMode.Value);
