@@ -171,6 +171,7 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(DefenseDiseaseChance));
             Apply(harmony, typeof(StomachCapacity));
             Apply(harmony, typeof(SkeletonHealth));
+            SkeletonHealth.InstallCallSites(harmony);
             Apply(harmony, typeof(LiverAddiction));
             Apply(harmony, typeof(LiverOverdose));
             if (ModsConfig.AnomalyActive) Apply(harmony, typeof(DefenseMetalhorror));
