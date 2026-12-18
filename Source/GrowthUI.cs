@@ -19,7 +19,7 @@ namespace AdaptiveExperiment
             GrowthTheme.Resource(new Rect(r.x,r.y+35f,r.width,70f),core);
             GrowthTheme.Metric(new Rect(r.x,r.y+109f,r.width,32f),"평균 신체 효율",core.AverageGrowthEfficiency.ToString("P0"),(core.AverageGrowthEfficiency-.5f)/1.5f,GrowthTheme.Blue);
             GrowthTheme.Label(new Rect(r.x,r.y+146f,r.width,26f),core.EmergencyOvercharge||core.MetabolicCrisis?core.EmergencyStatus:"기술 합계 "+(p.skills?.skills.Sum(x=>x.Level)??0)+"  ·  "+core.StabilityStatus,GrowthTheme.Muted);
-            if(Widgets.ButtonText(new Rect(r.x,r.y+180f,r.width,34f),"상세 성장 정보"))Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
+            if(GrowthTheme.Button(new Rect(r.x,r.y+180f,r.width,34f),"상세 성장 정보"))Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
         }
     }
 
@@ -58,142 +58,8 @@ namespace AdaptiveExperiment
             else if(tab==3)DrawResources(body,core);
             else DrawSettings(body,core);
         }
-        private int bodyRegion;
-        private string bodySearch = "";
-        private static readonly string[] Regions = { "전체", "머리·감각", "내장", "몸통·골격", "팔·손", "다리·발", "피부" };
-        private static readonly string[] InternalOrgans = { "Heart", "Lung", "Liver", "Kidney", "Stomach", "Intestines" };
-
-        private static int RegionFor(BodyPartRecord part)
-        {
-            for (var p = part; p != null; p = p.parent)
-            {
-                string name = p.def.defName;
-                if (InternalOrgans.Contains(name)) return 2;
-                if (name == "Head" || name == "Skull" || name == "Neck" || name == "Brain" ||
-                    name == "Eye" || name == "Ear" || name == "Nose" || name == "Jaw" || name == "Tongue") return 1;
-                if (name == "Shoulder" || name == "Arm" || name == "Hand") return 4;
-                if (name == "Leg" || name == "Foot" || name == "Pelvis") return 5;
-            }
-            return 3;
-        }
-
-        private void RegionButton(Rect rect, int region, string caption)
-        {
-            if (Widgets.ButtonText(rect, (bodyRegion == region ? "● " : "") + caption))
-            {
-                bodyRegion = region;
-                bodySearch = "";
-                scroll = Vector2.zero;
-            }
-        }
-
-        private void DrawRegionMap(Rect r)
-        {
-            GrowthTheme.PanelBox(r);
-            GrowthTheme.Label(new Rect(r.x+8f,r.y+5f,r.width-16f,24f),"신체 구역",GrowthTheme.Teal);
-            float diagramH=Mathf.Clamp(r.height-252f,65f,220f);
-            Rect diagram=new Rect(r.x+8f,r.y+29f,r.width-16f,diagramH);
-            GrowthTheme.Anatomy(diagram);
-            float y=diagram.yMax+4f;
-            for(int i=0;i<Regions.Length;i++)
-            {
-                var rr=new Rect(r.x+7f,y+i*27f,r.width-14f,25f);
-                if(bodyRegion==i)Widgets.DrawBoxSolid(rr,new Color(.18f,.36f,.34f));
-                GrowthTheme.Label(rr,Regions[i],bodyRegion==i?GrowthTheme.Teal:GrowthTheme.Muted,TextAnchor.MiddleCenter);
-                if(Widgets.ButtonInvisible(rr)){bodyRegion=i;bodySearch="";scroll=Vector2.zero;}
-            }
-        }
-
-        private bool MatchPart(BodyPartRecord part)
-        {
-            string query = bodySearch.Trim();
-            if (query.Length > 0)
-                return part.LabelCap.ToString().IndexOf(query, System.StringComparison.OrdinalIgnoreCase) >= 0
-                    || part.def.defName.IndexOf(query, System.StringComparison.OrdinalIgnoreCase) >= 0;
-            return bodyRegion == 0 || RegionFor(part) == bodyRegion;
-        }
-
-        private void DrawGrowthRow(Rect row, Gene_AdaptiveCore core, BodyPartRecord part)
-        {
-            bool skin = part == null;
-            bool missing = !skin && pawn.health.hediffSet.PartIsMissing(part);
-            bool natural = skin || PartEfficiency.IsNatural(pawn.health.hediffSet, part);
-            float efficiency = skin ? core.SkinEfficiency : core.Efficiency(part);
-            float potential = skin ? core.SkinPotential : core.Potential(part);
-            int tier = skin ? core.SkinTier : core.OrganTier(part);
-            int priority = skin ? core.SkinPriority : core.Priority(part);
-            Widgets.DrawBoxSolid(row, new Color(.12f,.15f,.18f));
-            float controls = Prefs.DevMode ? 82f : 0f;
-            float priorityX = row.xMax - controls - 45f;
-            float statsX = priorityX - 144f;
-            float labelW = Mathf.Max(40f, statsX - row.x - 4f);
-            string label = skin ? "피부 (전신 조직)" : part.LabelCap.ToString();
-            if (tier > 0) label += " [" + tier + "]";
-            Widgets.Label(new Rect(row.x + 3f, row.y, labelW - 3f, 25f), label);
-            string state = missing ? "결손" : !natural ? "의체" : $"{efficiency:P2} / {potential:P2}";
-            Widgets.Label(new Rect(statsX, row.y, 142f, 25f), state);
-            if (natural && !missing)
-            {
-                // Bar shows actual growth against the full 50-200% span.
-                var bar = new Rect(statsX, row.y + 25f, 134f, 5f);
-                Widgets.DrawBoxSolid(bar, new Color(0.20f, 0.23f, 0.24f, 1f));
-                float progress = Mathf.Clamp01((efficiency - 0.5f) / 1.5f);
-                if (progress > 0f) Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width * progress, bar.height), new Color(0.35f, 0.72f, 0.61f, 1f));
-                if (Widgets.ButtonText(new Rect(priorityX, row.y, 42f, 28f), "P" + priority))
-                {
-                    if (skin) core.SetSkinPriority((priority + 1) % 5);
-                    else core.SetPriority(part, (priority + 1) % 5);
-                }
-                if (Prefs.DevMode)
-                {
-                    if (Widgets.ButtonText(new Rect(row.xMax - 80f, row.y, 38f, 28f), "-10"))
-                    {
-                        if (skin) core.DebugSetSkin(efficiency - 0.1f);
-                        else core.DebugSet(part, efficiency - 0.1f);
-                    }
-                    if (Widgets.ButtonText(new Rect(row.xMax - 40f, row.y, 38f, 28f), "+10"))
-                    {
-                        if (skin) core.DebugSetSkin(efficiency + 0.1f);
-                        else core.DebugSet(part, efficiency + 0.1f);
-                    }
-                }
-            }
-        }
-
-        private void DrawBody(Rect r, Gene_AdaptiveCore core)
-        {
-            float mapWidth = 188f;
-            DrawRegionMap(new Rect(r.x, r.y, mapWidth, r.height));
-            float x = r.x + mapWidth + 12f;
-            float width = r.width - mapWidth - 12f;
-            float y = r.y;
-            Widgets.Label(new Rect(x, y, 54f, 28f), "검색");
-            string nextSearch = Widgets.TextField(new Rect(x + 54f, y, width - 116f, 28f), bodySearch);
-            if (nextSearch != bodySearch) { bodySearch = nextSearch; scroll = Vector2.zero; }
-            if (Widgets.ButtonText(new Rect(x + width - 58f, y, 58f, 28f), "초기화"))
-            { bodySearch = ""; bodyRegion = 0; scroll = Vector2.zero; }
-            y += 33f;
-            float half=(width-4f)/2f;
-            if(Widgets.ButtonText(new Rect(x,y,half,28f),"기관 효과 상세"))Find.WindowStack.Add(new Dialog_OrganMilestones(pawn));
-            if(Widgets.ButtonText(new Rect(x+half+4f,y,half,28f),"조직재생 관리"))Find.WindowStack.Add(new Dialog_Regeneration(pawn));
-            y+=34f;
-            var parts = pawn.RaceProps.body.AllParts.Where(MatchPart).OrderBy(RegionFor).ThenBy(p => p.def.defName).ToList();
-            string query = bodySearch.Trim();
-            bool showSkin = query.Length == 0 ? bodyRegion == 0 || bodyRegion == 6 :
-                "피부 전신 조직 Skin".IndexOf(query, System.StringComparison.OrdinalIgnoreCase) >= 0;
-            Widgets.Label(new Rect(x, y, width, 25f), (query.Length > 0 ? "전체 검색" : Regions[bodyRegion]) +
-                $" · {parts.Count + (showSkin ? 1 : 0)}개  |  효율 / 적응 한계");
-            y += 27f;
-            Rect outer = new Rect(x, y, width, Mathf.Max(20f, r.yMax - y));
-            Rect view = new Rect(0f, 0f, outer.width - 18f, Mathf.Max(28f, (parts.Count + (showSkin ? 1 : 0)) * 35f + 4f));
-            Widgets.BeginScrollView(outer, ref scroll, view);
-            int index = 0;
-            if (showSkin) DrawGrowthRow(new Rect(0f, index++ * 35f, view.width, 33f), core, null);
-            foreach (var part in parts)
-                DrawGrowthRow(new Rect(0f, index++ * 35f, view.width, 33f), core, part);
-            if (index == 0) Widgets.Label(new Rect(0f, 0f, view.width, 28f), "해당 기관이 없습니다.");
-            Widgets.EndScrollView();
-        }
+        private string bodySearch="";
+        private void DrawBody(Rect r,Gene_AdaptiveCore core)=>DrawAnatomicalBody(r,core);
     }
     public sealed class Dialog_OrganMilestones : Window
     {
@@ -211,7 +77,7 @@ namespace AdaptiveExperiment
             var list = new Listing_Standard();
             list.Begin(new Rect(0f, 0f, r.width, r.height - 55f));
             list.Label("기관 특수 효과 · 실제 효율 기준 (적응 한계와 별개)");
-            if (list.ButtonText("위·간·골격 성장 효과 확인")) Find.WindowStack.Add(new Dialog_MetabolicMilestones(pawn));
+            if (GrowthTheme.ListButton(list,"위·간·골격 성장 효과 확인")) Find.WindowStack.Add(new Dialog_MetabolicMilestones(pawn));
             list.GapLine();
             list.Label($"피부 150% · 적정 온도 범위 ±10도 : {(core.SkinTemperatureBonus > 0f ? "활성" : "미활성")}");
             list.Label($"피부 175/200% · 가연성 배율 : {core.SkinFlammabilityFactor:P0}");
@@ -233,7 +99,7 @@ namespace AdaptiveExperiment
             list.Label("심장 조직재생: 신체 탭의 재생 관리창 참조.");
             list.Label($"크로노스: 최대 ×{core.ChronosMaximum:F1} / 선택 ×{core.ChronosSelected:F1} · {(core.ChronosActive ? "활성" : "비활성")}");
             list.Label($"초당 매스 {core.ChronosCost:F2} / 신경열 +{core.ChronosHeatRate:F2} · 현재 {core.ChronosHeat:F1}/{core.ChronosHeatMax:F1}");
-            if (core.ChronosMaximum > 1f && list.ButtonText("크로노스 배율 선택"))
+            if (core.ChronosMaximum > 1f && GrowthTheme.ListButton(list,"크로노스 배율 선택"))
             {
                 var options = new System.Collections.Generic.List<FloatMenuOption>();
                 options.Add(new FloatMenuOption("최대 해금 배율", () => core.SelectChronos(0f)));
@@ -265,7 +131,7 @@ namespace AdaptiveExperiment
             float[] amounts = { -5f, -0.5f, 0.5f, 5f };
             string[] labels = { "-5", "-0.5", "+0.5", "+5" };
             for (int i = 0; i < amounts.Length; i++)
-                if (Widgets.ButtonText(new Rect(r.xMax - 244f + i * 61f, r.y, 58f, 29f), labels[i]))
+                if (GrowthTheme.Button(new Rect(r.xMax - 244f + i * 61f, r.y, 58f, 29f), labels[i]))
                     value = Mathf.Max(0f, value + amounts[i]);
             return value;
         }
@@ -293,11 +159,11 @@ namespace AdaptiveExperiment
             core.OrganBudget = BudgetRow(new Rect(0f, y, r.width, 30f), "장기 성장", core.OrganBudget);
             y += 36f;
             Widgets.Label(new Rect(0f, y, r.width - 200f, 28f), $"최소 비축 {core.ReserveFraction:P0} ({core.ReserveAmount:F1})");
-            if (Widgets.ButtonText(new Rect(r.width - 192f, y, 62f, 28f), "-5%"))
+            if (GrowthTheme.Button(new Rect(r.width - 192f, y, 62f, 28f), "-5%"))
                 core.ReserveFraction = Mathf.Max(0f, core.ReserveFraction - 0.05f);
-            if (Widgets.ButtonText(new Rect(r.width - 128f, y, 62f, 28f), "+5%"))
+            if (GrowthTheme.Button(new Rect(r.width - 128f, y, 62f, 28f), "+5%"))
                 core.ReserveFraction = Mathf.Min(1f, core.ReserveFraction + 0.05f);
-            if (Widgets.ButtonText(new Rect(r.width - 64f, y, 62f, 28f), "0%"))
+            if (GrowthTheme.Button(new Rect(r.width - 64f, y, 62f, 28f), "0%"))
                 core.ReserveFraction = 0f;
             y += 36f;
             var plan = core.ForecastGrowth();
@@ -318,25 +184,25 @@ namespace AdaptiveExperiment
             y += 28f;
             Widgets.Label(new Rect(0f, y, r.width, 54f), "투자량이 순생성보다 많으면 비축분을 사용합니다. 부족하면 두 투자를 비례 축소하며, 적응 부족으로 사용하지 못한 자원은 남깁니다.");
             y += 58f;
-            if (Widgets.ButtonText(new Rect(0f, y, r.width, 30f), "투자 중지 (두 투자량 0)"))
+            if (GrowthTheme.Button(new Rect(0f, y, r.width, 30f), "투자 중지 (두 투자량 0)"))
             { core.CapacityBudget = 0f; core.OrganBudget = 0f; }
             if (Prefs.DevMode)
             {
                 // Separate controls for capacity and stock; no resource costs in developer mode.
                 y += 36f;
                 float w = (r.width - 8f) / 3f;
-                if (Widgets.ButtonText(new Rect(0f, y, w, 28f), "DEV: 최대량 -1000")) core.DebugChangeBiomassCapacity(-1000f);
-                if (Widgets.ButtonText(new Rect(w + 4f, y, w, 28f), "DEV: 최대량 +1000")) core.DebugChangeBiomassCapacity(1000f);
-                if (Widgets.ButtonText(new Rect(2f * (w + 4f), y, w, 28f), "DEV: 최대량 +5000")) core.DebugChangeBiomassCapacity(5000f);
+                if (GrowthTheme.Button(new Rect(0f, y, w, 28f), "DEV: 최대량 -1000")) core.DebugChangeBiomassCapacity(-1000f);
+                if (GrowthTheme.Button(new Rect(w + 4f, y, w, 28f), "DEV: 최대량 +1000")) core.DebugChangeBiomassCapacity(1000f);
+                if (GrowthTheme.Button(new Rect(2f * (w + 4f), y, w, 28f), "DEV: 최대량 +5000")) core.DebugChangeBiomassCapacity(5000f);
                 y += 32f;
-                if (Widgets.ButtonText(new Rect(0f, y, w, 28f), "DEV: 보유량 -1000")) core.DebugChangeBiomass(-1000f);
-                if (Widgets.ButtonText(new Rect(w + 4f, y, w, 28f), "DEV: 보유량 +1000")) core.DebugChangeBiomass(1000f);
-                if (Widgets.ButtonText(new Rect(2f * (w + 4f), y, w, 28f), "DEV: 최대량까지 충전")) core.DebugChangeBiomass(core.BiomassCapacity - core.Biomass);
+                if (GrowthTheme.Button(new Rect(0f, y, w, 28f), "DEV: 보유량 -1000")) core.DebugChangeBiomass(-1000f);
+                if (GrowthTheme.Button(new Rect(w + 4f, y, w, 28f), "DEV: 보유량 +1000")) core.DebugChangeBiomass(1000f);
+                if (GrowthTheme.Button(new Rect(2f * (w + 4f), y, w, 28f), "DEV: 최대량까지 충전")) core.DebugChangeBiomass(core.BiomassCapacity - core.Biomass);
                 y += 32f;
                 float bw = (r.width - 20f) / 6f;
                 float[] stages = { 0f, 0.10f, 0.20f, 0.50f, 0.80f, 1f };
                 for (int i = 0; i < stages.Length; i++)
-                    if (Widgets.ButtonText(new Rect(i * (bw + 4f), y, bw, 28f), "DEV " + stages[i].ToString("P0")))
+                    if (GrowthTheme.Button(new Rect(i * (bw + 4f), y, bw, 28f), "DEV " + stages[i].ToString("P0")))
                         core.DebugSetStability(stages[i]);
             }
         }
