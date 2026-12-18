@@ -12,8 +12,9 @@
     </graphicData>
     <size>(1,1)</size>
     <altitudeLayer>Building</altitudeLayer>
-    <passability>PassThroughOnly</passability>
-    <fillPercent>0</fillPercent>
+    <passability>Impassable</passability>
+    <fillPercent>0.5</fillPercent>
+    <isAutoAttackableMapObject>true</isAutoAttackableMapObject>
     <rotatable>false</rotatable>
     <selectable>true</selectable>
     <tickerType>Never</tickerType>
@@ -26,7 +27,11 @@
       <Flammability>0</Flammability>
     </statBases>
     <building>
-      <isEdifice>false</isEdifice>
+      <isEdifice>true</isEdifice>
+      <isTargetable>true</isTargetable>
+      <canBeDamagedByAttacks>true</canBeDamagedByAttacks>
+      <deconstructible>false</deconstructible>
+      <draftAttackNonDeconstructable>true</draftAttackNonDeconstructable>
     </building>
   </ThingDef>
 </Defs>
