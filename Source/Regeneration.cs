@@ -13,11 +13,12 @@ namespace AdaptiveExperiment
         public bool RegenerationRequested;
         private int overchargeUntil, crisisUntil, emergencyReadyAt;
         private bool crashPending;
+        private int displayedEmergencyPhase = -1;
         public const int OverchargeTicks = 3600; // 60 real-time seconds at normal game speed
         public const int CrisisTicks = 5 * 60000;
         public const int EmergencyCooldownTicks = 15 * 60000;
-        public bool EmergencyOvercharge => MilestonesEnabled && overchargeUntil > GenTicks.TicksGame;
-        public bool MetabolicCrisis => MilestonesEnabled && GenTicks.TicksGame >= overchargeUntil && crisisUntil > GenTicks.TicksGame;
+        public bool EmergencyOvercharge => MilestonesEnabled && crashPending && overchargeUntil > 0;
+        public bool MetabolicCrisis => MilestonesEnabled && !crashPending && crisisUntil > GenTicks.TicksGame;
         public bool EmergencyReady => ForceRegenerationUnlocked && GenTicks.TicksGame >= emergencyReadyAt;
         public bool CanEmergency(float cost) => EmergencyReady && Biomass > 0f && cost > Biomass;
         public string EmergencyStatus
@@ -25,7 +26,7 @@ namespace AdaptiveExperiment
             get
             {
                 int now = GenTicks.TicksGame;
-                if (EmergencyOvercharge) return $"과충전 {(overchargeUntil-now)/60f:F0}초";
+                if (EmergencyOvercharge) return $"과충전 {Mathf.Max(0, overchargeUntil-now)/60f:F1}초 (1배속 기준)";
                 if (MetabolicCrisis) return $"대사위기 {(crisisUntil-now)/60000f:F2}일";
                 if (emergencyReadyAt > now) return $"비상재생 대기 {(emergencyReadyAt-now)/60000f:F2}일";
                 return EmergencyReady ? "비상재생 가능 (비용 부족 시)" : "비상재생 잠김";
@@ -44,15 +45,41 @@ namespace AdaptiveExperiment
             var malnutrition = pawn.health.GetOrAddHediff(HediffDefOf.Malnutrition);
             malnutrition.Severity = Mathf.Max(malnutrition.Severity, 0.1f);
             Refresh();
+            SyncEmergencyMarkers();
+            // Let the player see the newly entered phase even at high simulation speeds.
+            Find.TickManager.Pause();
         }
         private void TickEmergency()
         {
-            if (!crashPending || GenTicks.TicksGame < overchargeUntil) return;
-            crashPending = false;
-            if (GenTicks.TicksGame >= crisisUntil) return;
-            if (pawn.needs?.rest != null)
-                pawn.needs.rest.CurLevelPercentage = Mathf.Min(pawn.needs.rest.CurLevelPercentage, 0.30f);
-            Refresh();
+            int now = GenTicks.TicksGame;
+            if (crashPending && now >= overchargeUntil)
+            {
+                crashPending = false;
+                if (now < crisisUntil && pawn.needs?.rest != null)
+                    pawn.needs.rest.CurLevelPercentage = Mathf.Min(pawn.needs.rest.CurLevelPercentage, 0.30f);
+                Refresh();
+                if (now < crisisUntil)
+                    Messages.Message("과충전 종료: 대사위기 진입", pawn, MessageTypeDefOf.NegativeEvent);
+            }
+            SyncEmergencyMarkers();
+        }
+
+        private void SyncEmergencyMarkers()
+        {
+            int phase = EmergencyOvercharge ? 1 : MetabolicCrisis ? 2 : 0;
+            if (phase == displayedEmergencyPhase) return;
+            displayedEmergencyPhase = phase;
+            SyncEmergencyMarker("AE_EmergencyOvercharge", phase == 1);
+            SyncEmergencyMarker("AE_MetabolicCrisis", phase == 2);
+        }
+
+        private void SyncEmergencyMarker(string name, bool wanted)
+        {
+            var def = DefDatabase<HediffDef>.GetNamedSilentFail(name);
+            if (def == null) return;
+            var marker = pawn.health.hediffSet.GetFirstHediffOfDef(def);
+            if (wanted && marker == null) pawn.health.AddHediff(def);
+            else if (!wanted && marker != null) pawn.health.RemoveHediff(marker);
         }
         public bool EmergencyHeal(Hediff_Injury injury)
         {
@@ -225,6 +252,20 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref emergencyReadyAt, "aeEmergencyReadyAt", 0);
             Scribe_Values.Look(ref crashPending, "aeCrashPending", false);
         }
+    }
+
+    public sealed class Hediff_EmergencyPhase : Hediff
+    {
+        private bool IsOvercharge => def.defName == "AE_EmergencyOvercharge";
+        public override bool ShouldRemove
+        {
+            get
+            {
+                var core = Gene_AdaptiveCore.Get(pawn);
+                return base.ShouldRemove || core == null || !(IsOvercharge ? core.EmergencyOvercharge : core.MetabolicCrisis);
+            }
+        }
+        public override string LabelInBrackets => Gene_AdaptiveCore.Get(pawn)?.EmergencyStatus ?? base.LabelInBrackets;
     }
 
     [HarmonyPatch(typeof(HediffSet), nameof(HediffSet.GetHungerRateFactor))]
