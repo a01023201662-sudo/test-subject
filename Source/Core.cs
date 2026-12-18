@@ -111,6 +111,7 @@ namespace AdaptiveExperiment
         {
             pawn.health.hediffSet.DirtyCache();
             pawn.health.capacities.Notify_CapacityLevelsDirty();
+            StatDefOf.MaxNutrition.Worker.ClearCacheForThing(pawn);
         }
         public override void ExposeData()
         {
@@ -168,6 +169,10 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(ChronosVisuals));
             Apply(harmony, typeof(DefenseNewHediff));
             Apply(harmony, typeof(DefenseDiseaseChance));
+            Apply(harmony, typeof(StomachCapacity));
+            Apply(harmony, typeof(SkeletonHealth));
+            Apply(harmony, typeof(LiverAddiction));
+            Apply(harmony, typeof(LiverOverdose));
             if (ModsConfig.AnomalyActive) Apply(harmony, typeof(DefenseMetalhorror));
         }
         private static void Apply(Harmony h, Type type)
