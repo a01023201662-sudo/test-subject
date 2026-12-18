@@ -234,7 +234,10 @@ namespace AdaptiveExperiment
             float spendable = Mathf.Max(0f, available - ReserveAmount);
             if (requested > 0f && spendable > 0f)
             {
-                float scale = Mathf.Min(1f, spendable / requested);
+                // Expansion raises the required reserve too. Current unit cost is a lower
+                // bound on all subsequent bands, so this protects the new reserve.
+                float reserveExpansion = Mathf.Clamp01(ReserveFraction) * capacityRequest / CapacityUnitCost(BiomassCapacity);
+                float scale = Mathf.Min(1f, spendable / (requested + reserveExpansion));
                 available -= InvestCapacity(capacityRequest * scale);
                 available -= InvestOrgans(candidates, organRequest * scale);
             }
