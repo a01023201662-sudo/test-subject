@@ -345,6 +345,7 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref skinPriority, "aeSkinPriority", 2);
             ExposeActivityData();
             ExposeRegenerationData();
+            ExposeChronosData();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 organPriorities ??= new Dictionary<int, int>();
