@@ -49,6 +49,7 @@ namespace AdaptiveExperiment
         {
             if (!crashPending || GenTicks.TicksGame < overchargeUntil) return;
             crashPending = false;
+            if (GenTicks.TicksGame >= crisisUntil) return;
             if (pawn.needs?.rest != null)
                 pawn.needs.rest.CurLevelPercentage = Mathf.Min(pawn.needs.rest.CurLevelPercentage, 0.30f);
             Refresh();
