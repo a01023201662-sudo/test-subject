@@ -17,7 +17,7 @@ namespace AdaptiveExperiment
             Rect r = new Rect(12f, 12f, size.x - 24f, size.y - 24f);
             Listing_Standard list = new Listing_Standard();
             list.Begin(r);
-            list.Label("적응형 실패 실험체 · 행동 적응 시험판");
+            list.Label("적응형 실패 실험체 · 기관 해금 시험판");
             list.GapLine();
             list.Label("신체 성장: " + p.RaceProps.body.AllParts.Average(part => core.Efficiency(part)).ToString("P0") + " (평균 기본 효율)");
             list.Label("기술: " + (p.skills?.skills.Sum(s => s.Level) ?? 0) + " 레벨 합계");
@@ -66,8 +66,10 @@ namespace AdaptiveExperiment
         }
         private void DrawBody(Rect r, Gene_AdaptiveCore core)
         {
-            Widgets.Label(new Rect(r.x, r.y, r.width, 30f), "현재 효율 / 적응 한계 (최대 200%) · 우선순위 0~4");
-            float top = 36f;
+            Widgets.Label(new Rect(r.x, r.y, r.width, 30f), "현재 효율 / 적응 한계 · 단계 I~IV (125/150/175/200%)");
+            if (Widgets.ButtonText(new Rect(r.x, r.y + 32f, r.width, 28f), "기관 특수 효과 확인"))
+                Find.WindowStack.Add(new Dialog_OrganMilestones(pawn));
+            float top = 66f;
             if (Prefs.DevMode)
             {
                 if (Widgets.ButtonText(new Rect(r.x, r.y + top, r.width, 30f), core.BypassPhysiology ? "DEV: 생체 효율 보정 다시 적용" : "DEV: 생체 효율 보정 임시 해제"))
@@ -89,7 +91,7 @@ namespace AdaptiveExperiment
                 string state = missing ? "결손" : !natural ? "의체" : $"{core.Efficiency(part):P2} / {core.Potential(part):P2}";
                 float controls = Prefs.DevMode ? 96f : 0f;
                 float labelWidth = row.width - controls - 225f;
-                Widgets.Label(new Rect(6f, row.y, labelWidth - 6f, 26f), part.LabelCap);
+                Widgets.Label(new Rect(6f, row.y, labelWidth - 6f, 26f), part.LabelCap + (core.OrganTier(part) > 0 ? " [" + core.OrganTier(part) + "단계]" : ""));
                 Widgets.Label(new Rect(labelWidth, row.y, 160f, 26f), state);
                 if (!missing && natural && Widgets.ButtonText(new Rect(row.width - controls - 60f, row.y, 56f, 24f), "P " + core.Priority(part)))
                     core.SetPriority(part, (core.Priority(part) + 1) % 5);
@@ -129,6 +131,38 @@ namespace AdaptiveExperiment
                 if (list.ButtonText("DEV: 바이오매스 -20")) core.DebugChangeBiomass(-20f);
             }
             list.Label("외부 유전자 제어 / 각성 / 초월 인자는 후속 단계에서 구현합니다.");
+            list.End();
+        }
+    }
+    public sealed class Dialog_OrganMilestones : Window
+    {
+        private readonly Pawn pawn;
+        public override Vector2 InitialSize => new Vector2(620f, 480f);
+        public Dialog_OrganMilestones(Pawn pawn)
+        {
+            this.pawn = pawn;
+            doCloseX = true; doCloseButton = true; absorbInputAroundWindow = true;
+        }
+        public override void DoWindowContents(Rect r)
+        {
+            var core = Gene_AdaptiveCore.Get(pawn);
+            if (core == null) return;
+            var list = new Listing_Standard();
+            list.Begin(new Rect(0f, 0f, r.width, r.height - 55f));
+            list.Label("기관 특수 효과 · 실제 효율 기준 (적응 한계와 별개)");
+            list.GapLine();
+            list.Label($"피부 150% · 적정 온도 범위 ±10도 : {(core.SkinTemperatureBonus > 0f ? "활성" : "미활성")}");
+            list.Label($"피부 175/200% · 가연성 배율 : {core.SkinFlammabilityFactor:P0}");
+            list.Label($"눈 150% · 유전자 기반 어둠 적응 : {(core.DarknessAdapted ? "활성" : "미활성")}");
+            list.Label("기관 200% · 다음 만성질환의 일반 발생 예방");
+            foreach (string name in new[] { "Asthma", "BadBack", "Cataract", "HearingLoss", "Dementia", "Alzheimers", "ArteryBlockage" })
+            {
+                var def = DefDatabase<HediffDef>.GetNamedSilentFail(name);
+                if (def != null)
+                    list.Label(def.label + " : " + (core.PreventsChronicCondition(name) ? "활성" : "미활성"));
+            }
+            list.GapLine();
+            list.Label("기존 질환 제거, 감염 면역, 예지안, 크로노스, 재생은 미구현.");
             list.End();
         }
     }
