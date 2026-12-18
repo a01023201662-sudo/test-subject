@@ -227,7 +227,7 @@ namespace AdaptiveExperiment
             list.Label($"대사 상태: {core.MetabolicCondition:P0}");
             list.Label($"투자 전 순생성: {core.BiomassDailyRate:+0.00;-0.00;0.00}/일");
             list.Label($"투자 후 예상 증감: {core.ForecastStockRate(core.ForecastGrowth()):+0.00;-0.00;0.00}/일 환산");
-            list.Label("재생 소비는 심장 관리창에서 확인 · 각성 및 안정도 보정은 미구현");
+            list.Label($"매스 안정도 {core.Stability:P1} · {core.StabilityStatus} · 능력 배율 ×{core.StabilityFactor:F2}");
             if (Prefs.DevMode)
             {
                 if (list.ButtonText("DEV: 바이오매스 +20")) core.DebugChangeBiomass(20f);
@@ -294,7 +294,7 @@ namespace AdaptiveExperiment
     public sealed class Dialog_BiomassAllocation : Window
     {
         private readonly Pawn pawn;
-        public override Vector2 InitialSize => new Vector2(690f, Prefs.DevMode ? 760f : 690f);
+        public override Vector2 InitialSize => new Vector2(690f, Prefs.DevMode ? 820f : 720f);
         public Dialog_BiomassAllocation(Pawn pawn)
         {
             this.pawn = pawn;
@@ -321,6 +321,8 @@ namespace AdaptiveExperiment
             Text.Font = GameFont.Small;
             float y = 40f;
             Widgets.Label(new Rect(0f, y, r.width, 28f), $"보유량 {core.Biomass:F2} / {core.BiomassCapacity:F2}   ·   안정도 {core.Stability:P1} (기준 {core.StabilityReference:F0})");
+            y += 28f;
+            Widgets.Label(new Rect(0f, y, r.width, 28f), $"안정도: {core.StabilityStatus} · 이동/작업/자연치유 ×{core.StabilityFactor:F2}");
             y += 28f;
             Widgets.Label(new Rect(0f, y, r.width, 28f), $"대사계 {core.MetabolicEfficiency:P1}   ·   최대 생성 {core.MaxDailyProduction:F2} / 유지비 {core.DailyUpkeep:F2}");
             y += 28f;
@@ -372,6 +374,12 @@ namespace AdaptiveExperiment
                 if (Widgets.ButtonText(new Rect(0f, y, w, 28f), "DEV: 보유량 -1000")) core.DebugChangeBiomass(-1000f);
                 if (Widgets.ButtonText(new Rect(w + 4f, y, w, 28f), "DEV: 보유량 +1000")) core.DebugChangeBiomass(1000f);
                 if (Widgets.ButtonText(new Rect(2f * (w + 4f), y, w, 28f), "DEV: 최대량까지 충전")) core.DebugChangeBiomass(core.BiomassCapacity - core.Biomass);
+                y += 32f;
+                float bw = (r.width - 20f) / 6f;
+                float[] stages = { 0f, 0.10f, 0.20f, 0.50f, 0.80f, 1f };
+                for (int i = 0; i < stages.Length; i++)
+                    if (Widgets.ButtonText(new Rect(i * (bw + 4f), y, bw, 28f), "DEV " + stages[i].ToString("P0")))
+                        core.DebugSetStability(stages[i]);
             }
         }
     }
