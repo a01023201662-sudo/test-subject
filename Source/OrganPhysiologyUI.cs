@@ -19,7 +19,7 @@ namespace AdaptiveExperiment
             var core = Gene_AdaptiveCore.Get(pawn);
             if (core == null) return;
             var outer = new Rect(0f, 0f, r.width, Mathf.Max(40f, r.height - 55f));
-            var view = new Rect(0f, 0f, outer.width - 18f, 460f);
+            var view = new Rect(0f, 0f, outer.width - 18f, 560f);
             Widgets.BeginScrollView(outer, ref scroll, view);
             var list = new Listing_Standard();
             list.Begin(view);
@@ -32,8 +32,18 @@ namespace AdaptiveExperiment
             list.Label($"간 200% · 강한 약물 중독·과다복용 면역: {(core.HardDrugDefense ? "활성" : "미활성")}");
             list.Label("약물 내성·기존 중독·기타 부작용·루시페륨 의존성은 유지.");
             list.GapLine();
-            list.Label($"골격 평균 {core.SkeletonEfficiency:P1} · 골격 최대 HP ×{core.SkeletonHpFactor:F2}");
-            list.Label("150%: ×1.25 / 200%: ×1.5. 뼈에만 적용. 부위별 성장과 저장값은 유지.");
+            list.Label($"자연 골격 평균 {core.SkeletonEfficiency:P1} · 골격 최대 HP ×{core.SkeletonHpFactor:F2}");
+            list.Label("150%: ×1.25 / 200%: ×1.5. 결손·인공 골격은 평균에서 제외.");
+            foreach (var part in pawn.RaceProps.body.AllParts)
+            {
+                if (part.def.defName != "Skull") continue;
+                float baseline = SkeletonHealth.UnscaledMaxHealth(part.def, pawn);
+                float expected = SkeletonHealth.EffectiveMaxHealth(part.def, pawn);
+                float actual = pawn.health.hediffSet.GetPartHealth(part);
+                list.Label($"두개골: 기본 최대 HP {baseline:F2} / 강화 최대 HP {expected:F2}");
+                list.Label($"실제 건강 계산 현재 HP {actual:F2} (부상·결손 반영)");
+                break;
+            }
             if (Prefs.DevMode)
             {
                 if (list.ButtonText("DEV: 모든 자연 골격 100%")) core.DebugSetSkeleton(1f);
