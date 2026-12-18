@@ -50,6 +50,7 @@ namespace AdaptiveExperiment
             base.TickInterval(delta);
             if (!Active || pawn == null || pawn.Dead || !pawn.Spawned || AwaitingFirstSpawn) return;
             InitializeBiomass();
+            TickEmergency();
             biomassTicks += delta;
             if (biomassTicks < 2500) return;
             int elapsed = biomassTicks;
