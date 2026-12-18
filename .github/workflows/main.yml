@@ -26,6 +26,19 @@ jobs:
           if (Test-Path AdaptiveExperiment/1.7) { throw 'Unexpected existing 1.7 content directory' }
           Move-Item AdaptiveExperiment/1.6 AdaptiveExperiment/1.7
 
+      - name: Setup artwork renderer
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Render packaged anatomical PNG artwork
+        shell: pwsh
+        run: |
+          python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE -ne 0) { throw 'Pillow installation failed' }
+          python Artwork/render_anatomy.py AdaptiveExperiment/1.7/AnatomyArt
+          if ($LASTEXITCODE -ne 0) { throw 'Anatomy artwork generation failed' }
+
       - name: Build DLL
         run: dotnet build Source/AdaptiveExperiment.csproj -c Release
 
