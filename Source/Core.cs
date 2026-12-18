@@ -141,6 +141,10 @@ namespace AdaptiveExperiment
             Apply(harmony, typeof(CapacityGrowth));
             Apply(harmony, typeof(FirstSpawn));
             Apply(harmony, typeof(ChildWorkUnlock));
+            Apply(harmony, typeof(AdaptMovement));
+            Apply(harmony, typeof(AdaptLearning));
+            Apply(harmony, typeof(AdaptNutrition));
+            Apply(harmony, typeof(AdaptDamage));
         }
         private static void Apply(Harmony h, Type type)
         {
