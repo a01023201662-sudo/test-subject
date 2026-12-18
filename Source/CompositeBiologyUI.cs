@@ -40,7 +40,7 @@ namespace AdaptiveExperiment
             Row("공명","뇌·양쪽 귀·혀·턱",c.ResonanceTier,$"정신붕괴 한계 -{c.ResonanceOffset*100f:F0}%p","150/175/200%: -3 / -6 / -10%p");
             Row("생체정화","간·양쪽 신장 175%",c.MechaniteDefense?1:0,c.MechaniteDefense?"기계입자 면역 활성":"잠김","기존 질병 치료 및 일반 감염 면역 없음");
             Row("생체불변","간·양쪽 신장·심장·뇌 200%",c.MetalhorrorDefense?1:0,c.MetalhorrorDefense?"메탈호러 감염 면역 조건 충족":"잠김","Anomaly 활성 시 적용");
-            Row("완전생체","모든 자연 신체 부위 및 피부 200%",c.CompleteBody?3:0,c.CompleteBody?"생산 +20% / 유지비 -50% / 생물학적 노화 정지":"전신 성장 완료 시 해금","조직·결손 복원 비용 -25% / 능력 비용 -20%");
+            Row("완전생체","전신 저장 성장 및 피부 200% · 의체 제외",c.CompleteBody?3:0,c.CompleteBody?"생산 +20% / 유지비 -50% / 생물학적 노화 정지":"전신 성장 완료 시 해금","조직·결손 복원 -25% / 능력 비용 -20% · 결손 시 성장 유지");
             Widgets.EndScrollView();
         }
     }
