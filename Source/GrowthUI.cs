@@ -40,9 +40,10 @@ namespace AdaptiveExperiment
         {
             var core=Gene_AdaptiveCore.Get(pawn);
             if(core==null){Widgets.Label(inRect,"활성 생체 핵이 없습니다.");return;}
-            GrowthTheme.Label(new Rect(0f,0f,inRect.width-34f,35f),pawn.LabelShortCap+"  ·  실험체 성장 관리",GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
-            string[] tabs={"개요","신체 성장","기술·유전자","자원·대사","설정"};
-            float w=(inRect.width-16f)/5f;
+            GrowthTheme.Label(new Rect(0f,0f,inRect.width-80f,35f),pawn.LabelShortCap+"  ·  실험체 성장 관리",GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
+            DrawSettingsGear(new Rect(inRect.width-70f,1f,34f,34f));
+            string[] tabs={"개요","신체 성장","기술·별자리","유전자"};
+            float w=(inRect.width-12f)/4f;
             for(int i=0;i<tabs.Length;i++)
             {
                 var rr=new Rect(i*(w+4f),40f,w,36f);
@@ -55,8 +56,8 @@ namespace AdaptiveExperiment
             if(tab==0)DrawOverview(body,core);
             else if(tab==1)DrawBody(body,core);
             else if(tab==2)DrawProgression(body,core);
-            else if(tab==3)DrawResources(body,core);
-            else DrawSettings(body,core);
+            else if(tab==3)DrawGenes(body,core);
+            else DrawSettingsHub(body,core);
         }
         private string bodySearch="";
         private void DrawBody(Rect r,Gene_AdaptiveCore core)=>DrawAnatomicalBody(r,core);
