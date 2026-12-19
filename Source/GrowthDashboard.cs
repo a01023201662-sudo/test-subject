@@ -180,7 +180,7 @@ namespace AdaptiveExperiment
         }
         private void DrawSettings(Rect r,Gene_AdaptiveCore c)
         {
-            var view=new Rect(0f,0f,r.width-18f,Prefs.DevMode?480f:220f);
+            var view=new Rect(0f,0f,r.width-18f,Prefs.DevMode?520f:220f);
             Widgets.BeginScrollView(r,ref scroll,view);
             var a=Inner(new Rect(0f,0f,view.width,180f),"능력 및 상세 관리");
             float w=(a.width-6f)/2f;
@@ -191,7 +191,9 @@ namespace AdaptiveExperiment
             GrowthTheme.Label(new Rect(a.x,a.y+80f,a.width,36f),"투자 설정은 설정 내 자원·대사에서 변경.",GrowthTheme.Muted);
             if(Prefs.DevMode)
             {
-                var b=Inner(new Rect(0f,188f,view.width,280f),"개발자 도구");
+                var b=Inner(new Rect(0f,188f,view.width,320f),"개발자 도구");
+                if(ActionButton(new Rect(b.x,b.y,b.width,30f),"전신 성장 200% (DEV)"))c.DebugCompleteBody();
+                b.y+=36f;
                 if(ActionButton(new Rect(b.x,b.y,b.width,30f),c.BypassPhysiology?"생체 효율 보정 복구":"생체 효율 보정 해제")){c.BypassPhysiology=!c.BypassPhysiology;c.Refresh();}
                 float bw=(b.width-8f)/3f;
                 string[] labels={"최대량 -1000","최대량 +1000","최대량 +5000","보유량 -1000","보유량 +1000","최대량 충전"};
