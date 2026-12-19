@@ -79,6 +79,7 @@ namespace AdaptiveExperiment
             InvestedPoints+=node.cost;
             if(node.ability!=null)pawn.abilities?.GainAbility(node.ability);
             RefreshNodeStats(node);
+            SyncStarHealthStatus();
             return true;
         }
         private void RefreshNodeStats(ConstellationNodeDef node)
@@ -90,6 +91,7 @@ namespace AdaptiveExperiment
             if(!Prefs.DevMode||!UnityData.IsInMainThread)return;
             var old=UnlockedNodes.Select(ConstellationCatalog.Find).Where(n=>n!=null).ToList();
             UnlockedNodes.Clear();InvestedPoints=0;bloodMistExpiry.Clear();LastStarMeleeTick=-1;
+            SyncStarHealthStatus();
             foreach(var n in old)
             {
                 if(n.ability!=null)pawn.abilities?.RemoveAbility(n.ability);
@@ -123,22 +125,48 @@ namespace AdaptiveExperiment
             int now=GenTicks.TicksGame;
             bloodMistExpiry.RemoveAll(t=>t<=now);
             bloodMistExpiry.Add(now+1800);
+            StatDefOf.MeleeDamageFactor.Worker.ClearCacheForThing(pawn);
         }
-        internal float LastStarMeleeDamage,LastStarMeleeAdjusted;
+        internal float LastStarMeleeDamage;
         internal int LastStarMeleeTick=-1;
         internal float DesperateBonus=>HasNode("AE_Star_Melee_Desperate") ? .5f*(1f-Mathf.Clamp01(pawn.health.summaryHealth.SummaryHealthPercent)):0f;
         internal string StarCombatStatus
         {
             get
             {
-                string hit=LastStarMeleeTick<0?"근접 피격 기록 없음":$"최근 입력 피해 {LastStarMeleeDamage:F1} → {LastStarMeleeAdjusted:F1}";
-                return $"피안개 {BloodMistStacks}중첩 · 필사즉생 +{DesperateBonus:P1} · 총 ×{StarMeleeFactor:F3}\n{hit}";
+                string hit=LastStarMeleeTick<0?"근접 피격 기록 없음":$"최근 근접 입력 피해 {LastStarMeleeDamage:F1}";
+                return $"피안개 {BloodMistStacks}중첩 · 필사즉생 +{DesperateBonus:P1} · 별자리 ×{StarMeleeFactor:F3}\n실제 근접 피해 계수 {pawn.GetStatValue(StatDefOf.MeleeDamageFactor):F3} · {hit}";
             }
+        }
+        private void SetStarStatus(string name,bool enabled,float value)
+        {
+            var def=DefDatabase<HediffDef>.GetNamedSilentFail(name);
+            if(def==null||pawn?.health==null)return;
+            var h=pawn.health.hediffSet.GetFirstHediffOfDef(def);
+            if(!enabled)
+            {
+                if(h!=null)pawn.health.RemoveHediff(h);
+                return;
+            }
+            if(h==null)h=pawn.health.AddHediff(def);
+            // Zero is represented by a small positive sentinel so vanilla
+            // does not delete an owned passive while its bonus is inactive.
+            float severity=Mathf.Max(.0001f,value);
+            if(Mathf.Abs(h.Severity-severity)>.000001f)h.Severity=severity;
+        }
+        internal void SyncStarHealthStatus(bool remove=false)
+        {
+            if(!UnityData.IsInMainThread||pawn?.health==null||pawn.Dead)return;
+            SetStarStatus("AE_BloodMistStatus",!remove&&HasNode("AE_Star_Melee_BloodMist"),BloodMistStacks);
+            SetStarStatus("AE_DesperateStatus",!remove&&HasNode("AE_Star_Melee_Desperate"),DesperateBonus);
+            StatDefOf.MeleeDamageFactor.Worker.ClearCacheForThing(pawn);
         }
         internal void TickConstellationCombat(int delta)
         {
-            if(bloodMistExpiry.Count>0&&pawn.IsHashIntervalTick(60,delta))
-                bloodMistExpiry.RemoveAll(t=>t<=GenTicks.TicksGame);
+            if(!pawn.IsHashIntervalTick(15,delta))return;
+            if(bloodMistExpiry.Count>0)bloodMistExpiry.RemoveAll(t=>t<=GenTicks.TicksGame);
+            if(HasNode("AE_Star_Melee_BloodMist")||HasNode("AE_Star_Melee_Desperate"))
+                SyncStarHealthStatus();
         }
         internal float StarMeleeFactor
         {
@@ -148,6 +176,27 @@ namespace AdaptiveExperiment
                 if(HasNode("AE_Star_Melee_Desperate"))
                     bonus+=DesperateBonus;
                 return 1f+bonus;
+            }
+        }
+    }
+
+    // Display-only statuses. Actual melee effect is applied exactly once to
+    // MeleeDamageFactor below, not as an additional hediff stat multiplier.
+    public sealed class Hediff_StarCombatStatus : HediffWithComps
+    {
+        public override bool Visible=>true;
+        public override string LabelInBrackets
+        {
+            get
+            {
+                if(def.defName=="AE_BloodMistStatus")
+                {
+                    int stacks=Mathf.RoundToInt(Severity);
+                    return $"{stacks}중첩 · 근접 피해 +{stacks*5}%";
+                }
+                if(def.defName=="AE_DesperateStatus")
+                    return "근접 피해 +"+(Severity<.0002f?0f:Severity).ToString("P1");
+                return "이동속도 -20% · "+base.LabelInBrackets;
             }
         }
     }
@@ -167,6 +216,7 @@ namespace AdaptiveExperiment
                 foreach(var s in n.statFactors)if(s.stat==___stat)factor*=s.value;
                 foreach(var s in n.statOffsets)if(s.stat==___stat)offset+=s.value;
             }
+            if(___stat==StatDefOf.MeleeDamageFactor)factor*=core.StarMeleeFactor;
             __result=__result*factor+offset;
         }
     }
@@ -201,9 +251,8 @@ namespace AdaptiveExperiment
         }
     }
 
-    // Apply the multiplier once, at the common damage entry point rather
-    // than only the vanilla DamageInfosToApply iterator. Never modify ranged,
-    // explosion or unrelated ability damage merely because a melee weapon is held.
+    // Observe shared damage for diagnostics and kill attribution only.
+    // Never multiply DamageInfo here: the native melee stat already does it.
     [HarmonyPatch(typeof(Thing),nameof(Thing.TakeDamage),new Type[]{typeof(DamageInfo)})]
     public static class StarMeleeDamage
     {
@@ -211,26 +260,47 @@ namespace AdaptiveExperiment
         {
             public Thing Target;
             public Pawn Attacker;
+            public DamageContext Previous;
+            public Gene_AdaptiveCore Credit;
+            public bool Credited;
         }
         [ThreadStatic] internal static DamageContext Current;
-        [HarmonyPrefix,HarmonyPriority(Priority.Last)]
-        public static void Prefix(Thing __instance,ref DamageInfo __0,out DamageContext __state)
+        [HarmonyPrefix,HarmonyPriority(Priority.First)]
+        public static void Prefix(Thing __instance,DamageInfo __0,out DamageContext __state)
         {
             __state=Current;
+            var melee=StarMeleeContext.Current;
             var attacker=__0.Instigator as Pawn;
-            Current=new DamageContext{Target=__instance,Attacker=attacker};
+            if(attacker==null&&melee!=null&&ReferenceEquals(melee.Target,__instance))attacker=melee.Attacker;
+            var context=new DamageContext{Target=__instance,Attacker=attacker,Previous=Current};
+            Current=context;
             if(attacker==null||attacker==__instance||__0.Amount<=0f||!__0.Def.harmsHealth)return;
             var core=Gene_AdaptiveCore.Get(attacker);
-            if(core==null||(!core.HasNode("AE_Star_Melee_BloodMist")&&!core.HasNode("AE_Star_Melee_Desperate")))return;
-            var melee=StarMeleeContext.Current;
+            if(core==null)return;
+            if(__instance is Pawn victim&&!victim.Dead&&attacker.HostileTo(victim)&&core.HasNode("AE_Star_Melee_BloodMist"))
+                context.Credit=core;
             bool native=melee!=null&&ReferenceEquals(melee.Attacker,attacker)&&ReferenceEquals(melee.Target,__instance);
             bool tagged=__0.Weapon?.IsMeleeWeapon==true||__0.Tool!=null||__0.WeaponBodyPartGroup!=null;
-            if(!native&&(__0.Weapon?.IsRangedWeapon==true||!tagged))return;
-            float before=__0.Amount,factor=core.StarMeleeFactor;
-            __0.SetAmount(before*factor);
-            core.LastStarMeleeDamage=before;
-            core.LastStarMeleeAdjusted=__0.Amount;
-            core.LastStarMeleeTick=GenTicks.TicksGame;
+            if(native||(__0.Weapon?.IsRangedWeapon!=true&&tagged))
+            {
+                core.LastStarMeleeDamage=__0.Amount;
+                core.LastStarMeleeTick=GenTicks.TicksGame;
+            }
+        }
+        internal static void Award(Pawn victim,Gene_AdaptiveCore core)
+        {
+            if(core==null||!UnityData.IsInMainThread)return;
+            for(var c=Current;c!=null;c=c.Previous)
+                if(ReferenceEquals(c.Target,victim)&&c.Credited)return;
+            for(var c=Current;c!=null;c=c.Previous)
+                if(ReferenceEquals(c.Target,victim))c.Credited=true;
+            core.RegisterBloodMistKill();
+        }
+        public static void Postfix(Thing __instance)
+        {
+            var context=Current;
+            if(context!=null&&ReferenceEquals(context.Target,__instance)&&__instance is Pawn victim&&victim.Dead)
+                Award(victim,context.Credit);
         }
         public static Exception Finalizer(Exception __exception,DamageContext __state)
         {
@@ -242,24 +312,23 @@ namespace AdaptiveExperiment
     [HarmonyPatch(typeof(Pawn),nameof(Pawn.Kill),new Type[]{typeof(DamageInfo?),typeof(Hediff)})]
     public static class StarBloodMist
     {
+        [HarmonyPrefix,HarmonyPriority(Priority.First)]
         public static void Prefix(Pawn __instance,DamageInfo? __0,out Gene_AdaptiveCore __state)
         {
             __state=null;
             if(__instance.Dead)return;
             var attacker=__0?.Instigator as Pawn;
-            // Some damage paths discard DamageInfo before Kill. The current
-            // damage context is a safe fallback only for the exact victim.
-            var context=StarMeleeDamage.Current;
-            if(attacker==null&&context!=null&&ReferenceEquals(context.Target,__instance))
-                attacker=context.Attacker;
-            if(attacker==null||attacker==__instance||!attacker.HostileTo(__instance))return;
-            var core=Gene_AdaptiveCore.Get(attacker);
-            if(core?.HasNode("AE_Star_Melee_BloodMist")==true)__state=core;
+            if(attacker!=null&&attacker!=__instance&&attacker.HostileTo(__instance))
+                __state=Gene_AdaptiveCore.Get(attacker);
+            else if(attacker==null)
+                for(var context=StarMeleeDamage.Current;context!=null;context=context.Previous)
+                    if(ReferenceEquals(context.Target,__instance)&&context.Credit!=null)
+                    {__state=context.Credit;break;}
+            if(__state?.HasNode("AE_Star_Melee_BloodMist")!=true)__state=null;
         }
         public static void Postfix(Pawn __instance,Gene_AdaptiveCore __state)
         {
-            // Hostility was checked before the victim's death/despawn.
-            if(__instance.Dead)__state?.RegisterBloodMistKill();
+            if(__instance.Dead)StarMeleeDamage.Award(__instance,__state);
         }
     }
     [HarmonyPatch(typeof(Thing),nameof(Thing.TakeDamage),new Type[]{typeof(DamageInfo)})]
