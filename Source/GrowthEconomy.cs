@@ -24,6 +24,20 @@ namespace AdaptiveExperiment
         public float SkinPotential => Mathf.Clamp(Mathf.Max(SkinEfficiency, skinPotential), InitialEfficiency, MaximumEfficiency);
         public int SkinPriority => Mathf.Clamp(skinPriority, 0, 4);
         public void SetSkinPriority(int value) => skinPriority = Mathf.Clamp(value, 0, 4);
+        public void DebugCompleteBody()
+        {
+            if(!Prefs.DevMode||!UnityData.IsInMainThread||pawn?.health==null||pawn.Dead)return;
+            foreach(var part in pawn.RaceProps.body.AllParts)
+            {
+                if(!PartEfficiency.IsNatural(pawn.health.hediffSet,part))continue;
+                int key=PartKey(part);
+                if(key<0)continue;
+                organEfficiency[key]=MaximumEfficiency;
+                naturalPotential[key]=MaximumEfficiency;
+            }
+            skinEfficiency=skinPotential=MaximumEfficiency;
+            Refresh();
+        }
         public void DebugSetSkin(float value) { skinEfficiency = Mathf.Clamp(value, InitialEfficiency, MaximumEfficiency); Refresh(); }
         public float AverageGrowthEfficiency
         {
