@@ -442,8 +442,18 @@
   </AdaptiveExperiment.ConstellationNodeDef>
   <HediffDef>
     <defName>AE_JointShotSlow</defName><label>관절사격</label><description>관절사격으로 일시적으로 기동력이 감소했다.</description>
-    <hediffClass>HediffWithComps</hediffClass><isBad>true</isBad><scenarioCanAdd>false</scenarioCanAdd>
+    <hediffClass>AdaptiveExperiment.Hediff_StarCombatStatus</hediffClass><isBad>true</isBad><scenarioCanAdd>false</scenarioCanAdd>
     <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>180</disappearsAfterTicks><showRemainingTime>true</showRemainingTime></li></comps>
     <stages><li><statFactors><MoveSpeed>0.8</MoveSpeed></statFactors></li></stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>AE_BloodMistStatus</defName><label>피안개</label><description>적 처치에 따라 독립적으로 30초간 유지되는 근접 피해 보너스. 별자리 효과의 표시입니다.</description>
+    <hediffClass>AdaptiveExperiment.Hediff_StarCombatStatus</hediffClass><initialSeverity>0.0001</initialSeverity><isBad>false</isBad><scenarioCanAdd>false</scenarioCanAdd>
+    <defaultLabelColor>(0.9,0.48,0.48)</defaultLabelColor>
+  </HediffDef>
+  <HediffDef>
+    <defName>AE_DesperateStatus</defName><label>필사즉생</label><description>건강 손실에 따른 근접 피해 보너스. 별자리 효과의 표시입니다.</description>
+    <hediffClass>AdaptiveExperiment.Hediff_StarCombatStatus</hediffClass><initialSeverity>0.0001</initialSeverity><isBad>false</isBad><scenarioCanAdd>false</scenarioCanAdd>
+    <defaultLabelColor>(0.9,0.65,0.4)</defaultLabelColor>
   </HediffDef>
 </Defs>
