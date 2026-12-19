@@ -41,6 +41,7 @@ namespace AdaptiveExperiment
 
         public override void PostRemove()
         {
+            SyncStarHealthStatus(true);
             base.PostRemove();
             if (pawn.Spawned) pawn.Notify_DisabledWorkTypesChanged();
         }
