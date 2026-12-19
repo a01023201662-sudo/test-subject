@@ -9,5 +9,5 @@
     <li><packageId>Ludeon.RimWorld.Biotech</packageId><displayName>Biotech</displayName></li>
   </modDependencies>
   <loadAfter><li>brrainz.harmony</li><li>Ludeon.RimWorld.Biotech</li></loadAfter>
-  <description>적응형 실패 실험체 v0.9.3 — 샌드백 공격 판정 및 근접 별자리 수정. 킨드레드 및 HAR 불필요. DLL 빌드 후 사용.</description>
+  <description>적응형 실패 실험체 v0.9.4 — 근접 피해 스탯 연동, 상태 표시 및 전신 성장 시험. 킨드레드 및 HAR 불필요. DLL 빌드 후 사용.</description>
 </ModMetaData>
