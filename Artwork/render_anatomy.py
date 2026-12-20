@@ -81,6 +81,10 @@ foot=pair("Foot",path("M 75 418 Q 87 416 98 422 L 99 432 Q 104 439 100 444 Q 97 
 ears=pair("Ear",path("M 92 34 Q 84 30 84 40 C 84 49 88 58 93 56 L 95 48 Q 90 46 92 34 Z"))
 put("Skin",union(head,torso,arm,arm.transpose(Image.Transpose.FLIP_LEFT_RIGHT),hand,hand.transpose(Image.Transpose.FLIP_LEFT_RIGHT),leg,leg.transpose(Image.Transpose.FLIP_LEFT_RIGHT),foot,foot.transpose(Image.Transpose.FLIP_LEFT_RIGHT),ears,ears.transpose(Image.Transpose.FLIP_LEFT_RIGHT)))
 
+# Compact surface details sharing the same silhouette coordinates.
+pair("Shoulder",path("M 68 102 C 54 101 48 113 45 129 Q 58 133 70 123 C 79 116 80 106 68 102 Z"))
+put("Tongue",path("M 113 66 Q 120 64 127 66 L 126 71 Q 120 75 114 71 Z"))
+
 # Skull: simplified frontal bone, eye sockets, nasal opening and visible jaw.
 skull=path("M 120 12 C 100 12 94 24 94 39 Q 94 51 102 57 L 104 65 L 112 67 L 112 72 L 128 72 L 128 67 L 136 65 L 138 57 Q 146 51 146 39 C 146 24 140 12 120 12 Z")
 skull=cut(skull,ellipse(109,48,9,7),ellipse(131,48,9,7),path("M 120 52 L 115 61 Q 120 64 125 61 Z"),ellipse(120,30,21,17))
