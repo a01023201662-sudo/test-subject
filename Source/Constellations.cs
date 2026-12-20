@@ -20,6 +20,7 @@ namespace AdaptiveExperiment
         public int cost=1;
         public float x=.5f,y=.5f;
         public bool implemented;
+        public List<int> guideLinks=new List<int>();
         public List<ConstellationRequirement> requirements=new List<ConstellationRequirement>();
         public List<ConstellationNodeDef> prerequisites=new List<ConstellationNodeDef>();
         public List<StatModifier> statFactors=new List<StatModifier>();
