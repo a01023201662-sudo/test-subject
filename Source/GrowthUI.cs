@@ -5,21 +5,29 @@ using Verse;
 
 namespace AdaptiveExperiment
 {
+    // Reuse the existing inspector tab class; no duplicate Human tab patch.
     public sealed class ITab_ExperimentGrowth : ITab
     {
-        public ITab_ExperimentGrowth() { size = new Vector2(390f, 248f); labelKey = "AE_GrowthTab"; }
-        public override bool IsVisible => Gene_AdaptiveCore.Get(SelPawn) != null;
+        public ITab_ExperimentGrowth() { size=new Vector2(400f,355f); labelKey="AE_GrowthTab"; }
+        public override bool IsVisible=>Gene_AdaptiveCore.Get(SelPawn)!=null;
         protected override void FillTab()
         {
-            Pawn p = SelPawn;
-            var core = Gene_AdaptiveCore.Get(p);
-            if (core == null) return;
-            var r = new Rect(12f,12f,size.x-24f,size.y-24f);
-            GrowthTheme.Label(new Rect(r.x,r.y,r.width,30f),"적응형 실패 실험체",GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
-            GrowthTheme.Resource(new Rect(r.x,r.y+35f,r.width,70f),core);
-            GrowthTheme.Metric(new Rect(r.x,r.y+109f,r.width,32f),"평균 신체 효율",core.AverageGrowthEfficiency.ToString("P0"),(core.AverageGrowthEfficiency-.5f)/1.5f,GrowthTheme.Blue);
-            GrowthTheme.Label(new Rect(r.x,r.y+146f,r.width,26f),core.EmergencyOvercharge||core.MetabolicCrisis?core.EmergencyStatus:"기술 합계 "+(p.skills?.skills.Sum(x=>x.Level)??0)+"  ·  "+core.StabilityStatus,GrowthTheme.Muted);
-            if(GrowthTheme.Button(new Rect(r.x,r.y+180f,r.width,34f),"상세 성장 정보"))Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
+            var p=SelPawn;var c=Gene_AdaptiveCore.Get(p);if(c==null)return;
+            Rect r=new Rect(12,10,size.x-24,size.y-20);
+            GrowthTheme.Label(new Rect(r.x,r.y,r.width,30),"적응형 실험체",GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
+            GrowthTheme.Metric(new Rect(r.x,r.y+35,r.width,32),"종합 성장도",c.AverageGrowthEfficiency.ToString("P0"),(c.AverageGrowthEfficiency-.5f)/1.5f,GrowthTheme.Teal);
+            void Row(float y,string name,string value)
+            {
+                GrowthTheme.Label(new Rect(r.x,r.y+y,r.width*.58f,25),name,GrowthTheme.Muted);
+                GrowthTheme.Label(new Rect(r.x+r.width*.58f,r.y+y,r.width*.42f,25),value,Color.white,TextAnchor.MiddleRight);
+            }
+            Row(73,"골격 최대 HP","×"+c.SkeletonHpFactor.ToString("F2"));
+            Row(99,"영양 저장량","×"+c.StomachCapacityFactor.ToString("F1"));
+            GrowthTheme.Resource(new Rect(r.x,r.y+130,r.width,70),c);
+            Row(205,"훈련 레벨 합계",c.TotalTrainedSkillLevels+"/360");
+            Row(231,"가용 별자리 포인트",c.AvailableConstellationPoints+"P / "+c.TotalConstellationPoints+"P");
+            if(c.EmergencyOvercharge||c.MetabolicCrisis)GrowthTheme.Label(new Rect(r.x,r.y+255,r.width,24),c.EmergencyStatus,GrowthTheme.Warning);
+            if(GrowthTheme.Button(new Rect(r.x,r.y+285,r.width,34),"상세 성장 관리"))Find.WindowStack.Add(new Dialog_ExperimentGrowth(p));
         }
     }
 
@@ -29,10 +37,10 @@ namespace AdaptiveExperiment
         private int tab;
         private Vector2 scroll;
         public override Vector2 InitialSize => new Vector2(Mathf.Min(1150f,UI.screenWidth-30f),Mathf.Min(760f,UI.screenHeight-30f));
-        public Dialog_ExperimentGrowth(Pawn pawn, int initialTab=0)
+        public Dialog_ExperimentGrowth(Pawn pawn, int initialTab=1)
         {
             this.pawn = pawn;
-            tab=Mathf.Clamp(initialTab,0,4);
+            tab=Mathf.Clamp(initialTab,1,4);
             doCloseX = true; doCloseButton = true; absorbInputAroundWindow = true;
         }
         private void ChangeTab(int next) { if(tab==next)return; tab=next; scroll=Vector2.zero; }
@@ -42,19 +50,18 @@ namespace AdaptiveExperiment
             if(core==null){Widgets.Label(inRect,"활성 생체 핵이 없습니다.");return;}
             GrowthTheme.Label(new Rect(0f,0f,inRect.width-80f,35f),pawn.LabelShortCap+"  ·  실험체 성장 관리",GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
             DrawSettingsGear(new Rect(inRect.width-70f,1f,34f,34f));
-            string[] tabs={"개요","신체 성장","기술 (별자리)","유전자"};
-            float w=(inRect.width-12f)/4f;
+            string[] tabs={"신체","기술 (별자리)","유전자"};
+            float w=(inRect.width-8f)/3f;
             for(int i=0;i<tabs.Length;i++)
             {
                 var rr=new Rect(i*(w+4f),40f,w,36f);
                 GrowthTheme.PanelBox(rr);
-                if(tab==i)Widgets.DrawBoxSolid(new Rect(rr.x,rr.yMax-3f,rr.width,3f),GrowthTheme.Teal);
-                GrowthTheme.Label(rr,tabs[i],tab==i?GrowthTheme.Teal:GrowthTheme.Muted,TextAnchor.MiddleCenter);
-                if(Widgets.ButtonInvisible(rr))ChangeTab(i);
+                if(tab==i+1)Widgets.DrawBoxSolid(new Rect(rr.x,rr.yMax-3f,rr.width,3f),GrowthTheme.Teal);
+                GrowthTheme.Label(rr,tabs[i],tab==i+1?GrowthTheme.Teal:GrowthTheme.Muted,TextAnchor.MiddleCenter);
+                if(Widgets.ButtonInvisible(rr))ChangeTab(i+1);
             }
             Rect body=new Rect(0f,86f,inRect.width,Mathf.Max(60f,inRect.height-141f));
-            if(tab==0)DrawOverview(body,core);
-            else if(tab==1)DrawBody(body,core);
+            if(tab==1)DrawBody(body,core);
             else if(tab==2)DrawProgression(body,core);
             else if(tab==3)DrawGenes(body,core);
             else DrawSettingsHub(body,core);
