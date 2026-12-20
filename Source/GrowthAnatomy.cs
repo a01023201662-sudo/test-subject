@@ -183,9 +183,9 @@ namespace AdaptiveExperiment
                     if(z==Skin)col=layer==0?Color.Lerp(col,new Color(.10f,.14f,.19f),.45f):new Color(.17f,.20f,.23f,.8f);
                     else if(Part(p,z)==null)col=new Color(.20f,.26f,.30f);
                     if(layer==1&&z!=Skin&&!Skeletal.Contains(z))col=Color.Lerp(col,new Color(.13f,.16f,.20f),.72f);
-                    Rect layer=LayerRect(r,z);
-                    GUI.color=col;GUI.DrawTexture(layer,z.Fill);
-                    GUI.color=z==Skin?new Color(.49f,.65f,.70f,.9f):new Color(.08f,.13f,.18f,.80f);GUI.DrawTexture(layer,z.Edge);
+                    Rect layerRect=LayerRect(r,z);
+                    GUI.color=col;GUI.DrawTexture(layerRect,z.Fill);
+                    GUI.color=z==Skin?new Color(.49f,.65f,.70f,.9f):new Color(.08f,.13f,.18f,.80f);GUI.DrawTexture(layerRect,z.Edge);
                 }
                 
                 if(zones.Contains(pin)&&Build(pin)){GUI.color=GrowthTheme.Teal;GUI.DrawTexture(LayerRect(r,pin),pin.Edge);}
@@ -379,7 +379,7 @@ namespace AdaptiveExperiment
             {
                 int g=i;
                 var parts=pawn.RaceProps.body.AllParts.Where(p=>BodyGroup(p)==g).ToList();
-                float average=i==3?c.SkinPriority:parts.Count==0?0:parts.Average(p=>c.Priority(p));
+                float average=i==3?c.SkinPriority:parts.Count==0?0:(float)parts.Average(p=>c.Priority(p));
                 int old=Mathf.RoundToInt(average);
                 float y=i*49;
                 GrowthTheme.Label(new Rect(2,y,view.width-4,23),BodyGroupNames[i]+"  "+old,GrowthTheme.Muted);
