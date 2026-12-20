@@ -8,7 +8,7 @@ namespace AdaptiveExperiment
 {
     public sealed partial class Dialog_ExperimentGrowth
     {
-        private static readonly string[] AtlasNames={"사격","격투","건설","채굴","요리","재배","조련","제작","예술","의료","사교","지능","복합기예","보법"};
+        private static readonly string[] AtlasNames={"사격","격투","건설","채굴","요리","재배","조련","제작","예술","의료","사교","지능","복합기예","이동"};
         private static readonly string[] AtlasSkills={"Shooting","Melee","Construction","Mining","Cooking","Plants","Animals","Crafting","Artistic","Medicine","Social","Intellectual"};
         private static readonly int[] AtlasOrder={1,0,13,2,3,7,8,11,9,10,4,5,6,12};
         private static readonly Color AtlasGold=new Color(.91f,.75f,.40f);
@@ -23,6 +23,11 @@ namespace AdaptiveExperiment
         private float atlasZoom=1f;
         private bool atlasDragging,atlasMoved,atlasNeedsFocus;
         private int atlasKarmaBranch;
+        private Vector2 cameraFrom,cameraTo;
+        private float cameraStart=-100f,zoomFrom=1f,zoomTo=1f,silhouetteStart=-100f;
+        private bool cameraMoving;
+        private static Texture2D skyTexture;
+        private static readonly System.Collections.Generic.Dictionary<int,Texture2D> silhouettes=new System.Collections.Generic.Dictionary<int,Texture2D>();
         private static void AtlasTextures()
         {
             if(atlasDisc!=null)return;
@@ -52,30 +57,51 @@ namespace AdaptiveExperiment
             finally{GUI.color=old;}
         }
         private static Rect AtlasRect(Vector2 p,float radius)=>new Rect(p.x-radius,p.y-radius,radius*2,radius*2);
+        // One continuous world: all fourteen groups remain in this space
+        // at every camera position. No replacement window or separate graph.
         private static Vector2 AtlasCenter(int group)
         {
             int index=Array.IndexOf(AtlasOrder,group);
             float angle=-Mathf.PI/2+2*Mathf.PI*index/AtlasOrder.Length;
-            return new Vector2(Mathf.Cos(angle)*570f,Mathf.Sin(angle)*425f);
+            return new Vector2(Mathf.Cos(angle)*870f,Mathf.Sin(angle)*535f);
         }
         private static Vector2 AtlasHub(int group)=>AtlasCenter(group);
         private static Vector2 AtlasNode(int group,ConstellationNodeDef n)
-            =>new Vector2((n.x-.5f)*650f,(n.y-.44f)*540f);
-        private float AtlasFit(Rect r)=>Mathf.Max(.025f,atlasGroup>=0?Mathf.Min(r.width/740f,r.height/620f):atlasGroup==-2?Mathf.Min(r.width/350f,r.height/240f):Mathf.Min(r.width/1370f,r.height/1120f));
+            =>AtlasCenter(group)+new Vector2((n.x-.5f)*218f,(n.y-.5f)*204f);
+        private static float AtlasFit(Rect r)=>Mathf.Max(.01f,Mathf.Min(r.width/2040f,r.height/1420f));
         private float AtlasScale(Rect r)=>AtlasFit(r)*atlasZoom;
-        private Vector2 AtlasScreen(Rect r,Vector2 world)=>r.center+atlasPan+world*AtlasScale(r);
+        // Pan is expressed in world coordinates, so layout changes do not
+        // invalidate camera interpolation or input hit testing.
+        private Vector2 AtlasScreen(Rect r,Vector2 world)=>r.center+(world+atlasPan)*AtlasScale(r);
+        private void AtlasAnimate(Vector2 pan,float zoom)
+        {
+            cameraFrom=atlasPan;cameraTo=pan;zoomFrom=atlasZoom;zoomTo=zoom;
+            cameraStart=Time.realtimeSinceStartup;cameraMoving=true;
+        }
+        private void AtlasCamera()
+        {
+            if(!cameraMoving)return;
+            float t=Mathf.Clamp01((Time.realtimeSinceStartup-cameraStart)/.42f);
+            float ease=t*t*(3-2*t);
+            atlasPan=Vector2.Lerp(cameraFrom,cameraTo,ease);
+            atlasZoom=Mathf.Lerp(zoomFrom,zoomTo,ease);
+            if(t>=1)cameraMoving=false;
+        }
         private void AtlasHome()
-        {atlasGroup=-1;atlasSelected=-1;atlasPan=Vector2.zero;atlasZoom=1f;atlasDetailScroll=Vector2.zero;atlasNeedsFocus=false;atlasDragging=false;}
+        {atlasGroup=-1;atlasSelected=-1;atlasDetailScroll=Vector2.zero;atlasDragging=false;AtlasAnimate(Vector2.zero,1);}
         private void AtlasFocus(Rect r,int group,int node=-1)
         {
             atlasGroup=group;atlasSelected=node;atlasDetailScroll=Vector2.zero;
-            atlasZoom=1f;atlasPan=Vector2.zero;atlasNeedsFocus=true;
+            atlasNeedsFocus=true;silhouetteStart=Time.realtimeSinceStartup;
         }
         private void AtlasZoomAt(Rect r,Vector2 point,float factor)
         {
-            float old=atlasZoom;
-            atlasZoom=Mathf.Clamp(atlasZoom*factor,.75f,4f);
-            atlasPan=point-r.center-(point-r.center-atlasPan)*(atlasZoom/old);
+            cameraMoving=false;
+            float old=AtlasScale(r);
+            Vector2 world=(point-r.center)/old-atlasPan;
+            atlasZoom=Mathf.Clamp(atlasZoom*factor,.65f,14f);
+            atlasPan=(point-r.center)/AtlasScale(r)-world;
+            if(atlasZoom<=1.05f&&atlasGroup!=-1){atlasGroup=-1;atlasSelected=-1;}
         }
         private SkillRecord AtlasSkill(int group)
         {
@@ -122,122 +148,171 @@ namespace AdaptiveExperiment
                 Widgets.DrawLine(center+new Vector2(lines[i],lines[i+1])*radius,center+new Vector2(lines[i+2],lines[i+3])*radius,color,Mathf.Clamp(radius*.14f,1f,2.4f));
         }
         private static bool AtlasOnscreen(Rect r,Vector2 p,float pad)=>p.x>=-pad&&p.y>=-pad&&p.x<=r.width+pad&&p.y<=r.height+pad;
-        private void AtlasDrawKarma(Rect local)
+        private static readonly Vector2[] KarmaPoints={
+            new Vector2(0,-96),new Vector2(0,-62),new Vector2(0,-12),new Vector2(0,60),
+            new Vector2(-37,96),new Vector2(37,96),new Vector2(-56,-58),new Vector2(-112,-54),
+            new Vector2(-146,42),new Vector2(-112,42),new Vector2(-78,42),new Vector2(-112,65),
+            new Vector2(56,-58),new Vector2(112,-54),new Vector2(146,42),new Vector2(112,42),
+            new Vector2(78,42),new Vector2(112,65)};
+        private static readonly int[][] KarmaPaths={
+            new[]{0,1,2,3,4,5,3},new[]{1,6,7,8,9,10,7},new[]{8,11,10},
+            new[]{1,12,13,14,15,16,13},new[]{14,17,16}};
+        private void AtlasDrawKarma(Rect r)
         {
-            Vector2 center=AtlasScreen(local,Vector2.zero);
-            float radius=Mathf.Clamp(54*AtlasScale(local),17,56);
-            if(!AtlasOnscreen(local,center,radius+50))return;
-            AtlasTex(atlasDisc,AtlasRect(center,radius),new Color(.13f,.17f,.23f));
-            AtlasArc(center,radius,-Mathf.PI/2,-Mathf.PI,AtlasGold,2.5f);
-            AtlasArc(center,radius,-Mathf.PI/2,Mathf.PI,AtlasRed,2.5f);
-            GrowthTheme.Label(new Rect(center.x-radius,center.y-12,radius*2,24),"카르마",Color.white,TextAnchor.MiddleCenter,GameFont.Tiny);
-            if(atlasGroup==-2||AtlasScale(local)>.25f)
+            float scale=AtlasScale(r);
+            Vector2 center=AtlasScreen(r,Vector2.zero);
+            if(!AtlasOnscreen(r,center,170*scale))return;
+            bool focus=atlasGroup==-2;
+            foreach(var path in KarmaPaths)
+                for(int i=1;i<path.Length;i++)
+                    Widgets.DrawLine(AtlasScreen(r,KarmaPoints[path[i-1]]),AtlasScreen(r,KarmaPoints[path[i]]),new Color(.48f,.39f,.32f,focus?1f:.8f),focus?1.4f:.8f);
+            for(int i=0;i<KarmaPoints.Length;i++)
             {
-                Vector2 left=AtlasScreen(local,new Vector2(-96,0)),right=AtlasScreen(local,new Vector2(96,0));
-                float rr=Mathf.Clamp(22*AtlasScale(local),12,29);
-                Widgets.DrawLine(center,left,AtlasGold,1);Widgets.DrawLine(center,right,AtlasRed,1);
-                AtlasTex(atlasDisc,AtlasRect(left,rr),new Color(.3f,.25f,.12f));AtlasTex(atlasRing,AtlasRect(left,rr),AtlasGold);
-                AtlasTex(atlasDisc,AtlasRect(right,rr),new Color(.27f,.12f,.16f));AtlasTex(atlasRing,AtlasRect(right,rr),AtlasRed);
-                GrowthTheme.Label(AtlasRect(left,rr),"선업",AtlasGold,TextAnchor.MiddleCenter,GameFont.Tiny);
-                GrowthTheme.Label(AtlasRect(right,rr),"악업",AtlasRed,TextAnchor.MiddleCenter,GameFont.Tiny);
+                var p=AtlasScreen(r,KarmaPoints[i]);
+                Color col=i>=12?new Color(.65f,.48f,.81f):i>=6?AtlasGold:new Color(.81f,.79f,.74f);
+                bool terminal=i==0||i==9||i==15||i==3;
+                float rad=terminal?3.4f:2f;
+                AtlasTex(atlasDisc,AtlasRect(p,rad),col);
+                if(focus&&((atlasKarmaBranch==1&&i>=6&&i<12)||(atlasKarmaBranch==2&&i>=12)))
+                    AtlasTex(atlasRing,AtlasRect(p,6),col);
             }
-            GrowthTheme.Label(new Rect(center.x-58,center.y+radius+2,116,18),"선업 / 악업 · 예정",GrowthTheme.Muted,TextAnchor.MiddleCenter,GameFont.Tiny);
+            if(focus||scale>.2f)
+            {
+                GrowthTheme.Label(new Rect(center.x-70,center.y+104*scale,140,23),"카르마 · 기획 중",AtlasGold,TextAnchor.MiddleCenter,GameFont.Tiny);
+            }
+        }
+        // Original soft silhouette made from the approved constellation
+        // contours; transient visual only. No borrowed Skyrim assets.
+        private static Texture2D AtlasSilhouette(int g)
+        {
+            if(silhouettes.TryGetValue(g,out var cached))return cached;
+            const int n=160;
+            var nodes=ConstellationCatalog.Group(g);
+            var lines=new System.Collections.Generic.List<(Vector2 a,Vector2 b)>();
+            foreach(var node in nodes)
+                foreach(int link in node.guideLinks)
+                {
+                    var other=nodes.FirstOrDefault(q=>q.order==link);
+                    if(other!=null)lines.Add((new Vector2(node.x,node.y),new Vector2(other.x,other.y)));
+                }
+            var pixels=new Color32[n*n];
+            for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+            {
+                Vector2 p=new Vector2(x/(float)(n-1),1-y/(float)(n-1));
+                float d=1f;
+                foreach(var line in lines)
+                {
+                    Vector2 v=line.b-line.a;
+                    float t=Mathf.Clamp01(Vector2.Dot(p-line.a,v)/Mathf.Max(.00001f,v.sqrMagnitude));
+                    d=Mathf.Min(d,(p-(line.a+v*t)).magnitude);
+                }
+                float opacity=Mathf.Clamp01((.058f-d)/.035f);
+                pixels[y*n+x]=new Color32(255,255,255,(byte)(opacity*155));
+            }
+            var tex=new Texture2D(n,n,TextureFormat.RGBA32,false);
+            tex.name="AE_ConstellationEcho_"+g;tex.SetPixels32(pixels);tex.Apply(false,true);tex.filterMode=FilterMode.Bilinear;
+            silhouettes[g]=tex;return tex;
+        }
+        private static Texture2D AtlasSky()
+        {
+            if(skyTexture!=null)return skyTexture;
+            const int w=512,h=352;
+            var px=new Color32[w*h];
+            for(int i=0;i<px.Length;i++)px[i]=new Color32(10,15,25,255);
+            var rnd=new System.Random(7103);
+            for(int i=0;i<380;i++)
+            {
+                int x=rnd.Next(1,w-1),y=rnd.Next(1,h-1);
+                int v=rnd.Next(24,87);
+                px[y*w+x]=new Color32((byte)(v*.72f),(byte)(v*.85f),(byte)v,255);
+            }
+            skyTexture=new Texture2D(w,h,TextureFormat.RGBA32,false);
+            skyTexture.SetPixels32(px);skyTexture.Apply(false,true);skyTexture.filterMode=FilterMode.Bilinear;return skyTexture;
         }
         private void AtlasDrawGraph(Rect local,Gene_AdaptiveCore c)
         {
-            if(Event.current.type!=EventType.Repaint)return;
             float scale=AtlasScale(local);
-            if(atlasGroup<0)
+            if(Event.current.type!=EventType.Repaint)return;
+            for(int g=0;g<14;g++)
             {
-                if(atlasGroup==-1)
+                Vector2 center=AtlasScreen(local,AtlasCenter(g));
+                if(!AtlasOnscreen(local,center,Mathf.Max(100,160*scale)))continue;
+                var list=ConstellationCatalog.Group(g);
+                bool focus=atlasGroup==g,overview=atlasGroup==-1;
+                float opacity=overview||focus?1f:.24f;
+                if(focus)
                 {
-                    for(int i=0;i<AtlasOrder.Length;i++)
-                    {
-                        Vector2 p=AtlasScreen(local,AtlasHub(AtlasOrder[i]));
-                        Vector2 q=AtlasScreen(local,AtlasHub(AtlasOrder[(i+1)%AtlasOrder.Length]));
-                        Widgets.DrawLine(p,q,new Color(.22f,.29f,.36f,.55f),.8f);
-                    }
-                    for(int g=0;g<14;g++)
-                    {
-                        Vector2 hub=AtlasScreen(local,AtlasHub(g));
-                        float h=Mathf.Clamp(40*scale,13,40);
-                        if(!AtlasOnscreen(local,hub,h+35))continue;
-                        Color accent=new Color(.64f,.79f,.87f);
-                        AtlasTex(atlasDisc,AtlasRect(hub,h),new Color(.105f,.15f,.20f));
-                        AtlasTex(atlasRing,AtlasRect(hub,h),new Color(.38f,.49f,.59f));
-                        var skill=AtlasSkill(g);var nodes=ConstellationCatalog.Group(g);
-                        float progress=skill!=null?AtlasXP(skill):nodes.Count==0?0:nodes.Count(c.OwnsNode)/(float)nodes.Count;
-                        if(progress>0)AtlasArc(hub,h+1,-Mathf.PI/2,2*Mathf.PI*progress,accent,1.8f);
-                        AtlasIcon(g,hub,h*.69f,accent);
-                        GrowthTheme.Label(new Rect(hub.x-45,hub.y-h-20,90,18),AtlasNames[g],Color.white,TextAnchor.MiddleCenter,GameFont.Tiny);
-                        string level=skill!=null?"Lv."+skill.levelInt:nodes.Count(c.OwnsNode)+"/"+nodes.Count;
-                        GrowthTheme.Label(new Rect(hub.x-40,hub.y+h+1,80,17),level,accent,TextAnchor.MiddleCenter,GameFont.Tiny);
-                    }
+                    float elapsed=Time.realtimeSinceStartup-silhouetteStart;
+                    float fade=Mathf.Clamp01(elapsed/.22f)*Mathf.Clamp01((2.8f-elapsed)/1.5f);
+                    if(fade>0)
+                        AtlasTex(AtlasSilhouette(g),new Rect(center.x-109*scale,center.y-102*scale,218*scale,204*scale),new Color(.68f,.76f,.86f,fade*.42f));
                 }
-                AtlasDrawKarma(local);
-                return;
-            }
-            // Focus view contains exactly one constellation. Coordinates use
-            // the full canvas; visual size is independent of click hit radius.
-            var list=ConstellationCatalog.Group(atlasGroup);
-            var edges=new System.Collections.Generic.HashSet<long>();
-            void Edge(ConstellationNodeDef a,ConstellationNodeDef b)
-            {
-                if(a==null||b==null||a==b||a.group!=b.group)return;
-                int lo=Math.Min(a.order,b.order),hi=Math.Max(a.order,b.order);
-                long key=((long)lo<<32)|(uint)hi;if(!edges.Add(key))return;
-                Vector2 p=AtlasScreen(local,AtlasNode(atlasGroup,a)),q=AtlasScreen(local,AtlasNode(atlasGroup,b));
-                bool on=c.OwnsNode(a)&&c.OwnsNode(b);
-                if(on)Widgets.DrawLine(p,q,new Color(.40f,.67f,.94f,.24f),4f);
-                Widgets.DrawLine(p,q,on?new Color(.77f,.90f,1f):new Color(.27f,.34f,.43f,.70f),on?1.8f:.8f);
-            }
-            foreach(var n in list)
-            {
-                foreach(int link in n.guideLinks)Edge(n,list.FirstOrDefault(q=>q.order==link));
-                foreach(var pre in n.prerequisites)Edge(n,pre);
-            }
-            foreach(var n in list)
-            {
-                Vector2 p=AtlasScreen(local,AtlasNode(atlasGroup,n));
-                if(!AtlasOnscreen(local,p,30))continue;
-                bool owned=c.OwnsNode(n),available=!owned&&c.NodeBlockReason(n)=="";
-                float dot=Mathf.Clamp(2.5f*scale,1.7f,3.5f);
-                if(owned)
+                var edges=new System.Collections.Generic.HashSet<long>();
+                void Edge(ConstellationNodeDef a,ConstellationNodeDef b)
                 {
-                    float radius=Mathf.Clamp(9f*scale,6,11);
-                    float flash=flashGroup==atlasGroup&&flashNode==n.order?Mathf.Clamp01(1-(Time.realtimeSinceStartup-flashTime)/.65f):0;
-                    AtlasTex(atlasGlow,AtlasRect(p,radius*1.65f+flash*12),new Color(.57f,.78f,1f,.8f+flash*.2f));
-                    AtlasTex(atlasStar,AtlasRect(p,radius+flash*4),new Color(.88f,.96f,1f));
-                    AtlasTex(atlasDisc,AtlasRect(p,dot*.85f),Color.white);
+                    if(a==null||b==null||a==b||a.group!=b.group)return;
+                    int lo=Math.Min(a.order,b.order),hi=Math.Max(a.order,b.order);
+                    if(!edges.Add(((long)lo<<32)|(uint)hi))return;
+                    Vector2 p=AtlasScreen(local,AtlasNode(g,a)),q=AtlasScreen(local,AtlasNode(g,b));
+                    bool on=c.OwnsNode(a)&&c.OwnsNode(b);
+                    if(on)Widgets.DrawLine(p,q,new Color(.39f,.64f,.94f,.22f*opacity),focus?4f:2.3f);
+                    Widgets.DrawLine(p,q,on?new Color(.79f,.91f,1f,opacity):new Color(.36f,.44f,.56f,.76f*opacity),on?1.7f:.75f);
                 }
-                else
-                    AtlasTex(atlasDisc,AtlasRect(p,dot),available?new Color(.78f,.84f,.90f):n.implemented?new Color(.45f,.52f,.62f):new Color(.33f,.39f,.47f));
-                if(atlasSelected==n.order)AtlasTex(atlasRing,AtlasRect(p,12),new Color(.8f,.92f,1f,.9f));
-                TooltipHandler.TipRegion(AtlasRect(p,10),n.LabelCap+" · "+c.NodeBlockReason(n));
+                foreach(var n in list)
+                {
+                    foreach(int link in n.guideLinks)Edge(n,list.FirstOrDefault(q=>q.order==link));
+                    foreach(var pre in n.prerequisites)Edge(n,pre);
+                }
+                foreach(var n in list)
+                {
+                    Vector2 p=AtlasScreen(local,AtlasNode(g,n));
+                    if(!AtlasOnscreen(local,p,20))continue;
+                    bool owned=c.OwnsNode(n),available=!owned&&c.NodeBlockReason(n)=="";
+                    bool endpoint=n.visualRole=="최종";
+                    float dot=focus?(endpoint?3.6f:2.1f):(endpoint?2.1f:1.45f);
+                    if(owned)
+                    {
+                        float rad=focus?(endpoint?10:7):4.3f;
+                        float flash=flashGroup==g&&flashNode==n.order?Mathf.Clamp01(1-(Time.realtimeSinceStartup-flashTime)/.65f):0;
+                        AtlasTex(atlasGlow,AtlasRect(p,rad*1.9f+flash*10),new Color(.57f,.78f,1f,.85f*opacity));
+                        AtlasTex(atlasStar,AtlasRect(p,rad+flash*3),new Color(.90f,.97f,1f,opacity));
+                    }
+                    else AtlasTex(atlasDisc,AtlasRect(p,dot),available?new Color(.85f,.90f,.97f,opacity):new Color(.49f,.57f,.68f,.84f*opacity));
+                    if(focus&&atlasSelected==n.order)AtlasTex(atlasRing,AtlasRect(p,10),new Color(.96f,.77f,.60f));
+                }
+                var skill=AtlasSkill(g);
+                string level=skill!=null?"Lv."+skill.levelInt:nodesOwned(list,c);
+                float labelY=center.y+110*scale+2;
+                GrowthTheme.Label(new Rect(center.x-70,labelY,140,18),AtlasNames[g]+"  "+level,new Color(.84f,.88f,.92f,opacity),TextAnchor.MiddleCenter,GameFont.Tiny);
+                if(skill!=null)
+                {
+                    float bar=Mathf.Clamp(92*scale,24,110);
+                    GrowthTheme.Bar(new Rect(center.x-bar/2,labelY+19,bar,2.5f),AtlasXP(skill),new Color(.65f,.80f,.92f,opacity));
+                }
             }
+            AtlasDrawKarma(local);
         }
+        private static string nodesOwned(System.Collections.Generic.List<ConstellationNodeDef> list,Gene_AdaptiveCore c)=>list.Count(c.OwnsNode)+"/"+list.Count;
         private void AtlasClick(Rect local,Gene_AdaptiveCore c,Vector2 mouse)
         {
+            if(cameraMoving)return;
             float scale=AtlasScale(local);
             if(atlasGroup>=0)
             {
-                var nodes=ConstellationCatalog.Group(atlasGroup);
-                var nearest=nodes.OrderBy(n=>(mouse-AtlasScreen(local,AtlasNode(atlasGroup,n))).sqrMagnitude).FirstOrDefault();
-                if(nearest!=null&&Vector2.Distance(mouse,AtlasScreen(local,AtlasNode(atlasGroup,nearest)))<=17)
-                {atlasSelected=nearest.order;atlasDetailScroll=Vector2.zero;}
-                return;
+                var nearest=ConstellationCatalog.Group(atlasGroup).OrderBy(n=>(mouse-AtlasScreen(local,AtlasNode(atlasGroup,n))).sqrMagnitude).FirstOrDefault();
+                if(nearest!=null&&Vector2.Distance(mouse,AtlasScreen(local,AtlasNode(atlasGroup,nearest)))<=16)
+                {atlasSelected=nearest.order;atlasDetailScroll=Vector2.zero;return;}
             }
             if(atlasGroup==-2)
             {
-                if(Vector2.Distance(mouse,AtlasScreen(local,new Vector2(-96,0)))<=Mathf.Max(18,22*scale)){atlasKarmaBranch=1;return;}
-                if(Vector2.Distance(mouse,AtlasScreen(local,new Vector2(96,0)))<=Mathf.Max(18,22*scale)){atlasKarmaBranch=2;return;}
-                return;
+                Vector2 world=(mouse-local.center)/scale-atlasPan;
+                if(Mathf.Abs(world.x)<170&&Mathf.Abs(world.y)<120){atlasKarmaBranch=world.x<-35?1:world.x>35?2:0;return;}
             }
-            if(Vector2.Distance(mouse,AtlasScreen(local,Vector2.zero))<=Mathf.Max(25,75*scale))
+            if(Vector2.Distance(mouse,AtlasScreen(local,Vector2.zero))<=Mathf.Max(21,125*scale))
             {atlasKarmaBranch=0;AtlasFocus(local,-2);return;}
-            int group=Enumerable.Range(0,14).OrderBy(g=>(mouse-AtlasScreen(local,AtlasHub(g))).sqrMagnitude).First();
-            Vector2 hub=AtlasScreen(local,AtlasHub(group));float h=Mathf.Clamp(40*scale,13,40);
-            if(AtlasRect(hub,h+6).Contains(mouse)||new Rect(hub.x-43,hub.y-h-21,86,2*h+40).Contains(mouse))AtlasFocus(local,group);
+            int g=Enumerable.Range(0,14).OrderBy(i=>(mouse-AtlasScreen(local,AtlasCenter(i))).sqrMagnitude).First();
+            Vector2 p=AtlasScreen(local,AtlasCenter(g));
+            if(new Rect(p.x-125*scale-6,p.y-112*scale-4,250*scale+12,245*scale+25).Contains(mouse))AtlasFocus(local,g);
         }
         private void AtlasInput(Rect local,Gene_AdaptiveCore c)
         {
@@ -249,7 +324,7 @@ namespace AdaptiveExperiment
             if(e.type==EventType.MouseDrag&&atlasDragging)
             {
                 if((m-atlasMouseDown).sqrMagnitude>16)atlasMoved=true;
-                if(atlasMoved)atlasPan+=e.delta;
+                if(atlasMoved){cameraMoving=false;atlasPan+=e.delta/AtlasScale(local);}
                 e.Use();return;
             }
             if(e.type==EventType.MouseUp&&e.button==0&&atlasDragging)
@@ -265,7 +340,7 @@ namespace AdaptiveExperiment
             Rect outer=rect.ContractedBy(7);
             var nodes=atlasGroup>=0?ConstellationCatalog.Group(atlasGroup):null;
             var selected=nodes?.FirstOrDefault(n=>n.order==atlasSelected);
-            float height=atlasGroup<0?220:selected==null?175:370;
+            float height=atlasGroup<0?220:selected==null?175:410;
             if(Prefs.DevMode&&atlasGroup>=0&&atlasGroup<12)height+=37;
             var view=new Rect(0,0,Mathf.Max(40,outer.width-16),Mathf.Max(height,outer.height));
             Widgets.BeginScrollView(outer,ref atlasDetailScroll,view);
@@ -279,7 +354,7 @@ namespace AdaptiveExperiment
                 Label("투자 "+c.InvestedPoints+" / 217",GrowthTheme.Muted);
                 Label("기술 레벨 합계 5당 1P",GrowthTheme.Muted);
                 Label("기술 성장 최대 72P · 추가 수급 기획 중",GrowthTheme.Muted,42);
-                Label("기술 원형 아이콘 또는 별을 클릭하여 집중",GrowthTheme.Muted,42);
+                Label("별자리를 클릭하여 같은 성도에서 확대",GrowthTheme.Muted,42);
             }
             else if(atlasGroup==-2)
             {
@@ -312,6 +387,7 @@ namespace AdaptiveExperiment
                 else
                 {
                     Label(selected.LabelCap+" · "+selected.cost+"P",GrowthTheme.Teal,26);
+                    if(!string.IsNullOrEmpty(selected.visualRole)||!string.IsNullOrEmpty(selected.visualBranch))Label((selected.visualRole??"")+" "+(selected.visualBranch??"")+" · 배치 기획",AtlasGold,25);
                     string req=string.Join(" / ",selected.requirements.Select(a=>a.skill.LabelCap+" "+a.level).Concat(selected.prerequisites.Select(a=>a.LabelCap.ToString())));
                     Label(req==""?"요구 조건 미정":req,GrowthTheme.Muted,35);
                     string desc=selected.description;
@@ -344,10 +420,16 @@ namespace AdaptiveExperiment
             Rect graph=!hasDetail?body:wide?new Rect(body.x,body.y,body.width-dw-6,body.height):new Rect(body.x,body.y,body.width,Mathf.Max(35,body.height-dh-6));
             Rect detail=wide?new Rect(graph.xMax+6,body.y,dw,body.height):new Rect(body.x,graph.yMax+6,dw,dh);
             var local=new Rect(0,0,graph.width,graph.height);
-            if(atlasNeedsFocus){atlasZoom=1f;atlasPan=Vector2.zero;atlasNeedsFocus=false;}
+            if(atlasNeedsFocus)
+            {
+                float target=Mathf.Min(local.width/(atlasGroup==-2?390f:285f),local.height/(atlasGroup==-2?260f:275f))/AtlasFit(local);
+                AtlasAnimate(atlasGroup<0?Vector2.zero:-AtlasCenter(atlasGroup),Mathf.Clamp(target,1f,14f));
+                atlasNeedsFocus=false;
+            }
+            AtlasCamera();
             if(minus)AtlasZoomAt(local,local.center,1/1.25f);
             if(plus)AtlasZoomAt(local,local.center,1.25f);
-            Widgets.DrawBoxSolid(graph,new Color(.035f,.045f,.065f));
+            Widgets.DrawTextureFitted(graph,AtlasSky(),1f);
             GUI.BeginGroup(graph);
             try{AtlasInput(local,c);AtlasDrawGraph(local,c);}
             finally{GUI.EndGroup();}
