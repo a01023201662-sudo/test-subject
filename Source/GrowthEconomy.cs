@@ -18,12 +18,13 @@ namespace AdaptiveExperiment
         // A virtual whole-body tissue, not a new BodyPartDef. Dedicated saved fields avoid index collisions.
         private float skinEfficiency = InitialEfficiency;
         private float skinPotential = InitialEfficiency;
-        private int skinPriority = 2;
+        private int skinPriority = 50;
+        private int priorityScaleVersion = 1;
         private const float SkinWeight = 4f;
         public float SkinEfficiency => Mathf.Clamp(skinEfficiency, InitialEfficiency, MaximumEfficiency);
         public float SkinPotential => Mathf.Clamp(Mathf.Max(SkinEfficiency, skinPotential), InitialEfficiency, MaximumEfficiency);
-        public int SkinPriority => Mathf.Clamp(skinPriority, 0, 4);
-        public void SetSkinPriority(int value) => skinPriority = Mathf.Clamp(value, 0, 4);
+        public int SkinPriority => Mathf.Clamp(skinPriority, 0, 100);
+        public void SetSkinPriority(int value) => skinPriority = Mathf.Clamp(value, 0, 100);
         public void DebugCompleteBody()
         {
             if(!Prefs.DevMode||!UnityData.IsInMainThread||pawn?.health==null||pawn.Dead)return;
@@ -91,11 +92,11 @@ namespace AdaptiveExperiment
         public float ReserveAmount => BiomassCapacity * Mathf.Clamp01(ReserveFraction);
 
         public int Priority(BodyPartRecord part)
-            => organPriorities.TryGetValue(PartKey(part), out int value) ? Mathf.Clamp(value, 0, 4) : 2;
+            => organPriorities.TryGetValue(PartKey(part), out int value) ? Mathf.Clamp(value, 0, 100) : 50;
         public void SetPriority(BodyPartRecord part, int value)
         {
             int key = PartKey(part);
-            if (key >= 0) organPriorities[key] = Mathf.Clamp(value, 0, 4);
+            if (key >= 0) organPriorities[key] = Mathf.Clamp(value, 0, 100);
         }
 
         public float Potential(BodyPartRecord part)
@@ -358,12 +359,19 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref skinEfficiency, "aeSkinEfficiency", InitialEfficiency);
             Scribe_Values.Look(ref skinPotential, "aeSkinPotential", InitialEfficiency);
             Scribe_Values.Look(ref skinPriority, "aeSkinPriority", 2);
+            Scribe_Values.Look(ref priorityScaleVersion, "aePriorityScaleVersion", 0);
             ExposeActivityData();
             ExposeRegenerationData();
             ExposeChronosData();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 organPriorities ??= new Dictionary<int, int>();
+                if(priorityScaleVersion==0)
+                {
+                    foreach(int key in new List<int>(organPriorities.Keys))organPriorities[key]=Mathf.Clamp(organPriorities[key],0,4)*25;
+                    skinPriority=Mathf.Clamp(skinPriority,0,4)*25;
+                    priorityScaleVersion=1;
+                }
                 naturalPotential ??= new Dictionary<int, float>();
                 CapacityBudget = float.IsFinite(CapacityBudget) ? Mathf.Max(0f, CapacityBudget) : 0f;
                 OrganBudget = float.IsFinite(OrganBudget) ? Mathf.Max(0f, OrganBudget) : 0f;
