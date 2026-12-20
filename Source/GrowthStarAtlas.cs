@@ -19,7 +19,7 @@ namespace AdaptiveExperiment
         private int atlasSelected=-1;
         private Vector2 atlasPan,atlasMouseDown,atlasDetailScroll;
         private float atlasZoom=1f;
-        private bool atlasDragging,atlasMoved;
+        private bool atlasDragging,atlasMoved,atlasNeedsFocus;
         private int atlasKarmaBranch;
         private static void AtlasTextures()
         {
@@ -56,10 +56,10 @@ namespace AdaptiveExperiment
         private float AtlasScale(Rect r)=>AtlasFit(r)*atlasZoom;
         private Vector2 AtlasScreen(Rect r,Vector2 world)=>r.center+atlasPan+world*AtlasScale(r);
         private void AtlasHome()
-        {atlasGroup=-1;atlasSelected=-1;atlasPan=Vector2.zero;atlasZoom=1f;atlasDetailScroll=Vector2.zero;}
+        {atlasGroup=-1;atlasSelected=-1;atlasPan=Vector2.zero;atlasZoom=1f;atlasDetailScroll=Vector2.zero;atlasNeedsFocus=false;}
         private void AtlasFocus(Rect r,int group,int node=-1)
         {
-            atlasGroup=group;atlasSelected=node;atlasDetailScroll=Vector2.zero;
+            atlasGroup=group;atlasSelected=node;atlasDetailScroll=Vector2.zero;atlasNeedsFocus=true;
             float target=Mathf.Min(r.width/270f,r.height/270f);
             atlasZoom=Mathf.Clamp(target/AtlasFit(r),1f,16f);
             Vector2 center=group>=0?AtlasCenter(group)+new Vector2(0,12):Vector2.zero;
@@ -142,14 +142,6 @@ namespace AdaptiveExperiment
             if(Event.current.type!=EventType.Repaint)return;
             float scale=AtlasScale(local);
             Vector2 center=AtlasScreen(local,Vector2.zero);
-            // Faint orbital guide; links between clusters are visual, not gates.
-            for(int i=0;i<AtlasOrder.Length;i++)
-            {
-                var p=AtlasScreen(local,AtlasCenter(AtlasOrder[i]));
-                var q=AtlasScreen(local,AtlasCenter(AtlasOrder[(i+1)%AtlasOrder.Length]));
-                Widgets.DrawLine(p,q,new Color(.19f,.27f,.35f,.65f),1f);
-                Widgets.DrawLine(center,p,new Color(.18f,.25f,.32f,.5f),1f);
-            }
             AtlasDrawKarma(local);
             for(int g=0;g<14;g++)
             {
@@ -157,23 +149,19 @@ namespace AdaptiveExperiment
                 if(!AtlasOnscreen(local,cluster,Mathf.Max(90,125*scale)))continue;
                 var nodes=ConstellationCatalog.Group(g);
                 float radius=Mathf.Clamp(5.2f*scale,2f,13f);
-                // Decorative preview lines for pending nodes only. They are
-                // deliberately dim and never used by prerequisite validation.
-                int inner=nodes.Count==20?7:nodes.Count==15?5:4;
-                for(int i=1;i<nodes.Count;i++)
-                {
-                    var n=nodes[i];
-                    if(n.implemented||n.prerequisites.Count>0)continue;
-                    int branch=i<=inner?0:1+(i-inner-1)%inner;
-                    if(branch<nodes.Count)Widgets.DrawLine(AtlasScreen(local,AtlasNode(g,nodes[branch])),AtlasScreen(local,AtlasNode(g,n)),new Color(.16f,.23f,.30f),1f);
-                }
+                foreach(var n in nodes)
+                    foreach(int link in n.guideLinks)
+                    {
+                        var other=nodes.FirstOrDefault(q=>q.order==link);
+                        if(other!=null)Widgets.DrawLine(AtlasScreen(local,AtlasNode(g,n)),AtlasScreen(local,AtlasNode(g,other)),new Color(.35f,.40f,.45f,.8f),Mathf.Clamp(scale*.7f,.7f,1.8f));
+                    }
                 foreach(var n in nodes)
                 {
                     Vector2 p=AtlasScreen(local,AtlasNode(g,n));
                     foreach(var pre in n.prerequisites)
                         if(pre!=null&&pre.group==g)Widgets.DrawLine(AtlasScreen(local,AtlasNode(g,pre)),p,c.OwnsNode(pre)?GrowthTheme.Teal:AtlasLine,Mathf.Clamp(scale,1,2));
                     bool owned=c.OwnsNode(n),available=!owned&&c.NodeBlockReason(n)=="";
-                    Color col=owned?GrowthTheme.Teal:available?AtlasGold:n.implemented?new Color(.47f,.55f,.64f):new Color(.24f,.30f,.38f);
+                    Color col=owned?GrowthTheme.Teal:available?AtlasGold:n.implemented?new Color(.47f,.55f,.64f):new Color(.48f,.51f,.55f);
                     var nr=AtlasRect(p,radius);
                     AtlasTex(atlasDisc,nr,col);
                     if(atlasGroup==g&&atlasSelected==n.order)AtlasTex(atlasRing,AtlasRect(p,radius+3),Color.white);
@@ -182,7 +170,7 @@ namespace AdaptiveExperiment
                 }
                 Vector2 hub=AtlasScreen(local,AtlasHub(g));
                 float h=Mathf.Clamp(26*scale,12,36);
-                Color accent=g==13?GrowthTheme.Blue:g==12?GrowthTheme.Purple:GrowthTheme.Teal;
+                Color accent=GrowthTheme.Teal;
                 AtlasTex(atlasDisc,AtlasRect(hub,h),new Color(.12f,.19f,.25f));
                 AtlasTex(atlasRing,AtlasRect(hub,h),atlasGroup==g?Color.white:AtlasLine);
                 var skill=AtlasSkill(g);
@@ -294,7 +282,7 @@ namespace AdaptiveExperiment
                     }
                 }
                 Label($"투자 {nodes.Count(c.OwnsNode)}/{nodes.Count}",GrowthTheme.Muted,22);
-                if(selected==null)Label("별을 클릭하여 능력 및 요구 조건 확인. 어두운 선은 미확정 배치 가이드.",GrowthTheme.Muted,60);
+                if(selected==null)Label("별을 클릭하여 능력 및 요구 조건 확인. 회색 선은 배치 가이드.",GrowthTheme.Muted,60);
                 else
                 {
                     Label(selected.LabelCap+" · "+selected.cost+"P",GrowthTheme.Teal,26);
@@ -322,20 +310,28 @@ namespace AdaptiveExperiment
             if(Prefs.DevMode&&GrowthTheme.Button(new Rect(toolbar.xMax-96,toolbar.y,96,29),"DEV 초기화"))
                 Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("별자리 투자 전체를 초기화할까요?",c.ResetConstellations));
             var body=new Rect(r.x,r.y+69,r.width,Mathf.Max(60,r.height-91));
+            if(home)AtlasHome();
+            bool hasDetail=atlasGroup!=-1;
             bool wide=body.width>=720;
             float dw=wide?Mathf.Clamp(body.width*.28f,190,285):body.width;
             float dh=wide?body.height:Mathf.Clamp(body.height*.29f,80,135);
-            Rect graph=wide?new Rect(body.x,body.y,body.width-dw-6,body.height):new Rect(body.x,body.y,body.width,Mathf.Max(35,body.height-dh-6));
+            Rect graph=!hasDetail?body:wide?new Rect(body.x,body.y,body.width-dw-6,body.height):new Rect(body.x,body.y,body.width,Mathf.Max(35,body.height-dh-6));
             Rect detail=wide?new Rect(graph.xMax+6,body.y,dw,body.height):new Rect(body.x,graph.yMax+6,dw,dh);
-            if(home)AtlasHome();
             var local=new Rect(0,0,graph.width,graph.height);
+            if(atlasNeedsFocus)
+            {
+                float target=Mathf.Min(local.width/270f,local.height/270f);
+                atlasZoom=Mathf.Clamp(target/AtlasFit(local),1f,16f);
+                atlasPan=-(atlasGroup>=0?AtlasCenter(atlasGroup)+new Vector2(0,12):Vector2.zero)*AtlasScale(local);
+                atlasNeedsFocus=false;
+            }
             if(minus)AtlasZoomAt(local,local.center,1/1.25f);
             if(plus)AtlasZoomAt(local,local.center,1.25f);
             Widgets.DrawBoxSolid(graph,new Color(.057f,.078f,.11f));
             GUI.BeginGroup(graph);
             try{AtlasInput(local,c);AtlasDrawGraph(local,c);}
             finally{GUI.EndGroup();}
-            AtlasDetail(detail,c);
+            if(hasDetail)AtlasDetail(detail,c);
             GrowthTheme.Label(new Rect(r.x,r.yMax-19,r.width,19),"휠: 확대/축소  ·  드래그: 이동  ·  클릭: 집중/선택",GrowthTheme.Muted,TextAnchor.MiddleCenter,GameFont.Tiny);
         }
     }
