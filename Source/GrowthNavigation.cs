@@ -49,17 +49,25 @@ namespace AdaptiveExperiment
         // defines awakening, costs, and applied state. Never treat registered
         // strings as active genes or mutate Pawn_GeneTracker from this preview.
         private string selectedFusion;
-        private bool selectedCore=true;
+        private bool selectedCore=true,fusionNarrowDetail;
         private Vector2 fusionInventoryScroll,fusionDetailScroll;
         private void DrawGenes(Rect r,Gene_AdaptiveCore c)
         {
             AtlasTextures();
             float rw=Mathf.Clamp(r.width*.30f,170,315);
             bool wide=r.width>=610;
-            float dh=wide?r.height:Mathf.Clamp(r.height*.36f,85,165);
-            Rect left=wide?new Rect(r.x,r.y,r.width-rw-7,r.height):new Rect(r.x,r.y,r.width,Mathf.Max(25,r.height-dh-7));
-            Rect right=wide?new Rect(left.xMax+7,r.y,rw,r.height):new Rect(r.x,left.yMax+7,r.width,dh);
-            GrowthTheme.PanelBox(left);GrowthTheme.PanelBox(right);
+            if(!wide)
+            {
+                float half=(r.width-4)*.5f;
+                if(GrowthTheme.Button(new Rect(r.x,r.y,half,28),"유전자 목록",!fusionNarrowDetail))fusionNarrowDetail=false;
+                if(GrowthTheme.Button(new Rect(r.x+half+4,r.y,half,28),"상세",fusionNarrowDetail))fusionNarrowDetail=true;
+                r.y+=33;r.height=Mathf.Max(25,r.height-33);
+            }
+            Rect left=wide?new Rect(r.x,r.y,r.width-rw-7,r.height):r;
+            Rect right=wide?new Rect(left.xMax+7,r.y,rw,r.height):r;
+            if(wide||!fusionNarrowDetail)
+            {
+            GrowthTheme.PanelBox(left);
             Rect box=left.ContractedBy(9);
             GrowthTheme.Label(new Rect(box.x,box.y,box.width,26),"적용 유전자",GrowthTheme.Teal);
             float topH=Mathf.Clamp(box.height*.28f,54,125);
@@ -67,7 +75,7 @@ namespace AdaptiveExperiment
             float iconSize=Mathf.Clamp(Mathf.Min(66,topH-8),30,66);
             Rect core=new Rect(active.x+3,active.y+3,iconSize,iconSize);
             DrawFusionIcon(core,pawn.genes?.GenesListForReading.FirstOrDefault(g=>g is Gene_AdaptiveCore)?.def,selectedCore,true);
-            if(Widgets.ButtonInvisible(core)){selectedCore=true;selectedFusion=null;fusionDetailScroll=Vector2.zero;}
+            if(Widgets.ButtonInvisible(core)){selectedCore=true;selectedFusion=null;fusionDetailScroll=Vector2.zero;fusionNarrowDetail=true;}
             GrowthTheme.Label(new Rect(core.xMax+7,core.y,Mathf.Max(20,active.width-iconSize-10),27),"적응형 생체 핵",Color.white);
             GrowthTheme.Label(new Rect(core.xMax+7,core.y+26,Mathf.Max(20,active.width-iconSize-10),26),"고유 인자 · 해제 불가",GrowthTheme.Muted,TextAnchor.MiddleLeft,GameFont.Tiny);
             float gy=active.yMax+5;
@@ -90,9 +98,13 @@ namespace AdaptiveExperiment
                 var rr=new Rect((i%cols)*step+3,(i/cols)*step+3,54,54);
                 DrawFusionIcon(rr,def,!selectedCore&&selectedFusion==id,false);
                 TooltipHandler.TipRegion(rr,def?.LabelCap.ToString()??id);
-                if(Widgets.ButtonInvisible(rr)){selectedCore=false;selectedFusion=id;fusionDetailScroll=Vector2.zero;}
+                if(Widgets.ButtonInvisible(rr)){selectedCore=false;selectedFusion=id;fusionDetailScroll=Vector2.zero;fusionNarrowDetail=true;}
             }
             Widgets.EndScrollView();
+            }
+            if(wide||fusionNarrowDetail)
+            {
+            GrowthTheme.PanelBox(right);
             var detail=right.ContractedBy(8);
             var detailView=new Rect(0,0,Mathf.Max(25,detail.width-16),Mathf.Max(detail.height,300));
             Widgets.BeginScrollView(detail,ref fusionDetailScroll,detailView);
@@ -104,6 +116,7 @@ namespace AdaptiveExperiment
             GrowthTheme.Label(new Rect(0,226,detailView.width,24),selectedCore?"융합 슬롯 사용 안 함":"슬롯 비용 및 각성 조건: 미정",GrowthTheme.Muted);
             GrowthTheme.Button(new Rect(0,256,detailView.width,30),selectedCore?"해제 불가":"발현 기능 미구현",false,false);
             Widgets.EndScrollView();
+            }
         }
         private static void DrawFusionIcon(Rect r,GeneDef def,bool selected,bool active)
         {
