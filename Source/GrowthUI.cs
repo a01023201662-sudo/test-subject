@@ -48,6 +48,7 @@ namespace AdaptiveExperiment
         {
             var core=Gene_AdaptiveCore.Get(pawn);
             if(core==null){Widgets.Label(inRect,"활성 생체 핵이 없습니다.");return;}
+            Widgets.DrawBoxSolid(inRect,new Color(.048f,.058f,.080f));
             GrowthTheme.Label(new Rect(0f,0f,inRect.width-80f,35f),pawn.LabelShortCap+"  ·  실험체 성장 관리",GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
             DrawSettingsGear(new Rect(inRect.width-70f,1f,34f,34f));
             string[] tabs={"신체","기술 (별자리)","유전자"};
@@ -55,8 +56,7 @@ namespace AdaptiveExperiment
             for(int i=0;i<tabs.Length;i++)
             {
                 var rr=new Rect(i*(w+4f),40f,w,36f);
-                GrowthTheme.PanelBox(rr);
-                if(tab==i+1)Widgets.DrawBoxSolid(new Rect(rr.x,rr.yMax-3f,rr.width,3f),GrowthTheme.Teal);
+                if(tab==i+1)Widgets.DrawBoxSolid(new Rect(rr.x,rr.yMax-1.5f,rr.width,1.5f),GrowthTheme.Teal);
                 GrowthTheme.Label(rr,tabs[i],tab==i+1?GrowthTheme.Teal:GrowthTheme.Muted,TextAnchor.MiddleCenter);
                 if(Widgets.ButtonInvisible(rr))ChangeTab(i+1);
             }
