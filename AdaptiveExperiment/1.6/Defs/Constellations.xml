@@ -3,878 +3,878 @@
   <!-- Layout and level gates are provisional. Only implemented nodes accept investment. -->
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Joint</defName><label>관절사격</label><description>피해가 발생한 원거리 무기 공격 적중 시 이동속도 20% 감소, 3초간 지속. 재적중 시 갱신. 시험 수치.</description>
-    <group>0</group><order>0</order><cost>1</cost><x>0.1700</x><y>0.4300</y><guideLinks><li>5</li></guideLinks><implemented>true</implemented>
+    <group>0</group><order>0</order><cost>1</cost><x>0.100</x><y>0.500</y><guideLinks><li>9</li></guideLinks><visualRole>시작</visualRole><visualBranch>패시브</visualBranch><implemented>true</implemented>
     <requirements><li><skill>Shooting</skill><level>15</level></li></requirements>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Precision</defName><label>정밀</label><description>거리 및 환경 명중률 불이익 일부 무시. 세부 효과 구현 대기.</description>
-    <group>0</group><order>1</order><cost>1</cost><x>0.3600</x><y>0.1100</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>1</order><cost>1</cost><x>0.500</x><y>0.080</y><guideLinks><li>11</li></guideLinks><visualRole>최종</visualRole><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Thunder</defName><label>우뢰매</label><description>동일 대상 조준 유지 3초마다 공격속도 증가. 세부 수치 구현 대기.</description>
-    <group>0</group><order>2</order><cost>1</cost><x>0.6500</x><y>0.0800</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>2</order><cost>1</cost><x>0.650</x><y>0.160</y><guideLinks><li>1</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot04</defName><label>사격 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>3</order><cost>1</cost><x>0.7600</x><y>0.4300</y><guideLinks><li>17</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>3</order><cost>1</cost><x>0.760</x><y>0.290</y><guideLinks><li>2</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot05</defName><label>사격 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>4</order><cost>1</cost><x>0.6500</x><y>0.7700</y><guideLinks><li>19</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>4</order><cost>1</cost><x>0.800</x><y>0.500</y><guideLinks><li>3</li><li>13</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot06</defName><label>사격 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>5</order><cost>1</cost><x>0.3600</x><y>0.7400</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>5</order><cost>1</cost><x>0.760</x><y>0.710</y><guideLinks><li>4</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot07</defName><label>사격 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>6</order><cost>1</cost><x>0.9400</x><y>0.4300</y><guideLinks><li>18</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>6</order><cost>1</cost><x>0.650</x><y>0.840</y><guideLinks><li>5</li><li>18</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot08</defName><label>사격 노드 8</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>7</order><cost>1</cost><x>0.8300</x><y>0.3000</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>7</order><cost>1</cost><x>0.500</x><y>0.920</y><guideLinks><li>6</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot09</defName><label>사격 노드 9</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>8</order><cost>1</cost><x>0.8300</x><y>0.5600</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>8</order><cost>1</cost><x>0.330</x><y>0.860</y><guideLinks><li>7</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot10</defName><label>사격 노드 10</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>9</order><cost>1</cost><x>0.2650</x><y>0.2700</y><guideLinks><li>15</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>9</order><cost>1</cost><x>0.210</x><y>0.680</y><guideLinks><li>8</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot11</defName><label>사격 노드 11</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>10</order><cost>1</cost><x>0.7050</x><y>0.2550</y><guideLinks><li>16</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>10</order><cost>1</cost><x>0.210</x><y>0.320</y><guideLinks><li>0</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot12</defName><label>사격 노드 12</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>11</order><cost>1</cost><x>0.7050</x><y>0.6000</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>11</order><cost>1</cost><x>0.280</x><y>0.190</y><guideLinks><li>10</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot13</defName><label>사격 노드 13</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>12</order><cost>1</cost><x>0.5050</x><y>0.0950</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>12</order><cost>1</cost><x>0.330</x><y>0.500</y><guideLinks><li>0</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_BloodMist</defName><label>피안개</label><description>적대 개체 직접 처치마다 근접 피해 +5%. 각 중첩은 독립적으로 30초 후 만료.</description>
-    <group>1</group><order>0</order><cost>1</cost><x>0.5151</x><y>0.0400</y><implemented>true</implemented>
+    <group>1</group><order>0</order><cost>1</cost><x>0.360</x><y>0.330</y><guideLinks><li>1</li></guideLinks><visualBranch>패시브</visualBranch><implemented>true</implemented>
     <requirements><li><skill>Melee</skill><level>20</level></li></requirements>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Desperate</defName><label>필사즉생</label><description>전체 건강 손실 1%p당 근접 피해 +0.5%. 피안개와 가산.</description>
-    <group>1</group><order>1</order><cost>1</cost><x>0.5215</x><y>0.6715</y><guideLinks><li>18</li></guideLinks><implemented>true</implemented>
+    <group>1</group><order>1</order><cost>1</cost><x>0.250</x><y>0.220</y><guideLinks><li>2</li></guideLinks><visualBranch>패시브</visualBranch><implemented>true</implemented>
     <requirements><li><skill>Melee</skill><level>25</level></li></requirements>
     <prerequisites><li>AE_Star_Melee_BloodMist</li></prerequisites>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Mastery</defName><label>극의</label><description>근접 공격 준비시간 제거. 공격 후 딜레이 및 쿨다운 유지.</description>
-    <group>1</group><order>2</order><cost>1</cost><x>0.2239</x><y>0.5670</y><guideLinks><li>19</li></guideLinks><implemented>true</implemented>
+    <group>1</group><order>2</order><cost>1</cost><x>0.100</x><y>0.080</y><visualRole>최종</visualRole><visualBranch>패시브</visualBranch><implemented>true</implemented>
     <requirements><li><skill>Melee</skill><level>30</level></li></requirements>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Shatter</defName><label>파쇄</label><description>방어막 파쇄. 외부 방어막 연동 구현 대기.</description>
-    <group>1</group><order>3</order><cost>1</cost><x>0.7800</x><y>0.5700</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>3</order><cost>1</cost><x>0.500</x><y>0.470</y><guideLinks><li>18</li><li>10</li></guideLinks><visualRole>시작</visualRole><visualBranch>공통</visualBranch><implemented>false</implemented>
     <requirements><li><skill>Melee</skill><level>30</level></li></requirements>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Pierce</defName><label>파갑</label><description>방어 보정 및 피해 감소 일부 무시. 구현 대기.</description>
-    <group>1</group><order>4</order><cost>1</cost><x>0.5112</x><y>0.8400</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>4</order><cost>1</cost><x>0.640</x><y>0.610</y><guideLinks><li>19</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
     <requirements><li><skill>Melee</skill><level>30</level></li></requirements>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot06</defName><label>격투 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>5</order><cost>1</cost><x>0.3799</x><y>0.7218</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>5</order><cost>1</cost><x>0.760</x><y>0.730</y><guideLinks><li>4</li><li>7</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot07</defName><label>격투 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>6</order><cost>1</cost><x>0.6401</x><y>0.7220</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>6</order><cost>1</cost><x>0.880</x><y>0.880</y><guideLinks><li>5</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot08</defName><label>격투 노드 8</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>7</order><cost>1</cost><x>0.5279</x><y>0.3571</y><guideLinks><li>15</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>7</order><cost>1</cost><x>0.680</x><y>0.850</y><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot09</defName><label>격투 노드 9</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>8</order><cost>1</cost><x>0.5269</x><y>0.2025</y><guideLinks><li>16</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>8</order><cost>1</cost><x>0.910</x><y>0.660</y><guideLinks><li>5</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot10</defName><label>격투 노드 10</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>9</order><cost>1</cost><x>0.5268</x><y>0.5122</y><guideLinks><li>17</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>9</order><cost>1</cost><x>0.460</x><y>0.540</y><guideLinks><li>3</li><li>18</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot11</defName><label>격투 노드 11</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>10</order><cost>1</cost><x>0.3911</x><y>0.5980</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>10</order><cost>1</cost><x>0.580</x><y>0.390</y><guideLinks><li>11</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot12</defName><label>격투 노드 12</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>11</order><cost>1</cost><x>0.6450</x><y>0.5950</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>11</order><cost>1</cost><x>0.750</x><y>0.220</y><guideLinks><li>12</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot13</defName><label>격투 노드 13</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>12</order><cost>1</cost><x>0.5068</x><y>0.7551</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>12</order><cost>1</cost><x>0.900</x><y>0.080</y><visualRole>최종</visualRole><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot01</defName><label>건설 노드 1</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>0</order><cost>1</cost><x>0.1100</x><y>0.3700</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>0</order><cost>1</cost><x>0.500</x><y>0.070</y><guideLinks><li>5</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot02</defName><label>건설 노드 2</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>1</order><cost>1</cost><x>0.5000</x><y>0.0800</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>1</order><cost>1</cost><x>0.720</x><y>0.200</y><guideLinks><li>0</li><li>6</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot03</defName><label>건설 노드 3</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>2</order><cost>1</cost><x>0.8900</x><y>0.3700</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>2</order><cost>1</cost><x>0.720</x><y>0.430</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot04</defName><label>건설 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>3</order><cost>1</cost><x>0.7800</x><y>0.3700</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>3</order><cost>1</cost><x>0.500</x><y>0.560</y><guideLinks><li>2</li><li>6</li><li>10</li><li>14</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot05</defName><label>건설 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>4</order><cost>1</cost><x>0.7800</x><y>0.7700</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>4</order><cost>1</cost><x>0.280</x><y>0.430</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot06</defName><label>건설 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>5</order><cost>1</cost><x>0.2200</x><y>0.7700</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>5</order><cost>1</cost><x>0.280</x><y>0.200</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot07</defName><label>건설 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>6</order><cost>1</cost><x>0.2200</x><y>0.3700</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>6</order><cost>1</cost><x>0.500</x><y>0.320</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot01</defName><label>채굴 노드 1</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>0</order><cost>1</cost><x>0.2058</x><y>0.2266</y><implemented>false</implemented>
+    <group>3</group><order>0</order><cost>1</cost><x>0.080</x><y>0.240</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot02</defName><label>채굴 노드 2</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>1</order><cost>1</cost><x>0.5142</x><y>0.0834</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>1</order><cost>1</cost><x>0.280</x><y>0.160</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot03</defName><label>채굴 노드 3</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>2</order><cost>1</cost><x>0.7900</x><y>0.1800</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>2</order><cost>1</cost><x>0.520</x><y>0.130</y><guideLinks><li>1</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot04</defName><label>채굴 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>3</order><cost>1</cost><x>0.9200</x><y>0.3600</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>3</order><cost>1</cost><x>0.740</x><y>0.220</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot05</defName><label>채굴 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>4</order><cost>1</cost><x>0.6200</x><y>0.2800</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>4</order><cost>1</cost><x>0.940</x><y>0.400</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot06</defName><label>채굴 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>5</order><cost>1</cost><x>0.3200</x><y>0.7800</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>5</order><cost>1</cost><x>0.310</x><y>0.260</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot07</defName><label>채굴 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>6</order><cost>1</cost><x>0.4700</x><y>0.5300</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>6</order><cost>1</cost><x>0.450</x><y>0.310</y><guideLinks><li>7</li><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot01</defName><label>요리 노드 1</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>0</order><cost>1</cost><x>0.1000</x><y>0.3400</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>0</order><cost>1</cost><x>0.500</x><y>0.080</y><guideLinks><li>14</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot02</defName><label>요리 노드 2</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>1</order><cost>1</cost><x>0.2500</x><y>0.7500</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>1</order><cost>1</cost><x>0.350</x><y>0.170</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot03</defName><label>요리 노드 3</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>2</order><cost>1</cost><x>0.7500</x><y>0.7500</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>2</order><cost>1</cost><x>0.270</x><y>0.280</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot04</defName><label>요리 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>3</order><cost>1</cost><x>0.9000</x><y>0.3400</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>3</order><cost>1</cost><x>0.120</x><y>0.260</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot05</defName><label>요리 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>4</order><cost>1</cost><x>0.4000</x><y>0.1200</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>4</order><cost>1</cost><x>0.050</x><y>0.420</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot06</defName><label>요리 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>5</order><cost>1</cost><x>0.6000</x><y>0.1200</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>5</order><cost>1</cost><x>0.140</x><y>0.580</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot07</defName><label>요리 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>6</order><cost>1</cost><x>0.5000</x><y>0.7500</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>6</order><cost>1</cost><x>0.280</x><y>0.650</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot01</defName><label>재배 노드 1</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>0</order><cost>1</cost><x>0.5000</x><y>0.8200</y><implemented>false</implemented>
+    <group>5</group><order>0</order><cost>1</cost><x>0.500</x><y>0.480</y><guideLinks><li>1</li><li>6</li><li>10</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot02</defName><label>재배 노드 2</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>1</order><cost>1</cost><x>0.5000</x><y>0.0800</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>1</order><cost>1</cost><x>0.500</x><y>0.680</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot03</defName><label>재배 노드 3</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>2</order><cost>1</cost><x>0.2000</x><y>0.2700</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>2</order><cost>1</cost><x>0.500</x><y>0.890</y><guideLinks><li>11</li></guideLinks><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot04</defName><label>재배 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>3</order><cost>1</cost><x>0.1200</x><y>0.4300</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>3</order><cost>1</cost><x>0.300</x><y>0.210</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot05</defName><label>재배 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>4</order><cost>1</cost><x>0.5000</x><y>0.5175</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>4</order><cost>1</cost><x>0.080</x><y>0.080</y><guideLinks><li>3</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot06</defName><label>재배 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>5</order><cost>1</cost><x>0.8200</x><y>0.2000</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>5</order><cost>1</cost><x>0.120</x><y>0.290</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot07</defName><label>재배 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>6</order><cost>1</cost><x>0.8800</x><y>0.3900</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>6</order><cost>1</cost><x>0.290</x><y>0.410</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot01</defName><label>조련 노드 1</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>0</order><cost>1</cost><x>0.1300</x><y>0.4600</y><implemented>false</implemented>
+    <group>6</group><order>0</order><cost>1</cost><x>0.080</x><y>0.780</y><guideLinks><li>14</li></guideLinks><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot02</defName><label>조련 노드 2</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>1</order><cost>1</cost><x>0.2700</x><y>0.2800</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>1</order><cost>1</cost><x>0.160</x><y>0.610</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot03</defName><label>조련 노드 3</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>2</order><cost>1</cost><x>0.4400</x><y>0.2000</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>2</order><cost>1</cost><x>0.250</x><y>0.430</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot04</defName><label>조련 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>3</order><cost>1</cost><x>0.6200</x><y>0.2300</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>3</order><cost>1</cost><x>0.360</x><y>0.240</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot05</defName><label>조련 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>4</order><cost>1</cost><x>0.8200</x><y>0.3700</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>4</order><cost>1</cost><x>0.480</x><y>0.070</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot06</defName><label>조련 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>5</order><cost>1</cost><x>0.8800</x><y>0.6300</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>5</order><cost>1</cost><x>0.580</x><y>0.280</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot07</defName><label>조련 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>6</order><cost>1</cost><x>0.6700</x><y>0.6500</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>6</order><cost>1</cost><x>0.650</x><y>0.130</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot01</defName><label>제작 노드 1</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>0</order><cost>1</cost><x>0.1000</x><y>0.6600</y><implemented>false</implemented>
+    <group>7</group><order>0</order><cost>1</cost><x>0.250</x><y>0.900</y><guideLinks><li>14</li></guideLinks><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot02</defName><label>제작 노드 2</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>1</order><cost>1</cost><x>0.9000</x><y>0.6600</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>1</order><cost>1</cost><x>0.500</x><y>0.900</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot03</defName><label>제작 노드 3</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>2</order><cost>1</cost><x>0.6600</x><y>0.4900</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>2</order><cost>1</cost><x>0.750</x><y>0.900</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot04</defName><label>제작 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>3</order><cost>1</cost><x>0.6100</x><y>0.3200</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>3</order><cost>1</cost><x>0.670</x><y>0.760</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot05</defName><label>제작 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>4</order><cost>1</cost><x>0.8300</x><y>0.2500</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>4</order><cost>1</cost><x>0.620</x><y>0.600</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot06</defName><label>제작 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>5</order><cost>1</cost><x>0.8300</x><y>0.1500</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>5</order><cost>1</cost><x>0.700</x><y>0.450</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot07</defName><label>제작 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>6</order><cost>1</cost><x>0.1700</x><y>0.1500</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>6</order><cost>1</cost><x>0.850</x><y>0.360</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot01</defName><label>예술 노드 1</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>0</order><cost>1</cost><x>0.1500</x><y>0.7700</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>0</order><cost>1</cost><x>0.480</x><y>0.140</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot02</defName><label>예술 노드 2</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>1</order><cost>1</cost><x>0.3100</x><y>0.5400</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>1</order><cost>1</cost><x>0.290</x><y>0.160</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot03</defName><label>예술 노드 3</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>2</order><cost>1</cost><x>0.6500</x><y>0.1400</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>2</order><cost>1</cost><x>0.130</x><y>0.300</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot04</defName><label>예술 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>3</order><cost>1</cost><x>0.8300</x><y>0.0500</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>3</order><cost>1</cost><x>0.070</x><y>0.490</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot05</defName><label>예술 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>4</order><cost>1</cost><x>0.8800</x><y>0.1800</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>4</order><cost>1</cost><x>0.090</x><y>0.700</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot06</defName><label>예술 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>5</order><cost>1</cost><x>0.4200</x><y>0.6200</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>5</order><cost>1</cost><x>0.230</x><y>0.840</y><guideLinks><li>4</li></guideLinks><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot07</defName><label>예술 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>6</order><cost>1</cost><x>0.2800</x><y>0.7800</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>6</order><cost>1</cost><x>0.440</x><y>0.860</y><guideLinks><li>5</li><li>11</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Physician</defName><label>명의</label><description>일반 수술 성공률 상한 해제 및 특수 수술 성공 보정. 구현 대기.</description>
-    <group>9</group><order>0</order><cost>1</cost><x>0.5000</x><y>0.4300</y><implemented>false</implemented>
+    <group>9</group><order>0</order><cost>1</cost><x>0.350</x><y>0.070</y><guideLinks><li>11</li><li>14</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Surgery</defName><label>정밀수술</label><description>치료 품질 100% 초과분에 따른 추가 자연회복. 구현 대기.</description>
-    <group>9</group><order>1</order><cost>1</cost><x>0.5000</x><y>0.0600</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>1</order><cost>1</cost><x>0.650</x><y>0.070</y><guideLinks><li>0</li><li>14</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Reconstruction</defName><label>재건</label><description>흉터 등 치료. 구현 대기.</description>
-    <group>9</group><order>2</order><cost>1</cost><x>0.5000</x><y>0.8100</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>2</order><cost>1</cost><x>0.650</x><y>0.350</y><guideLinks><li>1</li><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Addiction</defName><label>중독치료</label><description>여러 회차의 중독 치료 및 약물 행동 제어. 구현 대기.</description>
-    <group>9</group><order>3</order><cost>1</cost><x>0.1600</x><y>0.4300</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>3</order><cost>1</cost><x>0.930</x><y>0.350</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot05</defName><label>의료 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>4</order><cost>1</cost><x>0.8400</x><y>0.4300</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>4</order><cost>1</cost><x>0.930</x><y>0.650</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot06</defName><label>의료 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>5</order><cost>1</cost><x>0.5000</x><y>0.6200</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>5</order><cost>1</cost><x>0.650</x><y>0.650</y><guideLinks><li>4</li><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot07</defName><label>의료 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>6</order><cost>1</cost><x>0.5000</x><y>0.2450</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>6</order><cost>1</cost><x>0.650</x><y>0.930</y><guideLinks><li>5</li><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot01</defName><label>사교 노드 1</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>0</order><cost>1</cost><x>0.1000</x><y>0.1600</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>0</order><cost>1</cost><x>0.090</x><y>0.860</y><guideLinks><li>9</li></guideLinks><visualRole>시작</visualRole><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot02</defName><label>사교 노드 2</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>1</order><cost>1</cost><x>0.9000</x><y>0.1600</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>1</order><cost>1</cost><x>0.160</x><y>0.650</y><guideLinks><li>0</li></guideLinks><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot03</defName><label>사교 노드 3</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>2</order><cost>1</cost><x>0.9000</x><y>0.5600</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>2</order><cost>1</cost><x>0.070</x><y>0.480</y><guideLinks><li>1</li></guideLinks><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot04</defName><label>사교 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>3</order><cost>1</cost><x>0.5500</x><y>0.5600</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>3</order><cost>1</cost><x>0.090</x><y>0.270</y><guideLinks><li>2</li></guideLinks><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot05</defName><label>사교 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>4</order><cost>1</cost><x>0.3200</x><y>0.8000</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>4</order><cost>1</cost><x>0.250</x><y>0.110</y><guideLinks><li>3</li></guideLinks><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot06</defName><label>사교 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>5</order><cost>1</cost><x>0.3800</x><y>0.5600</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>5</order><cost>1</cost><x>0.430</x><y>0.150</y><guideLinks><li>4</li></guideLinks><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot07</defName><label>사교 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>6</order><cost>1</cost><x>0.1000</x><y>0.5600</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>6</order><cost>1</cost><x>0.500</x><y>0.360</y><guideLinks><li>5</li></guideLinks><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot01</defName><label>지능 노드 1</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>0</order><cost>1</cost><x>0.5000</x><y>0.8000</y><guideLinks><li>5</li><li>3</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>0</order><cost>1</cost><x>0.500</x><y>0.940</y><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot02</defName><label>지능 노드 2</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>1</order><cost>1</cost><x>0.5000</x><y>0.2400</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>1</order><cost>1</cost><x>0.500</x><y>0.800</y><guideLinks><li>0</li><li>7</li><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot03</defName><label>지능 노드 3</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>2</order><cost>1</cost><x>0.1500</x><y>0.0700</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>2</order><cost>1</cost><x>0.500</x><y>0.300</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot04</defName><label>지능 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>3</order><cost>1</cost><x>0.1000</x><y>0.6200</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>3</order><cost>1</cost><x>0.300</x><y>0.160</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot05</defName><label>지능 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>4</order><cost>1</cost><x>0.8500</x><y>0.0700</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>4</order><cost>1</cost><x>0.080</x><y>0.080</y><guideLinks><li>3</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot06</defName><label>지능 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>5</order><cost>1</cost><x>0.9000</x><y>0.6200</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>5</order><cost>1</cost><x>0.080</x><y>0.420</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot07</defName><label>지능 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>6</order><cost>1</cost><x>0.5000</x><y>0.5200</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>6</order><cost>1</cost><x>0.080</x><y>0.750</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot01</defName><label>복합 노드 1</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>0</order><cost>1</cost><x>0.5000</x><y>0.0800</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>0</order><cost>1</cost><x>0.500</x><y>0.480</y><guideLinks><li>1</li><li>4</li></guideLinks><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot02</defName><label>복합 노드 2</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>1</order><cost>1</cost><x>0.9000</x><y>0.4300</y><guideLinks><li>9</li><li>4</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>1</order><cost>1</cost><x>0.500</x><y>0.090</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot03</defName><label>복합 노드 3</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>2</order><cost>1</cost><x>0.5000</x><y>0.7800</y><guideLinks><li>5</li><li>4</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>2</order><cost>1</cost><x>0.910</x><y>0.480</y><guideLinks><li>1</li><li>0</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot04</defName><label>복합 노드 4</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>3</order><cost>1</cost><x>0.1000</x><y>0.4300</y><guideLinks><li>6</li><li>4</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>3</order><cost>1</cost><x>0.500</x><y>0.870</y><guideLinks><li>2</li><li>0</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot05</defName><label>복합 노드 5</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>4</order><cost>1</cost><x>0.5000</x><y>0.4300</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>4</order><cost>1</cost><x>0.090</x><y>0.480</y><guideLinks><li>3</li><li>8</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot06</defName><label>복합 노드 6</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>5</order><cost>1</cost><x>0.7000</x><y>0.6050</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>5</order><cost>1</cost><x>0.270</x><y>0.250</y><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot07</defName><label>복합 노드 7</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>6</order><cost>1</cost><x>0.3000</x><y>0.6050</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>6</order><cost>1</cost><x>0.730</x><y>0.250</y><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot08</defName><label>복합 노드 8</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>7</order><cost>1</cost><x>0.7000</x><y>0.2550</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>7</order><cost>1</cost><x>0.730</x><y>0.710</y><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot09</defName><label>복합 노드 9</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>8</order><cost>1</cost><x>0.5000</x><y>0.2550</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>8</order><cost>1</cost><x>0.270</x><y>0.710</y><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot10</defName><label>복합 노드 10</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>9</order><cost>1</cost><x>0.8000</x><y>0.3425</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>9</order><cost>1</cost><x>0.120</x><y>0.120</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot11</defName><label>복합 노드 11</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>10</order><cost>1</cost><x>0.8000</x><y>0.5175</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>10</order><cost>1</cost><x>0.880</x><y>0.120</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Compound_Slot12</defName><label>복합 노드 12</label><description>기획 복원 및 효과 정의 대기. 투자할 수 없습니다.</description>
-    <group>12</group><order>11</order><cost>1</cost><x>0.4000</x><y>0.6925</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>12</group><order>11</order><cost>1</cost><x>0.880</x><y>0.880</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot14</defName><label>사격 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>13</order><cost>1</cost><x>0.5050</x><y>0.7550</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>13</order><cost>1</cost><x>0.560</x><y>0.500</y><guideLinks><li>12</li><li>19</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot15</defName><label>사격 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>14</order><cost>1</cost><x>0.3125</x><y>0.1900</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>14</order><cost>1</cost><x>0.910</x><y>0.500</y><guideLinks><li>4</li><li>17</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot16</defName><label>사격 노드 16</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>15</order><cost>1</cost><x>0.2175</x><y>0.3500</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>15</order><cost>1</cost><x>0.990</x><y>0.500</y><guideLinks><li>14</li><li>16</li></guideLinks><visualRole>최종</visualRole><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot17</defName><label>사격 노드 17</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>16</order><cost>1</cost><x>0.6775</x><y>0.1675</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>16</order><cost>1</cost><x>0.910</x><y>0.390</y><guideLinks><li>14</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot18</defName><label>사격 노드 18</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>17</order><cost>1</cost><x>0.7325</x><y>0.3425</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>17</order><cost>1</cost><x>0.910</x><y>0.610</y><guideLinks><li>15</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot19</defName><label>사격 노드 19</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>18</order><cost>1</cost><x>0.8500</x><y>0.4300</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>18</order><cost>1</cost><x>0.610</x><y>0.680</y><guideLinks><li>13</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Shooting_Slot20</defName><label>사격 노드 20</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>0</group><order>19</order><cost>1</cost><x>0.6775</x><y>0.6850</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>0</group><order>19</order><cost>1</cost><x>0.610</x><y>0.320</y><guideLinks><li>2</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot14</defName><label>격투 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>13</order><cost>1</cost><x>0.4296</x><y>0.7908</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>13</order><cost>1</cost><x>0.360</x><y>0.610</y><guideLinks><li>9</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot15</defName><label>격투 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>14</order><cost>1</cost><x>0.5882</x><y>0.7894</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>14</order><cost>1</cost><x>0.240</x><y>0.730</y><guideLinks><li>13</li><li>16</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot16</defName><label>격투 노드 16</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>15</order><cost>1</cost><x>0.4921</x><y>0.2800</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>15</order><cost>1</cost><x>0.120</x><y>0.880</y><guideLinks><li>14</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot17</defName><label>격투 노드 17</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>16</order><cost>1</cost><x>0.4968</x><y>0.1230</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>16</order><cost>1</cost><x>0.090</x><y>0.660</y><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot18</defName><label>격투 노드 18</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>17</order><cost>1</cost><x>0.4926</x><y>0.4344</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>17</order><cost>1</cost><x>0.320</x><y>0.850</y><guideLinks><li>14</li></guideLinks><visualBranch>액티브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot19</defName><label>격투 노드 19</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>18</order><cost>1</cost><x>0.4945</x><y>0.5909</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>18</order><cost>1</cost><x>0.400</x><y>0.430</y><guideLinks><li>0</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Melee_Slot20</defName><label>격투 노드 20</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>1</group><order>19</order><cost>1</cost><x>0.3075</x><y>0.5825</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>1</group><order>19</order><cost>1</cost><x>0.600</x><y>0.520</y><guideLinks><li>3</li><li>10</li></guideLinks><visualBranch>패시브</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot08</defName><label>건설 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>7</order><cost>1</cost><x>0.4150</x><y>0.7700</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>7</order><cost>1</cost><x>0.060</x><y>0.560</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot09</defName><label>건설 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>8</order><cost>1</cost><x>0.4300</x><y>0.4900</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>8</order><cost>1</cost><x>0.060</x><y>0.790</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot10</defName><label>건설 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>9</order><cost>1</cost><x>0.5700</x><y>0.4900</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>9</order><cost>1</cost><x>0.280</x><y>0.920</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot11</defName><label>건설 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>10</order><cost>1</cost><x>0.5850</x><y>0.7700</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>10</order><cost>1</cost><x>0.500</x><y>0.790</y><guideLinks><li>9</li><li>11</li></guideLinks><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot12</defName><label>건설 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>11</order><cost>1</cost><x>0.5000</x><y>0.7700</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>11</order><cost>1</cost><x>0.720</x><y>0.920</y><guideLinks><li>12</li><li>14</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot13</defName><label>건설 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>12</order><cost>1</cost><x>0.3050</x><y>0.2250</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>12</order><cost>1</cost><x>0.940</x><y>0.790</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot14</defName><label>건설 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>13</order><cost>1</cost><x>0.6950</x><y>0.2250</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>13</order><cost>1</cost><x>0.940</x><y>0.560</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Construction_Slot15</defName><label>건설 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>2</group><order>14</order><cost>1</cost><x>0.7800</x><y>0.5700</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>2</group><order>14</order><cost>1</cost><x>0.720</x><y>0.670</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot08</defName><label>채굴 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>7</order><cost>1</cost><x>0.3600</x><y>0.1550</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>7</order><cost>1</cost><x>0.600</x><y>0.360</y><guideLinks><li>4</li><li>14</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot09</defName><label>채굴 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>8</order><cost>1</cost><x>0.6450</x><y>0.1350</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>8</order><cost>1</cost><x>0.400</x><y>0.450</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot10</defName><label>채굴 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>9</order><cost>1</cost><x>0.5450</x><y>0.4050</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>9</order><cost>1</cost><x>0.310</x><y>0.620</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot11</defName><label>채굴 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>10</order><cost>1</cost><x>0.3950</x><y>0.6550</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>10</order><cost>1</cost><x>0.220</x><y>0.790</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot12</defName><label>채굴 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>11</order><cost>1</cost><x>0.8550</x><y>0.2700</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>11</order><cost>1</cost><x>0.130</x><y>0.940</y><guideLinks><li>10</li></guideLinks><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot13</defName><label>채굴 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>12</order><cost>1</cost><x>0.7050</x><y>0.2300</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>12</order><cost>1</cost><x>0.250</x><y>0.950</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot14</defName><label>채굴 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>13</order><cost>1</cost><x>0.4371</x><y>0.1192</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>13</order><cost>1</cost><x>0.360</x><y>0.780</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Mining_Slot15</defName><label>채굴 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>3</group><order>14</order><cost>1</cost><x>0.2829</x><y>0.1908</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>3</group><order>14</order><cost>1</cost><x>0.460</x><y>0.610</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot08</defName><label>요리 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>7</order><cost>1</cost><x>0.8250</x><y>0.5450</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>7</order><cost>1</cost><x>0.280</x><y>0.820</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot09</defName><label>요리 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>8</order><cost>1</cost><x>0.1750</x><y>0.5450</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>8</order><cost>1</cost><x>0.280</x><y>0.920</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot10</defName><label>요리 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>9</order><cost>1</cost><x>0.2500</x><y>0.2300</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>9</order><cost>1</cost><x>0.500</x><y>0.920</y><guideLinks><li>8</li></guideLinks><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot11</defName><label>요리 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>10</order><cost>1</cost><x>0.7500</x><y>0.2300</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>10</order><cost>1</cost><x>0.720</x><y>0.920</y><guideLinks><li>9</li><li>7</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot12</defName><label>요리 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>11</order><cost>1</cost><x>0.6250</x><y>0.7500</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>11</order><cost>1</cost><x>0.720</x><y>0.650</y><guideLinks><li>10</li><li>6</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot13</defName><label>요리 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>12</order><cost>1</cost><x>0.3750</x><y>0.7500</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>12</order><cost>1</cost><x>0.860</x><y>0.580</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot14</defName><label>요리 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>13</order><cost>1</cost><x>0.8625</x><y>0.4425</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>13</order><cost>1</cost><x>0.950</x><y>0.420</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Cooking_Slot15</defName><label>요리 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>4</group><order>14</order><cost>1</cost><x>0.1375</x><y>0.4425</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>4</group><order>14</order><cost>1</cost><x>0.730</x><y>0.280</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot08</defName><label>재배 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>7</order><cost>1</cost><x>0.5000</x><y>0.6900</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>7</order><cost>1</cost><x>0.700</x><y>0.210</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot09</defName><label>재배 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>8</order><cost>1</cost><x>0.5000</x><y>0.4325</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>8</order><cost>1</cost><x>0.920</x><y>0.080</y><guideLinks><li>7</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot10</defName><label>재배 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>9</order><cost>1</cost><x>0.6900</x><y>0.5250</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>9</order><cost>1</cost><x>0.880</x><y>0.290</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot11</defName><label>재배 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>10</order><cost>1</cost><x>0.3100</x><y>0.4650</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>10</order><cost>1</cost><x>0.710</x><y>0.410</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot12</defName><label>재배 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>11</order><cost>1</cost><x>0.5000</x><y>0.6050</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>11</order><cost>1</cost><x>0.290</x><y>0.920</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot13</defName><label>재배 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>12</order><cost>1</cost><x>0.5000</x><y>0.2650</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>12</order><cost>1</cost><x>0.090</x><y>0.950</y><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot14</defName><label>재배 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>13</order><cost>1</cost><x>0.3500</x><y>0.1750</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>13</order><cost>1</cost><x>0.710</x><y>0.920</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Plants_Slot15</defName><label>재배 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>5</group><order>14</order><cost>1</cost><x>0.6600</x><y>0.1400</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>5</group><order>14</order><cost>1</cost><x>0.910</x><y>0.950</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot08</defName><label>조련 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>7</order><cost>1</cost><x>0.5700</x><y>0.5000</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>7</order><cost>1</cost><x>0.730</x><y>0.340</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot09</defName><label>조련 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>8</order><cost>1</cost><x>0.3500</x><y>0.6100</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>8</order><cost>1</cost><x>0.830</x><y>0.430</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot10</defName><label>조련 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>9</order><cost>1</cost><x>0.1700</x><y>0.7000</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>9</order><cost>1</cost><x>0.970</x><y>0.500</y><guideLinks><li>8</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot11</defName><label>조련 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>10</order><cost>1</cost><x>0.8500</x><y>0.5000</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>10</order><cost>1</cost><x>0.910</x><y>0.650</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot12</defName><label>조련 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>11</order><cost>1</cost><x>0.4600</x><y>0.5550</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>11</order><cost>1</cost><x>0.730</x><y>0.690</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot13</defName><label>조련 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>12</order><cost>1</cost><x>0.7200</x><y>0.3000</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>12</order><cost>1</cost><x>0.620</x><y>0.810</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot14</defName><label>조련 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>13</order><cost>1</cost><x>0.2000</x><y>0.3700</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>13</order><cost>1</cost><x>0.620</x><y>0.940</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Animals_Slot15</defName><label>조련 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>6</group><order>14</order><cost>1</cost><x>0.7750</x><y>0.6400</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
+    <group>6</group><order>14</order><cost>1</cost><x>0.350</x><y>0.870</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot08</defName><label>제작 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>7</order><cost>1</cost><x>0.2200</x><y>0.3600</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>7</order><cost>1</cost><x>0.960</x><y>0.210</y><guideLinks><li>6</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot09</defName><label>제작 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>8</order><cost>1</cost><x>0.4000</x><y>0.3700</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>8</order><cost>1</cost><x>0.720</x><y>0.210</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot10</defName><label>제작 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>9</order><cost>1</cost><x>0.4300</x><y>0.4900</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>9</order><cost>1</cost><x>0.470</x><y>0.210</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot11</defName><label>제작 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>10</order><cost>1</cost><x>0.5000</x><y>0.6600</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>10</order><cost>1</cost><x>0.300</x><y>0.270</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot12</defName><label>제작 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>11</order><cost>1</cost><x>0.5000</x><y>0.1500</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>11</order><cost>1</cost><x>0.080</x><y>0.270</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot13</defName><label>제작 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>12</order><cost>1</cost><x>0.7000</x><y>0.6600</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>12</order><cost>1</cost><x>0.160</x><y>0.400</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot14</defName><label>제작 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>13</order><cost>1</cost><x>0.3000</x><y>0.6600</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>13</order><cost>1</cost><x>0.380</x><y>0.550</y><guideLinks><li>12</li><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Crafting_Slot15</defName><label>제작 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>7</group><order>14</order><cost>1</cost><x>0.3350</x><y>0.1500</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <group>7</group><order>14</order><cost>1</cost><x>0.320</x><y>0.760</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot08</defName><label>예술 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>7</order><cost>1</cost><x>0.6500</x><y>0.4000</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>7</order><cost>1</cost><x>0.580</x><y>0.750</y><guideLinks><li>6</li><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot09</defName><label>예술 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>8</order><cost>1</cost><x>0.4800</x><y>0.3400</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>8</order><cost>1</cost><x>0.480</x><y>0.560</y><guideLinks><li>7</li><li>14</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot10</defName><label>예술 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>9</order><cost>1</cost><x>0.5350</x><y>0.5100</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>9</order><cost>1</cost><x>0.650</x><y>0.290</y><guideLinks><li>8</li><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot11</defName><label>예술 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>10</order><cost>1</cost><x>0.7650</x><y>0.2900</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>10</order><cost>1</cost><x>0.300</x><y>0.420</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot12</defName><label>예술 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>11</order><cost>1</cost><x>0.2300</x><y>0.6550</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>11</order><cost>1</cost><x>0.240</x><y>0.640</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot13</defName><label>예술 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>12</order><cost>1</cost><x>0.5650</x><y>0.2400</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>12</order><cost>1</cost><x>0.880</x><y>0.070</y><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot14</defName><label>예술 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>13</order><cost>1</cost><x>0.3950</x><y>0.4400</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>13</order><cost>1</cost><x>0.750</x><y>0.360</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Artistic_Slot15</defName><label>예술 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>8</group><order>14</order><cost>1</cost><x>0.3500</x><y>0.7000</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
+    <group>8</group><order>14</order><cost>1</cost><x>0.550</x><y>0.920</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot08</defName><label>의료 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>7</order><cost>1</cost><x>0.3300</x><y>0.4300</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>7</order><cost>1</cost><x>0.350</x><y>0.930</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot09</defName><label>의료 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>8</order><cost>1</cost><x>0.6700</x><y>0.4300</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>8</order><cost>1</cost><x>0.350</x><y>0.650</y><guideLinks><li>7</li><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot10</defName><label>의료 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>9</order><cost>1</cost><x>0.5000</x><y>0.7150</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>9</order><cost>1</cost><x>0.070</x><y>0.650</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot11</defName><label>의료 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>10</order><cost>1</cost><x>0.5000</x><y>0.5250</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>10</order><cost>1</cost><x>0.070</x><y>0.350</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot12</defName><label>의료 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>11</order><cost>1</cost><x>0.5000</x><y>0.1525</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>11</order><cost>1</cost><x>0.350</x><y>0.350</y><guideLinks><li>10</li><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot13</defName><label>의료 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>12</order><cost>1</cost><x>0.5000</x><y>0.3375</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>12</order><cost>1</cost><x>0.500</x><y>0.500</y><guideLinks><li>13</li></guideLinks><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot14</defName><label>의료 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>13</order><cost>1</cost><x>0.7550</x><y>0.4300</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>13</order><cost>1</cost><x>0.500</x><y>0.780</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Medicine_Slot15</defName><label>의료 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>9</group><order>14</order><cost>1</cost><x>0.2450</x><y>0.4300</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>9</group><order>14</order><cost>1</cost><x>0.500</x><y>0.220</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot08</defName><label>사교 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>7</order><cost>1</cost><x>0.5000</x><y>0.1600</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>7</order><cost>1</cost><x>0.580</x><y>0.490</y><guideLinks><li>6</li></guideLinks><visualRole>최종</visualRole><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot09</defName><label>사교 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>8</order><cost>1</cost><x>0.7000</x><y>0.1600</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>8</order><cost>1</cost><x>0.450</x><y>0.630</y><guideLinks><li>7</li></guideLinks><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot10</defName><label>사교 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>9</order><cost>1</cost><x>0.9000</x><y>0.3600</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>9</order><cost>1</cost><x>0.360</x><y>0.890</y><guideLinks><li>8</li></guideLinks><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot11</defName><label>사교 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>10</order><cost>1</cost><x>0.3000</x><y>0.1600</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>10</order><cost>1</cost><x>0.690</x><y>0.230</y><guideLinks><li>14</li></guideLinks><visualBranch>이능</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot12</defName><label>사교 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>11</order><cost>1</cost><x>0.7250</x><y>0.5600</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>11</order><cost>1</cost><x>0.900</x><y>0.240</y><guideLinks><li>10</li></guideLinks><visualBranch>이능</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot13</defName><label>사교 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>12</order><cost>1</cost><x>0.4350</x><y>0.6800</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>12</order><cost>1</cost><x>0.980</x><y>0.420</y><guideLinks><li>11</li></guideLinks><visualRole>최종</visualRole><visualBranch>이능</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot14</defName><label>사교 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>13</order><cost>1</cost><x>0.2400</x><y>0.5600</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>13</order><cost>1</cost><x>0.860</x><y>0.560</y><guideLinks><li>12</li></guideLinks><visualBranch>이능</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot15</defName><label>사교 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>14</order><cost>1</cost><x>0.3500</x><y>0.6800</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <group>10</group><order>14</order><cost>1</cost><x>0.660</x><y>0.610</y><guideLinks><li>13</li></guideLinks><visualRole>시작</visualRole><visualBranch>이능</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot08</defName><label>지능 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>7</order><cost>1</cost><x>0.1250</x><y>0.3450</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>7</order><cost>1</cost><x>0.290</x><y>0.790</y><guideLinks><li>6</li><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot09</defName><label>지능 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>8</order><cost>1</cost><x>0.8750</x><y>0.3450</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>8</order><cost>1</cost><x>0.700</x><y>0.160</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot10</defName><label>지능 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>9</order><cost>1</cost><x>0.3250</x><y>0.1550</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>9</order><cost>1</cost><x>0.920</x><y>0.080</y><guideLinks><li>8</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot11</defName><label>지능 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>10</order><cost>1</cost><x>0.6750</x><y>0.1550</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>10</order><cost>1</cost><x>0.920</x><y>0.420</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot12</defName><label>지능 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>11</order><cost>1</cost><x>0.5000</x><y>0.3800</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>11</order><cost>1</cost><x>0.920</x><y>0.750</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot13</defName><label>지능 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>12</order><cost>1</cost><x>0.5000</x><y>0.6600</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>12</order><cost>1</cost><x>0.710</x><y>0.790</y><guideLinks><li>11</li><li>14</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot14</defName><label>지능 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>13</order><cost>1</cost><x>0.1125</x><y>0.4825</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>13</order><cost>1</cost><x>0.270</x><y>0.480</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Intellectual_Slot15</defName><label>지능 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>11</group><order>14</order><cost>1</cost><x>0.8875</x><y>0.4825</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <group>11</group><order>14</order><cost>1</cost><x>0.730</x><y>0.480</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot01</defName><label>보법 노드 1</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>0</order><cost>1</cost><x>0.1200</x><y>0.1600</y><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot01</defName><label>이동 노드 1</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>0</order><cost>1</cost><x>0.080</x><y>0.900</y><guideLinks><li>14</li></guideLinks><visualRole>시작</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot02</defName><label>보법 노드 2</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>1</order><cost>1</cost><x>0.5200</x><y>0.1600</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot02</defName><label>이동 노드 2</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>1</order><cost>1</cost><x>0.170</x><y>0.700</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot03</defName><label>보법 노드 3</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>2</order><cost>1</cost><x>0.3200</x><y>0.4300</y><guideLinks><li>11</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot03</defName><label>이동 노드 3</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>2</order><cost>1</cost><x>0.270</x><y>0.500</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot04</defName><label>보법 노드 4</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>3</order><cost>1</cost><x>0.7200</x><y>0.4300</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot04</defName><label>이동 노드 4</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>3</order><cost>1</cost><x>0.390</x><y>0.350</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot05</defName><label>보법 노드 5</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>4</order><cost>1</cost><x>0.5200</x><y>0.7700</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot05</defName><label>이동 노드 5</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>4</order><cost>1</cost><x>0.570</x><y>0.280</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot06</defName><label>보법 노드 6</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>5</order><cost>1</cost><x>0.9200</x><y>0.7700</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot06</defName><label>이동 노드 6</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>5</order><cost>1</cost><x>0.760</x><y>0.200</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot07</defName><label>보법 노드 7</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>6</order><cost>1</cost><x>0.7600</x><y>0.6500</y><guideLinks><li>14</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot07</defName><label>이동 노드 7</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>6</order><cost>1</cost><x>0.950</x><y>0.070</y><guideLinks><li>5</li></guideLinks><visualRole>최종</visualRole><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot08</defName><label>보법 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>7</order><cost>1</cost><x>0.3200</x><y>0.1600</y><guideLinks><li>0</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot08</defName><label>이동 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>7</order><cost>1</cost><x>0.920</x><y>0.290</y><guideLinks><li>6</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot09</defName><label>보법 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>8</order><cost>1</cost><x>0.7200</x><y>0.7700</y><guideLinks><li>4</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot09</defName><label>이동 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>8</order><cost>1</cost><x>0.810</x><y>0.440</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot10</defName><label>보법 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>9</order><cost>1</cost><x>0.5200</x><y>0.4300</y><guideLinks><li>2</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot10</defName><label>이동 노드 10</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>9</order><cost>1</cost><x>0.600</x><y>0.540</y><guideLinks><li>8</li><li>4</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot11</defName><label>보법 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>10</order><cost>1</cost><x>0.6200</x><y>0.6000</y><guideLinks><li>3</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot11</defName><label>이동 노드 11</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>10</order><cost>1</cost><x>0.850</x><y>0.570</y><guideLinks><li>9</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot12</defName><label>보법 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>11</order><cost>1</cost><x>0.4200</x><y>0.2950</y><guideLinks><li>1</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot12</defName><label>이동 노드 12</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>11</order><cost>1</cost><x>0.730</x><y>0.700</y><guideLinks><li>10</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot13</defName><label>보법 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>12</order><cost>1</cost><x>0.8166</x><y>0.7803</y><guideLinks><li>8</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot13</defName><label>이동 노드 13</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>12</order><cost>1</cost><x>0.510</x><y>0.760</y><guideLinks><li>11</li><li>2</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot14</defName><label>보법 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>13</order><cost>1</cost><x>0.4200</x><y>0.1600</y><guideLinks><li>7</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot14</defName><label>이동 노드 14</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>13</order><cost>1</cost><x>0.650</x><y>0.850</y><guideLinks><li>12</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
-    <defName>AE_Star_Movement_Slot15</defName><label>보법 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>13</group><order>14</order><cost>1</cost><x>0.8434</x><y>0.6997</y><guideLinks><li>5</li></guideLinks><implemented>false</implemented>
+    <defName>AE_Star_Movement_Slot15</defName><label>이동 노드 15</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
+    <group>13</group><order>14</order><cost>1</cost><x>0.390</x><y>0.920</y><guideLinks><li>13</li></guideLinks><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <HediffDef>
     <defName>AE_JointShotSlow</defName><label>관절사격</label><description>관절사격으로 일시적으로 기동력이 감소했다.</description>
