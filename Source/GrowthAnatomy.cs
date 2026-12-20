@@ -191,7 +191,7 @@ namespace AdaptiveExperiment
                     Color col=status=="결손"?new Color(.5f,.19f,.22f):status=="의체"?new Color(.64f,.57f,.79f):GrowthColor(Efficiency(p,c,z));
                     if(z==Skin)col=layer==0?Color.Lerp(col,new Color(.10f,.14f,.19f),.45f):new Color(.17f,.20f,.23f,.8f);
                     else if(Part(p,z)==null)col=new Color(.20f,.26f,.30f);
-                    if(layer==1&&z!=Skin&&!Skeletal.Contains(z))col=Color.Lerp(col,new Color(.13f,.16f,.20f),.72f);
+                    if(layer==1&&z!=Skin&&!Skeletal.Contains(z)&&z.Def!="Jaw")col=Color.Lerp(col,new Color(.13f,.16f,.20f),.72f);
                     Rect layerRect=LayerRect(r,z);
                     GUI.color=col;GUI.DrawTexture(layerRect,z.Fill);
                     GUI.color=z==Skin?new Color(.49f,.65f,.70f,.9f):new Color(.08f,.13f,.18f,.80f);GUI.DrawTexture(layerRect,z.Edge);
@@ -209,7 +209,7 @@ namespace AdaptiveExperiment
         private BodyPartRecord pinnedPart;
         private bool pinnedSkin,pinnedBones,skeletonLayer;
         private int anatomyLayer;
-        private bool bodyListOpen,bodyGroupOpen,bodyApplyChildren=true;
+        private bool bodyListOpen,bodyApplyChildren=true;
         private Vector2 bodyGroupScroll;
         private int narrowBodyPage=1;
         private Vector2 partScroll,detailScroll;
@@ -404,7 +404,7 @@ namespace AdaptiveExperiment
             void Column(List<(GrowthAnatomy.Zone Zone,Vector2 Point)> items,bool onLeft)
             {
                 if(items.Count==0)return;
-                float step=canvas.height/items.Count,h=Mathf.Min(37,step-3);
+                float step=canvas.height/items.Count,h=Mathf.Max(12,Mathf.Min(37,step-3));
                 for(int i=0;i<items.Count;i++)
                 {
                     var e=items[i];var z=e.Zone;
@@ -420,8 +420,14 @@ namespace AdaptiveExperiment
                         Widgets.DrawBoxSolid(new Rect(e.Point.x-1.5f,e.Point.y-1.5f,3,3),edge);
                     }
                     Widgets.DrawBoxSolid(rr,selected||over?new Color(.16f,.26f,.29f):GrowthTheme.Panel);
-                    GrowthTheme.Label(new Rect(rr.x+2,rr.y,w-4,h*.49f),z.Name.Truncate(w-4),Color.white,TextAnchor.MiddleCenter,GameFont.Tiny);
-                    GrowthTheme.Label(new Rect(rr.x+2,rr.y+h*.49f,w-4,h*.51f),status==""?GrowthAnatomy.Efficiency(pawn,c,z).ToString("P0"):status,color,TextAnchor.MiddleCenter,GameFont.Tiny);
+                    string amount=status==""?GrowthAnatomy.Efficiency(pawn,c,z).ToString("P0"):status;
+                    if(h>=30)
+                    {
+                        GrowthTheme.Label(new Rect(rr.x+2,rr.y,w-4,h*.49f),z.Name.Truncate(w-4),Color.white,TextAnchor.MiddleCenter,GameFont.Tiny);
+                        GrowthTheme.Label(new Rect(rr.x+2,rr.y+h*.49f,w-4,h*.51f),amount,color,TextAnchor.MiddleCenter,GameFont.Tiny);
+                    }
+                    else GrowthTheme.Label(rr,(z.Name+" "+amount).Truncate(w-4),color,TextAnchor.MiddleCenter,GameFont.Tiny);
+                    TooltipHandler.TipRegion(rr,z.Name+" · "+amount);
                     if(Widgets.ButtonInvisible(rr)){SelectZone(z);bodyListOpen=false;}
                 }
             }
