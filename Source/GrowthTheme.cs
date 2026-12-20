@@ -9,12 +9,12 @@ namespace AdaptiveExperiment
     // Shared visual language for the inspector, dashboard and resource gizmo.
     internal static class GrowthTheme
     {
-        internal static readonly Color Panel = new Color(.105f,.12f,.135f);
-        internal static readonly Color Track = new Color(.18f,.20f,.22f);
-        internal static readonly Color Teal = new Color(.35f,.79f,.66f);
+        internal static readonly Color Panel = new Color(.060f,.075f,.105f);
+        internal static readonly Color Track = new Color(.13f,.155f,.19f);
+        internal static readonly Color Teal = new Color(.94f,.72f,.57f);
         internal static readonly Color Blue = new Color(.49f,.72f,.90f);
         internal static readonly Color Purple = new Color(.67f,.59f,.86f);
-        internal static readonly Color Muted = new Color(.67f,.74f,.80f);
+        internal static readonly Color Muted = new Color(.70f,.73f,.78f);
         internal static readonly Color Warning = new Color(.92f,.65f,.38f);
         internal static readonly Color Danger = new Color(.88f,.40f,.40f);
         internal static readonly Color ReserveColor = new Color(.97f,.77f,.38f);
@@ -28,11 +28,11 @@ namespace AdaptiveExperiment
         {
             enabled=enabled&&GUI.enabled;
             bool hover=enabled&&Mouse.IsOver(r);
-            Color bg=!enabled?new Color(.13f,.15f,.18f):selected?new Color(.16f,.28f,.27f):hover?new Color(.23f,.30f,.37f):Track;
+            Color bg=!enabled?new Color(.13f,.15f,.18f):selected?new Color(.20f,.17f,.17f):hover?new Color(.13f,.16f,.21f):new Color(.085f,.10f,.135f);
             Color accent=text.Contains("과충전")?Warning:text.Contains("크로노스")?Blue:Teal;
             Widgets.DrawBoxSolid(r,bg);
             var old=GUI.color;
-            try{GUI.color=!enabled?new Color(.25f,.28f,.31f):selected?accent:hover?accent:new Color(.24f,.27f,.30f);Widgets.DrawBox(r,selected?2:1);}
+            try{GUI.color=selected||hover?accent:new Color(.20f,.23f,.28f);Widgets.DrawBoxSolid(new Rect(r.x+2,r.yMax-1.5f,r.width-4,selected?1.5f:.7f),GUI.color);}
             finally{GUI.color=old;}
             Label(r,text,!enabled?Muted:selected?accent:Color.white,TextAnchor.MiddleCenter);
             return enabled&&Widgets.ButtonInvisible(r);
@@ -45,7 +45,7 @@ namespace AdaptiveExperiment
         {
             Widgets.DrawBoxSolid(r, Panel);
             var old = GUI.color;
-            try { GUI.color = new Color(.34f,.40f,.46f); Widgets.DrawBox(r, 1); }
+            try { GUI.color = new Color(.16f,.19f,.24f); Widgets.DrawBoxSolid(new Rect(r.x,r.y,r.width,1f),GUI.color); }
             finally { GUI.color = old; }
         }
         internal static void Bar(Rect r,float fraction,Color color)
