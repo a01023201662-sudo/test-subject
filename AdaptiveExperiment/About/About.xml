@@ -9,5 +9,5 @@
     <li><packageId>Ludeon.RimWorld.Biotech</packageId><displayName>Biotech</displayName></li>
   </modDependencies>
   <loadAfter><li>brrainz.harmony</li><li>Ludeon.RimWorld.Biotech</li></loadAfter>
-  <description>적응형 실패 실험체 v0.9.7 — 개요 분리, 신체 3열 UI, 별자리 점등 및 유전자 UI. 킨드레드 및 HAR 불필요. DLL 빌드 후 사용.</description>
+  <description>적응형 실패 실험체 v0.9.8 — 신체 발광 UI, 연속 성도, 217노드 최종 도안. 킨드레드 및 HAR 불필요. DLL 빌드 후 사용.</description>
 </ModMetaData>
