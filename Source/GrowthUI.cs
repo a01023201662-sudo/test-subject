@@ -42,7 +42,7 @@ namespace AdaptiveExperiment
             if(core==null){Widgets.Label(inRect,"활성 생체 핵이 없습니다.");return;}
             GrowthTheme.Label(new Rect(0f,0f,inRect.width-80f,35f),pawn.LabelShortCap+"  ·  실험체 성장 관리",GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
             DrawSettingsGear(new Rect(inRect.width-70f,1f,34f,34f));
-            string[] tabs={"개요","신체 성장","기술·별자리","유전자"};
+            string[] tabs={"개요","신체 성장","기술 (별자리)","유전자"};
             float w=(inRect.width-12f)/4f;
             for(int i=0;i<tabs.Length;i++)
             {
