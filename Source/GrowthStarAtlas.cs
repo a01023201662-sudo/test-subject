@@ -68,7 +68,7 @@ namespace AdaptiveExperiment
         private static Vector2 AtlasHub(int group)=>AtlasCenter(group);
         private static Vector2 AtlasNode(int group,ConstellationNodeDef n)
             =>AtlasCenter(group)+new Vector2((n.x-.5f)*218f,(n.y-.5f)*204f);
-        private static float AtlasFit(Rect r)=>Mathf.Max(.01f,Mathf.Min(r.width/2040f,r.height/1420f));
+        private static float AtlasFit(Rect r)=>Mathf.Max(.01f,Mathf.Min(Mathf.Max(20,r.width-62f)/2020f,Mathf.Max(20,r.height-38f)/1320f));
         private float AtlasScale(Rect r)=>AtlasFit(r)*atlasZoom;
         // Pan is expressed in world coordinates, so layout changes do not
         // invalidate camera interpolation or input hit testing.
@@ -88,7 +88,7 @@ namespace AdaptiveExperiment
             if(t>=1)cameraMoving=false;
         }
         private void AtlasHome()
-        {atlasGroup=-1;atlasSelected=-1;atlasDetailScroll=Vector2.zero;atlasDragging=false;AtlasAnimate(Vector2.zero,1);}
+        {atlasGroup=-1;atlasSelected=-1;atlasDetailScroll=Vector2.zero;atlasDragging=false;atlasNeedsFocus=false;AtlasAnimate(Vector2.zero,1);}
         private void AtlasFocus(Rect r,int group,int node=-1)
         {
             atlasGroup=group;atlasSelected=node;atlasDetailScroll=Vector2.zero;
@@ -181,33 +181,51 @@ namespace AdaptiveExperiment
                 GrowthTheme.Label(new Rect(center.x-70,center.y+104*scale,140,23),"카르마 · 기획 중",AtlasGold,TextAnchor.MiddleCenter,GameFont.Tiny);
             }
         }
-        // Original soft silhouette made from the approved constellation
-        // contours; transient visual only. No borrowed Skyrim assets.
+        // Authored, low-contrast emblem contours. Each polygon is independent
+        // from the node layout and fades out after selecting the constellation.
+        private static readonly float[][][] EchoPolygons={
+            new[]{new[]{.48f,.04f,.66f,.10f,.78f,.25f,.84f,.50f,.78f,.75f,.66f,.90f,.48f,.96f,.57f,.83f,.69f,.72f,.74f,.50f,.69f,.28f,.57f,.17f},new[]{.08f,.48f,.86f,.48f,.86f,.39f,.99f,.50f,.86f,.61f,.86f,.52f,.08f,.52f}},
+            new[]{new[]{.05f,.03f,.23f,.12f,.77f,.71f,.85f,.63f,.90f,.68f,.73f,.85f,.68f,.80f,.75f,.73f,.12f,.22f},new[]{.95f,.03f,.88f,.22f,.25f,.73f,.32f,.80f,.27f,.85f,.10f,.68f,.15f,.63f,.23f,.71f,.77f,.12f}},
+            new[]{new[]{.50f,.03f,.75f,.17f,.75f,.44f,.50f,.58f,.25f,.44f,.25f,.17f},new[]{.27f,.42f,.52f,.56f,.52f,.83f,.27f,.97f,.02f,.83f,.02f,.56f},new[]{.73f,.42f,.98f,.56f,.98f,.83f,.73f,.97f,.48f,.83f,.48f,.56f}},
+            new[]{new[]{.04f,.25f,.20f,.12f,.50f,.08f,.76f,.18f,.98f,.42f,.74f,.29f,.51f,.22f,.27f,.22f},new[]{.49f,.19f,.60f,.24f,.27f,.98f,.13f,.98f}},
+            new[]{new[]{.25f,.68f,.10f,.59f,.03f,.42f,.08f,.25f,.22f,.19f,.31f,.26f,.35f,.11f,.50f,.04f,.65f,.11f,.69f,.26f,.78f,.19f,.92f,.25f,.97f,.42f,.90f,.59f,.75f,.68f,.75f,.95f,.25f,.95f}},
+            new[]{new[]{.48f,.90f,.48f,.49f,.41f,.44f,.17f,.40f,.06f,.24f,.04f,.04f,.25f,.08f,.43f,.19f,.50f,.44f,.57f,.19f,.75f,.08f,.96f,.04f,.94f,.24f,.83f,.40f,.59f,.44f,.52f,.49f,.52f,.90f,.80f,.93f,.80f,.97f,.20f,.97f,.20f,.93f}},
+            new[]{new[]{.06f,.80f,.17f,.53f,.32f,.26f,.48f,.04f,.58f,.26f,.65f,.10f,.75f,.34f,.97f,.48f,.94f,.65f,.72f,.70f,.63f,.83f,.64f,.96f,.36f,.89f}},
+            new[]{new[]{.02f,.22f,.98f,.20f,.92f,.37f,.75f,.46f,.62f,.61f,.65f,.75f,.78f,.93f,.22f,.93f,.35f,.75f,.38f,.61f,.25f,.46f,.10f,.39f}},
+            new[]{new[]{.48f,.08f,.29f,.12f,.10f,.26f,.04f,.46f,.08f,.71f,.23f,.88f,.48f,.91f,.64f,.78f,.48f,.64f,.55f,.48f,.75f,.34f,.69f,.15f},new[]{.89f,.03f,.94f,.11f,.61f,.76f,.56f,.91f,.45f,.96f,.49f,.80f}},
+            new[]{new[]{.34f,.04f,.66f,.04f,.66f,.34f,.96f,.34f,.96f,.66f,.66f,.66f,.66f,.96f,.34f,.96f,.34f,.66f,.04f,.66f,.04f,.34f,.34f,.34f}},
+            new[]{new[]{.08f,.88f,.14f,.66f,.05f,.48f,.08f,.24f,.24f,.08f,.43f,.12f,.52f,.36f,.60f,.48f,.47f,.55f,.46f,.66f,.34f,.67f,.36f,.93f},new[]{.65f,.24f,.88f,.19f,.98f,.32f,.97f,.47f,.86f,.58f,.72f,.57f,.64f,.65f,.67f,.51f,.59f,.41f}},
+            new[]{new[]{.50f,.29f,.28f,.13f,.04f,.05f,.04f,.79f,.27f,.82f,.50f,.97f,.73f,.82f,.96f,.79f,.96f,.05f,.72f,.13f}},
+            new[]{new[]{.50f,.04f,.96f,.50f,.50f,.96f,.04f,.50f}},
+            new[]{new[]{.05f,.91f,.18f,.66f,.35f,.36f,.55f,.26f,.78f,.17f,.98f,.03f,.95f,.28f,.83f,.45f,.63f,.54f,.88f,.56f,.76f,.69f,.52f,.76f,.67f,.85f,.40f,.95f}}
+        };
+        private static bool EchoInside(float[] poly,float x,float y)
+        {
+            bool inside=false;
+            for(int i=0,j=poly.Length-2;i<poly.Length;j=i,i+=2)
+            {
+                float xi=poly[i],yi=poly[i+1],xj=poly[j],yj=poly[j+1];
+                if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;
+            }
+            return inside;
+        }
         private static Texture2D AtlasSilhouette(int g)
         {
             if(silhouettes.TryGetValue(g,out var cached))return cached;
-            const int n=160;
-            var nodes=ConstellationCatalog.Group(g);
-            var lines=new System.Collections.Generic.List<(Vector2 a,Vector2 b)>();
-            foreach(var node in nodes)
-                foreach(int link in node.guideLinks)
-                {
-                    var other=nodes.FirstOrDefault(q=>q.order==link);
-                    if(other!=null)lines.Add((new Vector2(node.x,node.y),new Vector2(other.x,other.y)));
-                }
+            const int n=192;
             var pixels=new Color32[n*n];
             for(int y=0;y<n;y++)for(int x=0;x<n;x++)
             {
-                Vector2 p=new Vector2(x/(float)(n-1),1-y/(float)(n-1));
-                float d=1f;
-                foreach(var line in lines)
+                float xx=x/(float)(n-1),yy=1-y/(float)(n-1);
+                int cover=0;
+                // Four subpixel samples smooth the outline.
+                for(int sx=0;sx<2;sx++)for(int sy=0;sy<2;sy++)
                 {
-                    Vector2 v=line.b-line.a;
-                    float t=Mathf.Clamp01(Vector2.Dot(p-line.a,v)/Mathf.Max(.00001f,v.sqrMagnitude));
-                    d=Mathf.Min(d,(p-(line.a+v*t)).magnitude);
+                    float dx=(sx-.5f)*.003f,dy=(sy-.5f)*.003f;
+                    foreach(var poly in EchoPolygons[g])if(EchoInside(poly,xx+dx,yy+dy)){cover++;break;}
                 }
-                float opacity=Mathf.Clamp01((.058f-d)/.035f);
-                pixels[y*n+x]=new Color32(255,255,255,(byte)(opacity*155));
+                byte opacity=(byte)(cover*40);
+                pixels[y*n+x]=new Color32(255,255,255,opacity);
             }
             var tex=new Texture2D(n,n,TextureFormat.RGBA32,false);
             tex.name="AE_ConstellationEcho_"+g;tex.SetPixels32(pixels);tex.Apply(false,true);tex.filterMode=FilterMode.Bilinear;
@@ -429,7 +447,7 @@ namespace AdaptiveExperiment
             AtlasCamera();
             if(minus)AtlasZoomAt(local,local.center,1/1.25f);
             if(plus)AtlasZoomAt(local,local.center,1.25f);
-            Widgets.DrawTextureFitted(graph,AtlasSky(),1f);
+            GUI.DrawTexture(graph,AtlasSky(),ScaleMode.StretchToFill);
             GUI.BeginGroup(graph);
             try{AtlasInput(local,c);AtlasDrawGraph(local,c);}
             finally{GUI.EndGroup();}
