@@ -34,42 +34,24 @@ namespace AdaptiveExperiment
         }
         private void DrawOverview(Rect r,Gene_AdaptiveCore c)
         {
-            int cols=r.width>=870f?3:r.width>=580f?2:1;
-            float height=cols==3?468f:cols==2?942f:1416f;
-            Rect view=new Rect(0f,0f,r.width-18f,height);
+            var view=new Rect(0,0,Mathf.Max(40,r.width-18),Mathf.Max(395,r.height));
             Widgets.BeginScrollView(r,ref scroll,view);
-            float w=(view.width-(cols-1)*8f)/cols;
-            Rect Card(int i)=>new Rect((i%cols)*(w+8f),(i/cols)*474f,w,466f);
-            var left=Inner(Card(0),"신체 성장");
-            float imageW=Mathf.Min(95f,left.width*.32f);
-            GrowthAnatomy.Draw(GrowthAnatomy.Fit(new Rect(left.x,left.y+10f,imageW,290f)),pawn,c,null,null,false);
-            var data=new Rect(left.x+imageW+6f,left.y,left.width-imageW-6f,310f);
-            string[] labels={"위","간","심장","골격","폐","신장","감각기관","피부"};
-            float[] values={OrganAverage(c,"Stomach"),OrganAverage(c,"Liver"),OrganAverage(c,"Heart"),c.SkeletonEfficiency,OrganAverage(c,"Lung"),OrganAverage(c,"Kidney"),OrganAverage(c,"Eye","Ear","Nose"),c.SkinEfficiency};
-            for(int i=0;i<labels.Length;i++)GrowthTheme.Metric(new Rect(data.x,data.y+i*39f,data.width,32f),labels[i],values[i].ToString("P0"),(values[i]-.5f)/1.5f,i==3?GrowthTheme.Purple:GrowthTheme.Teal);
-            GrowthTheme.Metric(new Rect(left.x,left.y+322f,left.width,34f),"평균 기관 효율",c.AverageGrowthEfficiency.ToString("P0"),(c.AverageGrowthEfficiency-.5f)/1.5f,GrowthTheme.Blue);
-            if(ActionButton(new Rect(left.x,left.y+365f,left.width,34f),"신체 성장 상세"))ChangeTab(1);
-            if(ActionButton(new Rect(left.x,left.y+402f,left.width,29f),"복합 생체 능력"))Find.WindowStack.Add(new Dialog_CompositeBiology(pawn));
-
-            Rect mid=Inner(Card(1),"바이오매스");
-            GrowthTheme.Resource(new Rect(mid.x,mid.y,mid.width,68f),c);
-            Line(new Rect(mid.x,mid.y+73f,mid.width,25f),"안정도 기준",c.StabilityReference.ToString("F1"));
-            Line(new Rect(mid.x,mid.y+100f,mid.width,25f),"순생성 / 일",c.BiomassDailyRate.ToString("+0.00;-0.00;0.00"));
-            if(ActionButton(new Rect(mid.x,mid.y+130f,mid.width,32f),"자원·대사 관리"))OpenResources();
-            Heading(new Rect(mid.x,mid.y+177f,mid.width,30f),"주요 효과");
-            string[] effectNames={"영양 저장량","약물 면역","골격 최대 HP","자연 부상 회복","가연性".Replace("性","성"),"어둠 적응"};
-            string[] effects={"×"+c.StomachCapacityFactor.ToString("F1"),c.HardDrugDefense?"강한 약물":c.SoftDrugDefense?"약한 약물":"미해금","×"+c.SkeletonHpFactor.ToString("F2"),"×"+c.HeartHealingFactor.ToString("F2"),c.SkinFlammabilityFactor.ToString("P0"),c.DarknessAdapted?"활성":"미해금"};
-            for(int i=0;i<effects.Length;i++)Line(new Rect(mid.x,mid.y+211f+i*25f,mid.width,24f),effectNames[i],effects[i]);
-            if(ActionButton(new Rect(mid.x,mid.y+365f,mid.width,34f),"기관 효과 상세"))Find.WindowStack.Add(new Dialog_OrganMilestones(pawn));
-
-            Rect right=Inner(Card(2),"능력");
-            AbilityRow(new Rect(right.x,right.y,right.width,79f),"조직재생",c.RegenerationActive?"활성 · 지속 소비":"비활성",c.RegenerationUnlocked,()=>c.RegenerationRequested=!c.RegenerationRequested, c.RegenerationRequested?"중지":"활성화");
-            float cost=c.ForceRegenerationUnlocked?c.FullRegenerationCost:0f;
-            AbilityRow(new Rect(right.x,right.y+84f,right.width,79f),"강제재생",c.ForceRegenerationUnlocked?$"전신 복원 비용 {cost:F1}":"심장 200% 필요",c.ForceRegenerationUnlocked&&c.Biomass>=cost&&cost>0f,()=>c.ForceRegenerateAll(),"발동");
-            AbilityRow(new Rect(right.x,right.y+168f,right.width,79f),"과충전",c.EmergencyStatus,c.EmergencyReady,c.ConfirmOvercharge,"발동");
-            AbilityRow(new Rect(right.x,right.y+252f,right.width,79f),"크로노스",$"×{c.ChronosSelected:F1} · {(c.ChronosActive?"활성":"비활성")}",c.ChronosMaximum>1f,c.ToggleChronos,c.ChronosActive?"해제":"발동");
-            if(ActionButton(new Rect(right.x,right.y+336f,right.width,30f),"크로노스 배율 선택",c.ChronosMaximum>1f))ChooseChronos(c);
-            if(ActionButton(new Rect(right.x,right.y+370f,right.width,30f),"조직재생 상세"))Find.WindowStack.Add(new Dialog_Regeneration(pawn));
+            float w=Mathf.Min(view.width-14,660f),x=(view.width-w)*.5f;
+            Rect summary=new Rect(x,12,w,264);
+            GrowthTheme.PanelBox(summary);
+            float sx=summary.x+18,sw=summary.width-36;
+            GrowthTheme.Label(new Rect(sx,summary.y+9,sw,28),"성장 개요",GrowthTheme.Muted);
+            GrowthTheme.Label(new Rect(sx,summary.y+44,sw,27),"바이오매스",GrowthTheme.Muted);
+            GrowthTheme.Label(new Rect(sx,summary.y+72,sw,34),$"{c.Biomass:F1} / {c.BiomassCapacity:F0}",Color.white,TextAnchor.MiddleLeft,GameFont.Medium);
+            GrowthTheme.Bar(new Rect(sx,summary.y+110,sw,7),c.Biomass/Mathf.Max(1,c.BiomassCapacity),GrowthTheme.Teal);
+            GrowthTheme.Metric(new Rect(sx,summary.y+133,sw,34),"안정도",c.Stability.ToString("P0"),c.Stability,GrowthTheme.StabilityColor(c));
+            GrowthTheme.Metric(new Rect(sx,summary.y+187,sw,34),"종합 성장도",c.AverageGrowthEfficiency.ToString("P0"),(c.AverageGrowthEfficiency-.5f)/1.5f,GrowthTheme.Teal);
+            float bw=(w-6)/2;
+            if(GrowthTheme.Button(new Rect(x,summary.yMax+12,bw,33),"신체 성장"))ChangeTab(1);
+            if(GrowthTheme.Button(new Rect(x+bw+6,summary.yMax+12,bw,33),"기술 · 별자리"))ChangeTab(2);
+            if(GrowthTheme.Button(new Rect(x,summary.yMax+51,bw,30),"자원·대사"))OpenResources();
+            if(GrowthTheme.Button(new Rect(x+bw+6,summary.yMax+51,bw,30),"복합 생체 능력"))
+                Find.WindowStack.Add(new Dialog_CompositeBiology(pawn));
             Widgets.EndScrollView();
         }
         private static void AbilityRow(Rect r,string title,string status,bool enabled,Action action,string caption)
