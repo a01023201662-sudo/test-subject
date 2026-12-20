@@ -28,7 +28,7 @@ namespace AdaptiveExperiment
         public override IEnumerable<string> ConfigErrors()
         {
             foreach(var e in base.ConfigErrors())yield return e;
-            if(group<0||group>12||order<0||cost!=1)yield return "Invalid constellation node group, order or cost";
+            if(group<0||group>13||order<0||cost!=1)yield return "Invalid constellation node group, order or cost";
             if(requirements.Any(r=>r.skill==null||r.level<0||r.level>30))yield return "Invalid skill requirement";
             if(prerequisites.Contains(this))yield return "Self prerequisite";
         }
@@ -40,14 +40,14 @@ namespace AdaptiveExperiment
         {
             if(groups==null)
             {
-                var g=new List<ConstellationNodeDef>[13];
-                for(int i=0;i<13;i++)g[i]=new List<ConstellationNodeDef>();
+                var g=new List<ConstellationNodeDef>[14];
+                for(int i=0;i<14;i++)g[i]=new List<ConstellationNodeDef>();
                 foreach(var n in DefDatabase<ConstellationNodeDef>.AllDefsListForReading)
-                    if(n.group>=0&&n.group<13)g[n.group].Add(n);
+                    if(n.group>=0&&n.group<14)g[n.group].Add(n);
                 foreach(var list in g)list.Sort((a,b)=>a.order.CompareTo(b.order));
                 groups=g;
             }
-            return groups[Mathf.Clamp(group,0,12)];
+            return groups[Mathf.Clamp(group,0,13)];
         }
         internal static ConstellationNodeDef Find(string id)=>DefDatabase<ConstellationNodeDef>.GetNamedSilentFail(id);
     }
