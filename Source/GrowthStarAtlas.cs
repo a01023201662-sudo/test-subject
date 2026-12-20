@@ -156,7 +156,17 @@ namespace AdaptiveExperiment
                 Vector2 cluster=AtlasScreen(local,AtlasCenter(g));
                 if(!AtlasOnscreen(local,cluster,Mathf.Max(90,125*scale)))continue;
                 var nodes=ConstellationCatalog.Group(g);
-                float radius=Mathf.Clamp(4.2f*scale,2f,13f);
+                float radius=Mathf.Clamp(5.2f*scale,2f,13f);
+                // Decorative preview lines for pending nodes only. They are
+                // deliberately dim and never used by prerequisite validation.
+                int inner=nodes.Count==20?7:nodes.Count==15?5:4;
+                for(int i=1;i<nodes.Count;i++)
+                {
+                    var n=nodes[i];
+                    if(n.implemented||n.prerequisites.Count>0)continue;
+                    int branch=i<=inner?0:1+(i-inner-1)%inner;
+                    if(branch<nodes.Count)Widgets.DrawLine(AtlasScreen(local,AtlasNode(g,nodes[branch])),AtlasScreen(local,AtlasNode(g,n)),new Color(.16f,.23f,.30f),1f);
+                }
                 foreach(var n in nodes)
                 {
                     Vector2 p=AtlasScreen(local,AtlasNode(g,n));
@@ -167,7 +177,7 @@ namespace AdaptiveExperiment
                     var nr=AtlasRect(p,radius);
                     AtlasTex(atlasDisc,nr,col);
                     if(atlasGroup==g&&atlasSelected==n.order)AtlasTex(atlasRing,AtlasRect(p,radius+3),Color.white);
-                    if(scale>1.15f)
+                    if(scale>1.3f)
                         GrowthTheme.Label(AtlasRect(p,radius+2),(n.order+1).ToString(),owned?new Color(.08f,.16f,.14f):Color.white,TextAnchor.MiddleCenter,GameFont.Tiny);
                 }
                 Vector2 hub=AtlasScreen(local,AtlasHub(g));
@@ -241,7 +251,7 @@ namespace AdaptiveExperiment
             Rect outer=rect.ContractedBy(7);
             var nodes=atlasGroup>=0?ConstellationCatalog.Group(atlasGroup):null;
             var selected=nodes?.FirstOrDefault(n=>n.order==atlasSelected);
-            float height=atlasGroup<0?220:selected==null?145:290;
+            float height=atlasGroup<0?220:selected==null?175:310;
             if(Prefs.DevMode&&atlasGroup>=0&&atlasGroup<12)height+=37;
             var view=new Rect(0,0,Mathf.Max(40,outer.width-16),Mathf.Max(height,outer.height));
             Widgets.BeginScrollView(outer,ref atlasDetailScroll,view);
@@ -284,7 +294,7 @@ namespace AdaptiveExperiment
                     }
                 }
                 Label($"투자 {nodes.Count(c.OwnsNode)}/{nodes.Count}",GrowthTheme.Muted,22);
-                if(selected==null)Label("별을 클릭하여 능력 및 요구 조건 확인",GrowthTheme.Muted,45);
+                if(selected==null)Label("별을 클릭하여 능력 및 요구 조건 확인. 어두운 선은 미확정 배치 가이드.",GrowthTheme.Muted,60);
                 else
                 {
                     Label(selected.LabelCap+" · "+selected.cost+"P",GrowthTheme.Teal,26);
