@@ -9,7 +9,6 @@ namespace AdaptiveExperiment
 {
     public sealed partial class Dialog_ExperimentGrowth
     {
-        private int progressionTab;
         private static void Heading(Rect r,string text) => GrowthTheme.Label(r,text,GrowthTheme.Teal,TextAnchor.MiddleLeft,GameFont.Medium);
         private static void Line(Rect r,string name,string value)
         {
@@ -91,51 +90,7 @@ namespace AdaptiveExperiment
             }
             Find.WindowStack.Add(new FloatMenu(options));
         }
-        private void DrawProgression(Rect r,Gene_AdaptiveCore c)
-        {
-            float w=(r.width-4f)/2f;
-            if(ActionButton(new Rect(r.x,r.y,w,32f),progressionTab==0?"● 기술":"기술")){progressionTab=0;scroll=Vector2.zero;}
-            if(ActionButton(new Rect(r.x+w+4f,r.y,w,32f),progressionTab==1?"● 별자리":"별자리")){progressionTab=1;scroll=Vector2.zero;}
-            var outer=new Rect(r.x,r.y+40f,r.width,r.height-40f);
-            if(progressionTab==1){DrawConstellation(outer,c);return;}
-            int skillCount=pawn.skills?.skills.Count??0;
-            int skillCols=r.width-18f>=520f?2:1;
-            float skillHeight=95f+Mathf.CeilToInt(skillCount/(float)skillCols)*100f+38f;
-            var view=new Rect(0f,0f,r.width-18f,Mathf.Max(outer.height,progressionTab==0?skillHeight:220f));
-            Widgets.BeginScrollView(outer,ref scroll,view);
-            if(progressionTab==0)
-            {
-                int count=pawn.skills?.skills.Count??0;
-                int cols=view.width>=520f?2:1;
-                float cw=(view.width-(cols-1)*8f)/cols;
-                Heading(new Rect(0f,0f,view.width,30f),"기술 성장");
-                GrowthTheme.Label(new Rect(0f,32f,view.width,25f),$"훈련 레벨 합계 {c.TotalTrainedSkillLevels}/360 · 별자리 포인트 {c.AvailableConstellationPoints}/{c.TotalConstellationPoints}",GrowthTheme.Muted);
-                GrowthTheme.Label(new Rect(0f,58f,view.width,25f),"20 이후: 정상 경험치의 1% · 일일 포화 및 기술 감쇠 없음",GrowthTheme.Muted);
-                for(int i=0;i<count;i++)
-                {
-                    var skill=pawn.skills.skills[i];
-                    bool supported=TranscendentSkills.Profile(skill)!=null;
-                    int cap=supported?30:20,level=Mathf.Clamp(skill.levelInt,0,cap);
-                    Rect rr=new Rect((i%cols)*(cw+8f),91f+(i/cols)*100f,cw,94f);
-                    GrowthTheme.PanelBox(rr);
-                    Rect inner=rr.ContractedBy(7f);
-                    GrowthTheme.Metric(new Rect(inner.x,inner.y,inner.width,32f),skill.def.LabelCap.ToString(),$"Lv. {level}/{cap}",level/(float)cap,level>=20&&supported?GrowthTheme.Teal:GrowthTheme.Purple);
-                    float xp=TranscendentSkills.Progress(skill),need=skill.XpRequiredForLevelUp;
-                    string progress=level>=cap?"최대 레벨":$"{xp:F1} / {need:F0} XP";
-                    GrowthTheme.Label(new Rect(inner.x,inner.y+31f,inner.width,22f),progress,GrowthTheme.Muted);
-                    GrowthTheme.Bar(new Rect(inner.x,inner.y+55f,inner.width,5f),level>=cap?1f:xp/Mathf.Max(1f,need),GrowthTheme.Blue);
-                    if(Prefs.DevMode&&supported)
-                    {
-                        float bw=(inner.width-4f)/3f;
-                        if(GrowthTheme.Button(new Rect(inner.x,inner.y+63f,bw,19f),"DEV -1",false,level>0))skill.Level=level-1;
-                        if(GrowthTheme.Button(new Rect(inner.x+bw+2f,inner.y+63f,bw,19f),"DEV +1",false,level<cap))skill.Level=level+1;
-                        if(GrowthTheme.Button(new Rect(inner.x+2f*(bw+2f),inner.y+63f,bw,19f),"XP +100",false,level>=20&&level<30))skill.Learn(10000f,true,true);
-                    }
-                }
-                GrowthTheme.Label(new Rect(0f,95f+Mathf.CeilToInt(count/(float)cols)*100f,view.width,28f),"훈련 레벨 5당 1P · 적성 보너스 제외 · 별자리 탭에서 투자",GrowthTheme.Muted);
-            }
-            Widgets.EndScrollView();
-        }
+        private void DrawProgression(Rect r,Gene_AdaptiveCore c)=>DrawStarAtlas(r,c);
         private static float Budget(Rect r,string name,float value)
         {
             GrowthTheme.Label(new Rect(r.x,r.y,r.width,24f),$"{name}  {value:F1}/일",Color.white);
