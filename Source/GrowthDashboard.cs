@@ -32,28 +32,6 @@ namespace AdaptiveExperiment
             var parts=pawn.RaceProps.body.AllParts.Where(p=>names.Contains(p.def.defName)).ToList();
             return parts.Count==0?.5f:parts.Average(p=>c.Efficiency(p));
         }
-        private void DrawOverview(Rect r,Gene_AdaptiveCore c)
-        {
-            var view=new Rect(0,0,Mathf.Max(40,r.width-18),Mathf.Max(395,r.height));
-            Widgets.BeginScrollView(r,ref scroll,view);
-            float w=Mathf.Min(view.width-14,660f),x=(view.width-w)*.5f;
-            Rect summary=new Rect(x,12,w,264);
-            GrowthTheme.PanelBox(summary);
-            float sx=summary.x+18,sw=summary.width-36;
-            GrowthTheme.Label(new Rect(sx,summary.y+9,sw,28),"성장 개요",GrowthTheme.Muted);
-            GrowthTheme.Label(new Rect(sx,summary.y+44,sw,27),"바이오매스",GrowthTheme.Muted);
-            GrowthTheme.Label(new Rect(sx,summary.y+72,sw,34),$"{c.Biomass:F1} / {c.BiomassCapacity:F0}",Color.white,TextAnchor.MiddleLeft,GameFont.Medium);
-            GrowthTheme.Bar(new Rect(sx,summary.y+110,sw,7),c.Biomass/Mathf.Max(1,c.BiomassCapacity),GrowthTheme.Teal);
-            GrowthTheme.Metric(new Rect(sx,summary.y+133,sw,34),"안정도",c.Stability.ToString("P0"),c.Stability,GrowthTheme.StabilityColor(c));
-            GrowthTheme.Metric(new Rect(sx,summary.y+187,sw,34),"종합 성장도",c.AverageGrowthEfficiency.ToString("P0"),(c.AverageGrowthEfficiency-.5f)/1.5f,GrowthTheme.Teal);
-            float bw=(w-6)/2;
-            if(GrowthTheme.Button(new Rect(x,summary.yMax+12,bw,33),"신체 성장"))ChangeTab(1);
-            if(GrowthTheme.Button(new Rect(x+bw+6,summary.yMax+12,bw,33),"기술 · 별자리"))ChangeTab(2);
-            if(GrowthTheme.Button(new Rect(x,summary.yMax+51,bw,30),"자원·대사"))OpenResources();
-            if(GrowthTheme.Button(new Rect(x+bw+6,summary.yMax+51,bw,30),"복합 생체 능력"))
-                Find.WindowStack.Add(new Dialog_CompositeBiology(pawn));
-            Widgets.EndScrollView();
-        }
         private static void AbilityRow(Rect r,string title,string status,bool enabled,Action action,string caption)
         {
             Widgets.DrawBoxSolid(r,GrowthTheme.Track);
@@ -125,7 +103,7 @@ namespace AdaptiveExperiment
             if(ActionButton(new Rect(a.x+w+6f,a.y,w,34f),"조직재생 상세"))Find.WindowStack.Add(new Dialog_Regeneration(pawn));
             if(ActionButton(new Rect(a.x,a.y+40f,w,34f),"기관 특수 효과"))Find.WindowStack.Add(new Dialog_OrganMilestones(pawn));
             if(ActionButton(new Rect(a.x+w+6f,a.y+40f,w,34f),"위·간·골격 상세"))Find.WindowStack.Add(new Dialog_MetabolicMilestones(pawn));
-            GrowthTheme.Label(new Rect(a.x,a.y+80f,a.width,36f),"투자 설정은 설정 내 자원·대사에서 변경.",GrowthTheme.Muted);
+            if(ActionButton(new Rect(a.x,a.y+80f,a.width,30f),"성장 우선도 프리셋"))OpenPriorityPresets(c);
             if(Prefs.DevMode)
             {
                 var b=Inner(new Rect(0f,188f,view.width,320f),"개발자 도구");
