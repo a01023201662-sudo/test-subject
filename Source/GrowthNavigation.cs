@@ -122,8 +122,8 @@ namespace AdaptiveExperiment
         {
             float rad=Mathf.Min(r.width,r.height)*.5f;
             Vector2 center=r.center;
-            AtlasTex(atlasDisc,AtlasRect(center,rad),active?new Color(.17f,.29f,.32f):new Color(.13f,.17f,.21f));
-            AtlasTex(atlasRing,AtlasRect(center,rad),selected?new Color(.72f,.90f,.98f):new Color(.36f,.43f,.49f));
+            AtlasTex(atlasDisc,AtlasRect(center,rad),active?new Color(.20f,.16f,.15f):new Color(.09f,.11f,.15f));
+            AtlasTex(atlasRing,AtlasRect(center,rad),selected?new Color(.95f,.77f,.63f):new Color(.36f,.43f,.49f));
             var tex=def?.Icon;
             if(tex!=null)
             {
