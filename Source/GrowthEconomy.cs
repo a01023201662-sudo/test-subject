@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Verse;
 
@@ -12,6 +13,91 @@ namespace AdaptiveExperiment
         public float OrganBudget;
         public float ReserveFraction;
         private Dictionary<int, int> organPriorities = new Dictionary<int, int>();
+        private Dictionary<int,int> groupPriorities=new Dictionary<int,int>();
+        private List<int> priorityOverrides=new List<int>();
+        private List<PriorityPreset> priorityPresets=new List<PriorityPreset>();
+        public sealed class PriorityPreset:IExposable
+        {
+            public int slot,skin;
+            public Dictionary<int,int> parts=new Dictionary<int,int>(),groups=new Dictionary<int,int>();
+            public List<int> overrides=new List<int>();
+            public void ExposeData()
+            {
+                Scribe_Values.Look(ref slot,"slot",0);
+                Scribe_Values.Look(ref skin,"skin",50);
+                Scribe_Collections.Look(ref parts,"parts",LookMode.Value,LookMode.Value);
+                Scribe_Collections.Look(ref groups,"groups",LookMode.Value,LookMode.Value);
+                Scribe_Collections.Look(ref overrides,"overrides",LookMode.Value);
+                if(Scribe.mode==LoadSaveMode.PostLoadInit)
+                {parts??=new Dictionary<int,int>();groups??=new Dictionary<int,int>();overrides??=new List<int>();}
+            }
+        }
+        public static int BodyGroup(BodyPartRecord p)
+        {
+            string n=p.def.defName;
+            if(n=="Heart")return 6;
+            if(n=="Lung")return 7;
+            if(n=="Stomach"||n=="Jaw"||n=="Teeth")return 8;
+            if(n=="Liver")return 9;
+            if(n=="Kidney")return 10;
+            if(n=="Brain"||n=="Spine")return 5;
+            if(n=="Eye"||n=="Ear"||n=="Nose"||n=="Tongue")return 4;
+            for(var a=p;a!=null;a=a.parent)
+            {
+                string name=a.def.defName;
+                if(name=="Leg"||name=="Foot")return 0;
+                if(name=="Arm"||name=="Shoulder"||name=="Hand")return 1;
+            }
+            return 2;
+        }
+        // On old saves infer a representative group value, but retain all
+        // effective per-part weights. Differences become explicit overrides.
+        private void EnsurePriorityGroups()
+        {
+            if(groupPriorities.Count==11)return;
+            var all=pawn.RaceProps.body.AllParts;
+            for(int g=0;g<11;g++)
+            {
+                if(groupPriorities.ContainsKey(g))continue;
+                int group=g;
+                var parts=all.Where(p=>BodyGroup(p)==group).ToList();
+                int value=g==3?SkinPriority:parts.Count==0?50:Mathf.RoundToInt((float)parts.Average(Priority));
+                groupPriorities[g]=value;
+                foreach(var p in parts)
+                    if(Priority(p)!=value&&!priorityOverrides.Contains(PartKey(p)))priorityOverrides.Add(PartKey(p));
+            }
+        }
+        public int GroupPriority(int group)
+        {EnsurePriorityGroups();return group==3?SkinPriority:groupPriorities.TryGetValue(group,out int v)?Mathf.Clamp(v,0,100):50;}
+        public bool InheritsPriority(BodyPartRecord part)
+        {EnsurePriorityGroups();return !priorityOverrides.Contains(PartKey(part));}
+        public void SetInheritedPriority(BodyPartRecord part,bool inherit)
+        {
+            EnsurePriorityGroups();int key=PartKey(part);if(key<0)return;
+            if(inherit){priorityOverrides.Remove(key);organPriorities[key]=GroupPriority(BodyGroup(part));}
+            else if(!priorityOverrides.Contains(key))priorityOverrides.Add(key);
+        }
+        public void SetGroupPriority(int group,int value)
+        {
+            EnsurePriorityGroups();value=Mathf.Clamp(value,0,100);groupPriorities[group]=value;
+            if(group==3){SetSkinPriority(value);return;}
+            foreach(var p in pawn.RaceProps.body.AllParts)
+                if(BodyGroup(p)==group&&!priorityOverrides.Contains(PartKey(p)))organPriorities[PartKey(p)]=value;
+        }
+        public void ResetPriorityGroups()
+        {organPriorities.Clear();groupPriorities.Clear();priorityOverrides.Clear();skinPriority=50;EnsurePriorityGroups();}
+        public bool HasPriorityPreset(int slot)=>priorityPresets.Any(p=>p.slot==slot);
+        public void SavePriorityPreset(int slot)
+        {
+            EnsurePriorityGroups();priorityPresets.RemoveAll(p=>p.slot==slot);
+            priorityPresets.Add(new PriorityPreset{slot=slot,skin=SkinPriority,parts=new Dictionary<int,int>(organPriorities),groups=new Dictionary<int,int>(groupPriorities),overrides=new List<int>(priorityOverrides)});
+        }
+        public void LoadPriorityPreset(int slot)
+        {
+            var p=priorityPresets.FirstOrDefault(a=>a.slot==slot);if(p==null)return;
+            organPriorities=new Dictionary<int,int>(p.parts);groupPriorities=new Dictionary<int,int>(p.groups);
+            priorityOverrides=new List<int>(p.overrides);skinPriority=Mathf.Clamp(p.skin,0,100);EnsurePriorityGroups();
+        }
         // Maximum naturally earned efficiency, independent from efficiency purchased with biomass.
         private Dictionary<int, float> naturalPotential = new Dictionary<int, float>();
         private const float PassiveEfficiencyPerDay = 0.001f;
@@ -96,7 +182,12 @@ namespace AdaptiveExperiment
         public void SetPriority(BodyPartRecord part, int value)
         {
             int key = PartKey(part);
-            if (key >= 0) organPriorities[key] = Mathf.Clamp(value, 0, 100);
+            if(key>=0)
+            {
+                EnsurePriorityGroups();
+                organPriorities[key]=Mathf.Clamp(value,0,100);
+                if(!priorityOverrides.Contains(key))priorityOverrides.Add(key);
+            }
         }
 
         public float Potential(BodyPartRecord part)
@@ -355,6 +446,9 @@ namespace AdaptiveExperiment
             Scribe_Values.Look(ref OrganBudget, "aeOrganBudget", 0f);
             Scribe_Values.Look(ref ReserveFraction, "aeReserveFraction", 0f);
             Scribe_Collections.Look(ref organPriorities, "aeOrganPriorities", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref groupPriorities,"aeGroupPriorities",LookMode.Value,LookMode.Value);
+            Scribe_Collections.Look(ref priorityOverrides,"aePriorityOverrides",LookMode.Value);
+            Scribe_Collections.Look(ref priorityPresets,"aePriorityPresets",LookMode.Deep);
             Scribe_Collections.Look(ref naturalPotential, "aeNaturalPotential", LookMode.Value, LookMode.Value);
             Scribe_Values.Look(ref skinEfficiency, "aeSkinEfficiency", InitialEfficiency);
             Scribe_Values.Look(ref skinPotential, "aeSkinPotential", InitialEfficiency);
@@ -366,6 +460,8 @@ namespace AdaptiveExperiment
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 organPriorities ??= new Dictionary<int, int>();
+                groupPriorities??=new Dictionary<int,int>();priorityOverrides??=new List<int>();priorityPresets??=new List<PriorityPreset>();
+                priorityPresets.RemoveAll(p=>p==null);
                 if(priorityScaleVersion==0)
                 {
                     foreach(int key in new List<int>(organPriorities.Keys))organPriorities[key]=Mathf.Clamp(organPriorities[key],0,4)*25;
