@@ -126,6 +126,19 @@ put("Nose",path("M 120 51 Q 117 56 115 59 Q 120 64 125 59 Q 123 56 120 51 Z"))
 def rgba(alpha):
     im=Image.new("RGBA",alpha.size,(255,255,255,255));im.putalpha(alpha);return im
 
+def shaded(alpha):
+    # Soft grayscale volume and rim lighting without changing the hit mask.
+    # Multiple erosion bands simulate distance to the silhouette edge.
+    inner=alpha.filter(ImageFilter.MinFilter(11)).filter(ImageFilter.GaussianBlur(5))
+    deep=alpha.filter(ImageFilter.MinFilter(27)).filter(ImageFilter.GaussianBlur(10))
+    rim=ImageChops.subtract(alpha,alpha.filter(ImageFilter.MinFilter(5))).filter(ImageFilter.GaussianBlur(1.2))
+    light=Image.new("L",alpha.size,105)
+    light=ImageChops.add(light,inner.point(lambda v:int(v*.27)))
+    light=ImageChops.add(light,deep.point(lambda v:int(v*.17)))
+    light=ImageChops.add(light,rim.point(lambda v:int(v*.37)))
+    im=Image.merge("RGBA",(light,light,light,alpha))
+    return im
+
 def render(dest):
     dest.mkdir(parents=True,exist_ok=True)
     records=[]
@@ -134,7 +147,7 @@ def render(dest):
         box=a.getbbox()
         if not box:raise ValueError("Empty mask "+key)
         outline=ImageChops.subtract(a,a.filter(ImageFilter.MinFilter(5)))
-        rgba(a.crop(box)).save(dest/(key+".png"),optimize=True)
+        (shaded(a) if key=="Skin_0" else rgba(a)).crop(box).save(dest/(key+".png"),optimize=True)
         rgba(outline.crop(box)).save(dest/(key+"_edge.png"),optimize=True)
         x,y,x2,y2=box
         records.append(f"{key}\t{x}\t{y}\t{x2-x}\t{y2-y}")
