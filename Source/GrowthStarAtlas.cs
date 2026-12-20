@@ -8,7 +8,7 @@ namespace AdaptiveExperiment
 {
     public sealed partial class Dialog_ExperimentGrowth
     {
-        private static readonly string[] AtlasNames={"사격","격투","건설","채굴","요리","재배","조련","제작","예술","의료","사교","지능","복합기예","이동"};
+        private static readonly string[] AtlasNames={"사격","격투","건설","채굴","요리","재배","조련","제작","예술","의료","사교","연구","복합기예","이동"};
         private static readonly string[] AtlasSkills={"Shooting","Melee","Construction","Mining","Cooking","Plants","Animals","Crafting","Artistic","Medicine","Social","Intellectual"};
         private static readonly int[] AtlasOrder={1,0,13,2,3,7,8,11,9,10,4,5,6,12};
         private static readonly Color AtlasGold=new Color(.91f,.75f,.40f);
@@ -163,6 +163,25 @@ namespace AdaptiveExperiment
             Vector2 center=AtlasScreen(r,Vector2.zero);
             if(!AtlasOnscreen(r,center,170*scale))return;
             bool focus=atlasGroup==-2;
+            if(focus)
+            {
+                float elapsed=Time.realtimeSinceStartup-silhouetteStart;
+                float fade=Mathf.Clamp01(elapsed/.22f)*Mathf.Clamp01((2.8f-elapsed)/1.5f);
+                if(fade>0)
+                {
+                    // Soft silhouette of the beam, pillar and pans, using
+                    // independent contours rather than investable nodes.
+                    Color echo=new Color(.84f,.68f,.48f,fade*.13f);
+                    Vector2 a=AtlasScreen(r,new Vector2(0,-94)),b=AtlasScreen(r,new Vector2(0,61));
+                    Widgets.DrawLine(a,b,echo,Mathf.Clamp(10*scale,2,22));
+                    Widgets.DrawLine(AtlasScreen(r,new Vector2(-112,-54)),AtlasScreen(r,new Vector2(112,-54)),echo,Mathf.Clamp(7*scale,2,18));
+                    foreach(float x in new[]{-112f,112f})
+                    {
+                        Vector2 pan=AtlasScreen(r,new Vector2(x,47));
+                        AtlasTex(atlasGlow,new Rect(pan.x-54*scale,pan.y-17*scale,108*scale,45*scale),echo);
+                    }
+                }
+            }
             foreach(var path in KarmaPaths)
                 for(int i=1;i<path.Length;i++)
                     Widgets.DrawLine(AtlasScreen(r,KarmaPoints[path[i-1]]),AtlasScreen(r,KarmaPoints[path[i]]),new Color(.48f,.39f,.32f,focus?1f:.8f),focus?1.4f:.8f);
@@ -358,7 +377,7 @@ namespace AdaptiveExperiment
             Rect outer=rect.ContractedBy(7);
             var nodes=atlasGroup>=0?ConstellationCatalog.Group(atlasGroup):null;
             var selected=nodes?.FirstOrDefault(n=>n.order==atlasSelected);
-            float height=atlasGroup<0?220:selected==null?175:410;
+            float height=atlasGroup==-2?300:atlasGroup<0?220:selected==null?175:410;
             if(Prefs.DevMode&&atlasGroup>=0&&atlasGroup<12)height+=37;
             var view=new Rect(0,0,Mathf.Max(40,outer.width-16),Mathf.Max(height,outer.height));
             Widgets.BeginScrollView(outer,ref atlasDetailScroll,view);
@@ -381,7 +400,8 @@ namespace AdaptiveExperiment
                 if(GrowthTheme.Button(new Rect(w*.51f,y,w*.49f,28),"악업",atlasKarmaBranch==2))atlasKarmaBranch=2;
                 y+=34;
                 Label(atlasKarmaBranch==1?"선업 · 안정, 화합, 정착지 협력":atlasKarmaBranch==2?"악업 · 빠른 성장과 강함, 사회관계 불이익":"선업과 악업의 양분 구조",atlasKarmaBranch==2?AtlasRed:AtlasGold,60);
-                Label("현재 수치·행동 판정·포인트 수급 및 효과 미구현",GrowthTheme.Muted,48);
+                Label("받침대 위에서 시작 · 중앙 상단은 중립 최종, 좌우 저울은 선업·악업 최종",GrowthTheme.Muted,64);
+                Label("18점은 도안 미리보기 · 실제 노드 수 및 효과 미정",GrowthTheme.Muted,46);
             }
             else
             {
