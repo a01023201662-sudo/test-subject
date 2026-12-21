@@ -101,9 +101,17 @@ namespace AdaptiveExperiment
                 int w=z.Fill.width,h=z.Fill.height;
                 if(w!=(int)z.Pixels.width||h!=(int)z.Pixels.height||z.Edge.width!=w||z.Edge.height!=h)
                     throw new InvalidOperationException("Artwork dimensions mismatch: "+z.Key);
-                var pixels=z.Fill.GetPixels32();
-                z.Alpha=new byte[pixels.Length];
-                for(int i=0;i<pixels.Length;i++)z.Alpha[i]=pixels[i].a;
+                // Display art and hit-testing are separate PNGs registered to the same crop.
+                Texture2D mask=null;
+                try
+                {
+                    mask=LoadTexture(z.Key+"_mask");
+                    if(mask.width!=w||mask.height!=h)throw new InvalidOperationException("Mask dimensions mismatch: "+z.Key);
+                    var pixels=mask.GetPixels32();
+                    z.Alpha=new byte[pixels.Length];
+                    for(int i=0;i<pixels.Length;i++)z.Alpha[i]=pixels[i].a;
+                }
+                finally{if(mask!=null)UnityEngine.Object.Destroy(mask);}
                 z.Fill.Apply(false,true);z.Edge.Apply(false,true);
                 return true;
             }
@@ -189,11 +197,12 @@ namespace AdaptiveExperiment
                     if((z!=Skin&&Part(p,z)==null)||!Build(z))continue;
                     string status=Status(p,z);
                     Color col=status=="결손"?new Color(.5f,.19f,.22f):status=="의체"?new Color(.64f,.57f,.79f):GrowthColor(Efficiency(p,c,z));
-                    if(z==Skin)col=layer==0?new Color(.94f,.96f,1f):new Color(.46f,.49f,.55f,.64f);
+                    if(z==Skin)col=layer==0?new Color(1f,1f,1f):new Color(.75f,.78f,.83f,.43f);
                     else if(layer==0&&status==""&&z!=pin&&z!=hover)continue;
                     if(layer==1&&z!=Skin&&!Skeletal.Contains(z)&&z.Def!="Jaw")col=Color.Lerp(col,new Color(.13f,.16f,.20f),.72f);
                     Rect layerRect=LayerRect(r,z);
                     if(layer==0&&z!=Skin&&status=="")col=new Color(.96f,.75f,.59f,.23f);
+                    if(layer!=0&&z!=Skin&&status=="")col=Color.Lerp(col,Color.white,.47f);
                     GUI.color=col;GUI.DrawTexture(layerRect,z.Fill);
                     GUI.color=z==Skin?new Color(.65f,.68f,.73f,.42f):new Color(.08f,.10f,.14f,.65f);GUI.DrawTexture(layerRect,z.Edge);
                 }
