@@ -20,6 +20,7 @@ namespace AdaptiveExperiment
             internal Texture2D Fill,Edge;
             internal byte[] Alpha;
             internal Rect Pixels;
+            internal Vector2 MaskAnchor;
             internal bool Attempted;
             internal Zone(string name,string def,int side=0){Name=name;Def=def;Side=side;}
         }
@@ -112,6 +113,28 @@ namespace AdaptiveExperiment
                     for(int i=0;i<pixels.Length;i++)z.Alpha[i]=pixels[i].a;
                 }
                 finally{if(mask!=null)UnityEngine.Object.Destroy(mask);}
+                // Pick an actual opaque point, not the centre of an irregular bounding box.
+                // Limb anchors sit inside the upper limb segment instead of the knee gap.
+                float sumX=0,sumY=0,count=0;
+                for(int yy=0;yy<h;yy++)for(int xx=0;xx<w;xx++)
+                    if(z.Alpha[(h-1-yy)*w+xx]>=128){sumX+=xx;sumY+=yy;count++;}
+                float aimX=count>0?sumX/count:w*.5f,aimY=count>0?sumY/count:h*.5f;
+                if(z.Def=="Leg"||z.Def=="Arm")
+                {
+                    aimY=h*(z.Def=="Leg"?.30f:.40f);
+                    int row=Mathf.Clamp(Mathf.RoundToInt(aimY),0,h-1),n=0;
+                    float total=0;
+                    for(int xx=0;xx<w;xx++)if(z.Alpha[(h-1-row)*w+xx]>=128){total+=xx;n++;}
+                    if(n>0)aimX=total/n;
+                }
+                float best=float.MaxValue;
+                z.MaskAnchor=new Vector2(aimX,aimY);
+                for(int yy=0;yy<h;yy++)for(int xx=0;xx<w;xx++)
+                {
+                    if(z.Alpha[(h-1-yy)*w+xx]<128)continue;
+                    float distance=(xx-aimX)*(xx-aimX)+(yy-aimY)*(yy-aimY);
+                    if(distance<best){best=distance;z.MaskAnchor=new Vector2(xx+.5f,yy+.5f);}
+                }
                 z.Fill.Apply(false,true);z.Edge.Apply(false,true);
                 return true;
             }
@@ -133,7 +156,9 @@ namespace AdaptiveExperiment
         internal static Vector2 Anchor(Rect image,Zone z)
         {
             if(z==Skin)return new Vector2(image.x+image.width*.72f,image.y+image.height*.24f);
-            return Build(z)?LayerRect(image,z).center:image.center;
+            if(!Build(z))return image.center;
+            return new Vector2(image.x+(z.Pixels.x+z.MaskAnchor.x)*image.width/W,
+                image.y+(z.Pixels.y+z.MaskAnchor.y)*image.height/H);
         }
         internal static int LayerFor(Zone z)
         {if(z==null||z==Skin)return 0;if(z==Bones||Skeletal.Contains(z))return 1;return OrganLayer.Contains(z)?2:0;}
@@ -188,23 +213,52 @@ namespace AdaptiveExperiment
             =>DrawLayers(r,p,c,hover,pin,VisibleZones(skeleton),skeleton?1:0);
         internal static void Draw(Rect r,Pawn p,Gene_AdaptiveCore c,Zone hover,Zone pin,int layer)
             =>DrawLayers(r,p,c,hover,pin,VisibleZones(layer),layer);
+        private static readonly Texture2D[] fullLayers=new Texture2D[3];
+        private static readonly bool[] fullLayerAttempted=new bool[3];
+        private static Texture2D FullLayer(int layer)
+        {
+            if(layer<1||layer>2)return null;
+            if(fullLayerAttempted[layer])return fullLayers[layer];
+            fullLayerAttempted[layer]=true;LoadManifest();
+            string name=layer==1?"SkeletonComposite":"OrganComposite";
+            if(string.IsNullOrEmpty(directory)||!System.IO.File.Exists(System.IO.Path.Combine(directory,name+".png")))return null;
+            try
+            {
+                var tex=LoadTexture(name);
+                if(tex.width!=W||tex.height!=H)
+                {UnityEngine.Object.Destroy(tex);throw new InvalidOperationException("Composite must match anatomy canvas: "+name);}
+                tex.Apply(false,true);
+                fullLayers[layer]=tex;
+            }
+            catch(Exception e){Log.Error("[AE] Anatomical composite "+name+": "+e.Message);}
+            return fullLayers[layer];
+        }
         private static void DrawLayers(Rect r,Pawn p,Gene_AdaptiveCore c,Zone hover,Zone pin,Zone[] zones,int layer)
         {
             var old=GUI.color;
+            var composite=FullLayer(layer);
             try{
                 foreach(var z in zones)
                 {
                     if((z!=Skin&&Part(p,z)==null)||!Build(z))continue;
                     string status=Status(p,z);
                     Color col=status=="결손"?new Color(.5f,.19f,.22f):status=="의체"?new Color(.64f,.57f,.79f):GrowthColor(Efficiency(p,c,z));
-                    if(z==Skin)col=layer==0?new Color(1f,1f,1f):new Color(.75f,.78f,.83f,.43f);
+                    if(z==Skin)col=layer==0?Color.white:new Color(1f,1f,1f,.61f);
+                    else if(composite!=null&&status=="")continue;
                     else if(layer==0&&status==""&&z!=pin&&z!=hover)continue;
                     if(layer==1&&z!=Skin&&!Skeletal.Contains(z)&&z.Def!="Jaw")col=Color.Lerp(col,new Color(.13f,.16f,.20f),.72f);
                     Rect layerRect=LayerRect(r,z);
                     if(layer==0&&z!=Skin&&status=="")col=new Color(.96f,.75f,.59f,.23f);
-                    if(layer!=0&&z!=Skin&&status=="")col=Color.Lerp(col,Color.white,.47f);
+                    if(layer!=0&&z!=Skin&&status=="")col=Color.Lerp(col,Color.white,.76f);
                     GUI.color=col;GUI.DrawTexture(layerRect,z.Fill);
-                    GUI.color=z==Skin?new Color(.65f,.68f,.73f,.42f):new Color(.08f,.10f,.14f,.65f);GUI.DrawTexture(layerRect,z.Edge);
+                    if(z==Skin&&composite!=null)
+                    {
+                        GUI.color=Color.white;GUI.DrawTexture(r,composite,ScaleMode.StretchToFill);
+                    }
+                    else if(z!=Skin)
+                    {
+                        GUI.color=new Color(.08f,.10f,.14f,.40f);GUI.DrawTexture(layerRect,z.Edge);
+                    }
                 }
                 
                 if(zones.Contains(pin)&&Build(pin)){GUI.color=GrowthTheme.Teal;GUI.DrawTexture(LayerRect(r,pin),pin.Edge);}
@@ -215,7 +269,7 @@ namespace AdaptiveExperiment
 
     public sealed partial class Dialog_ExperimentGrowth
     {
-        private GrowthAnatomy.Zone pinnedZone;
+        private GrowthAnatomy.Zone pinnedZone,bodyHover;
         private BodyPartRecord pinnedPart;
         private bool pinnedSkin,pinnedBones,skeletonLayer;
         private int anatomyLayer;
@@ -424,7 +478,7 @@ namespace AdaptiveExperiment
             Rect detail=new Rect(r.x,r.y+89,r.width,Mathf.Max(20,r.height-89));
             if(bodyGroups)DrawBodyGroupPriorities(detail,c);
             else if(bodyListOpen)DrawTree(detail,c);
-            else DrawPartDetail(detail,c,null);
+            else DrawPartDetail(detail,c,bodyHover);
         }
         private void DrawAnatomyViewer(Rect r,Gene_AdaptiveCore c)
         {
@@ -452,6 +506,7 @@ namespace AdaptiveExperiment
                 var hover=local.Contains(mouse)?GrowthAnatomy.Hit(image,mouse,anatomyLayer,pawn):null;
                 var near=points.OrderBy(x=>(x.Point-mouse).sqrMagnitude).FirstOrDefault();
                 if(local.Contains(mouse)&&near.Zone!=null&&(near.Point-mouse).sqrMagnitude<100)hover=near.Zone;
+                bodyHover=hover;
                 if(e.type==EventType.MouseDown&&e.button==0&&local.Contains(mouse)){anatomyDrag=true;anatomyMoved=false;anatomyDown=mouse;e.Use();}
                 if(e.type==EventType.MouseDrag&&anatomyDrag)
                 {if((mouse-anatomyDown).sqrMagnitude>16)anatomyMoved=true;if(anatomyMoved)anatomyPan+=e.delta;e.Use();}
@@ -469,7 +524,7 @@ namespace AdaptiveExperiment
                         if(!local.Contains(p))continue;
                         bool selected=z==pinnedZone,over=z==hover;
                         string state=GrowthAnatomy.Status(pawn,z);
-                        Color col=state=="결손"?GrowthTheme.Danger:state=="의체"?GrowthTheme.Purple:selected||over?GrowthTheme.Teal:GrowthAnatomy.GrowthColor(GrowthAnatomy.Efficiency(pawn,c,z));
+                        Color col=state=="결손"?GrowthTheme.Danger:state=="의체"?GrowthTheme.Purple:selected||over?GrowthTheme.Teal:Color.Lerp(GrowthAnatomy.GrowthColor(GrowthAnatomy.Efficiency(pawn,c,z)),new Color(.80f,.80f,.78f),.55f);
                         if(selected||over)AtlasTex(atlasGlow,AtlasRect(p,selected?21:13),new Color(1f,.63f,.38f,.9f));
                         AtlasTex(atlasRing,AtlasRect(p,selected?8:5),new Color(col.r,col.g,col.b,.58f));
                         AtlasTex(atlasDisc,AtlasRect(p,selected?3.8f:2.5f),col);

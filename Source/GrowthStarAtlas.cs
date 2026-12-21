@@ -261,7 +261,14 @@ namespace AdaptiveExperiment
             return node==null?Vector2.zero:new Vector2(node.x,node.y);
         }
         // Same interpolation for the guide edge and its temporary silhouette.
+        private static readonly System.Collections.Generic.Dictionary<(int,int,int),Vector2[]> edgeSamplesCache=new System.Collections.Generic.Dictionary<(int,int,int),Vector2[]>();
         private static Vector2[] AtlasEdgeSamples(int g,int a,int b)
+        {
+            var key=(g,a,b);
+            if(edgeSamplesCache.TryGetValue(key,out var points))return points;
+            points=AtlasBuildEdgeSamples(g,a,b);edgeSamplesCache[key]=points;return points;
+        }
+        private static Vector2[] AtlasBuildEdgeSamples(int g,int a,int b)
         {
             foreach(var path in AtlasSmoothPaths[g])
                 for(int i=0;i+1<path.Length;i++)
