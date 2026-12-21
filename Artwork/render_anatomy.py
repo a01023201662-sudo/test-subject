@@ -139,20 +139,110 @@ def shaded(alpha):
     im=Image.merge("RGBA",(light,light,light,alpha))
     return im
 
+# The visible mannequin is a committed PNG, independently extracted
+# from the accepted UI illustration. Shapes above are retained only as
+# fallback region/organ masks. They no longer determine the surface body.
+# All layer positions use the same 480 x 920 reference coordinate space.
+SOURCE_DIR = Path(__file__).resolve().parent
+TARGETS = {
+    "Head_0": (208, 27, 277, 119),
+    "Torso_0": (148, 110, 332, 437),
+    "Shoulder_2": (144, 150, 190, 218),
+    "Arm_2": (87, 153, 191, 429),
+    "Hand_2": (84, 416, 122, 503),
+    "Leg_2": (155, 388, 240, 864),
+    "Foot_2": (190, 849, 240, 895),
+    "Ear_2": (207, 63, 220, 93),
+    "Eye_2": (217, 64, 238, 77),
+    "Nose_0": (235, 75, 247, 91),
+    "Jaw_0": (216, 87, 267, 116),
+    "Tongue_0": (232, 96, 250, 104),
+    "Skull_0": (211, 30, 273, 111),
+    "Brain_0": (218, 37, 266, 80),
+    "Spine_0": (231, 113, 247, 417),
+    "Rib_0": (174, 168, 304, 274),
+    "Pelvis_0": (181, 367, 296, 450),
+    "Clavicle_2": (163, 151, 237, 179),
+    "Humerus_2": (143, 177, 174, 289),
+    "Radius_2": (110, 277, 151, 417),
+    "Ulna_2": (120, 281, 159, 421),
+    "Femur_2": (186, 435, 229, 607),
+    "Tibia_2": (199, 621, 224, 853),
+    "Fibula_2": (191, 623, 209, 850),
+    "Lung_2": (184, 172, 235, 265),
+    "Heart_0": (220, 216, 264, 277),
+    "Liver_0": (175, 271, 244, 314),
+    "Stomach_0": (246, 263, 298, 325),
+    "Kidney_2": (182, 315, 213, 355),
+    "Intestines_0": (203, 326, 276, 382),
+}
+for key, box in list(TARGETS.items()):
+    if key.endswith("_2"):
+        x0,y0,x1,y1=box
+        TARGETS[key[:-1]+"1"]=(OUT[0]-x1,y0,OUT[0]-x0,y1)
+
+def target_layer(alpha, key):
+    target=TARGETS.get(key)
+    if target is None:
+        return alpha
+    bbox=alpha.getbbox()
+    if not bbox:
+        raise ValueError("Empty anatomical region: "+key)
+    x0,y0,x1,y1=target
+    placed=Image.new("L",OUT)
+    placed.paste(alpha.crop(bbox).resize((x1-x0,y1-y0),Image.Resampling.LANCZOS),(x0,y0))
+    return placed
+
+def source_layer(key, mask):
+    # A completed independent transparent PNG can replace any artwork layer
+    # without altering selection data. Full-canvas sources are not stretched.
+    path=SOURCE_DIR/"AnatomyLayers"/(key+".png")
+    if not path.is_file():
+        return None
+    with Image.open(path) as opened:
+        im=opened.convert("RGBA")
+    if im.size != OUT:
+        raise ValueError("Replacement layer must share the 480x920 canvas: "+key)
+    im.putalpha(ImageChops.multiply(im.getchannel("A"),mask))
+    return im
+
 def render(dest):
     dest.mkdir(parents=True,exist_ok=True)
+    path=SOURCE_DIR/"BodySurface.png"
+    if not path.is_file():
+        raise FileNotFoundError("Missing authored source PNG: "+str(path))
+    with Image.open(path) as opened:
+        original=opened.convert("RGBA").resize(OUT,Image.Resampling.LANCZOS)
+    # Smooth the compact grayscale source while preserving its exact alpha.
+    alpha=original.getchannel("A")
+    luminance=original.convert("L").filter(ImageFilter.GaussianBlur(.65))
+    original=Image.merge("RGBA",(luminance,luminance,luminance,alpha))
     records=[]
+    # Visible surface art and clickable region masks are independent.
     for key,m in layers.items():
-        a=m.resize(OUT,Image.Resampling.LANCZOS)
+        if key=="Skin_0":
+            a=alpha
+            art=original
+        else:
+            a=target_layer(m.resize(OUT,Image.Resampling.LANCZOS),key)
+            a=ImageChops.multiply(a,alpha)
+            art=source_layer(key,a)
+            if art is None:
+                # Existing schematic anatomical overlays are registered to
+                # the new PNG. New independent layer art can replace them.
+                is_internal=key.split("_")[0] in {"Skull","Jaw","Spine","Rib","Pelvis","Clavicle","Humerus","Radius","Ulna","Femur","Tibia","Fibula","Lung","Heart","Liver","Stomach","Kidney","Brain","Intestines"}
+                art=shaded(a) if is_internal else rgba(a)
         box=a.getbbox()
-        if not box:raise ValueError("Empty mask "+key)
+        if not box:
+            raise ValueError("Empty mask after registration: "+key)
         outline=ImageChops.subtract(a,a.filter(ImageFilter.MinFilter(5)))
-        (shaded(a) if key=="Skin_0" else rgba(a)).crop(box).save(dest/(key+".png"),optimize=True)
+        art.crop(box).save(dest/(key+".png"),optimize=True)
+        rgba(a.crop(box)).save(dest/(key+"_mask.png"),optimize=True)
         rgba(outline.crop(box)).save(dest/(key+"_edge.png"),optimize=True)
         x,y,x2,y2=box
         records.append(f"{key}\t{x}\t{y}\t{x2-x}\t{y2-y}")
     (dest/"manifest.tsv").write_text("\n".join(records)+"\n",encoding="utf-8")
-    assert len(records)>=40 and all((dest/(k+".png")).is_file() for k in layers)
-    print(f"Rendered {len(records)} anatomical layers and matching outlines to {dest}")
+    assert len(records)>=40 and all((dest/(k+"_mask.png")).is_file() for k in layers)
+    print(f"Prepared authored surface PNG, {len(records)} registered regions and independent selection masks to {dest}")
 if __name__=="__main__":
     render(Path(sys.argv[1]))
