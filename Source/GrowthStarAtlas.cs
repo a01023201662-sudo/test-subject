@@ -61,11 +61,20 @@ namespace AdaptiveExperiment
         // Pixel-space dimensions traced from the approved artwork. A single
         // uniform world-to-screen scale is used for every view and shape.
         private static readonly Vector2[] AtlasSizes={
-            new Vector2(184,201),new Vector2(177,172),new Vector2(175,175),
-            new Vector2(164,165),new Vector2(191,171),new Vector2(163,139),
-            new Vector2(189,178),new Vector2(199,126),new Vector2(186,145),
-            new Vector2(150,148),new Vector2(213,153),new Vector2(188,132),
-            new Vector2(145,144),new Vector2(186,142)};
+            new Vector2(184,200),
+            new Vector2(180,180),
+            new Vector2(175,175),
+            new Vector2(180,149),
+            new Vector2(200,162),
+            new Vector2(170,151),
+            new Vector2(189,178),
+            new Vector2(200,120),
+            new Vector2(190,151),
+            new Vector2(150,150),
+            new Vector2(213,151),
+            new Vector2(188,132),
+            new Vector2(144,144),
+            new Vector2(186,142)};
         // Open ring: five top, five bottom, and two on each side.
         // More clearance than the former ellipse at low overview zoom.
         private static readonly Vector2[] AtlasCenters={
@@ -214,49 +223,90 @@ namespace AdaptiveExperiment
         }
         // Authored, low-contrast emblem contours. Each polygon is independent
         // from the node layout and fades out after selecting the constellation.
-        private static readonly float[][][] EchoPolygons={
-            new[]{new[]{.48f,.04f,.66f,.10f,.78f,.25f,.84f,.50f,.78f,.75f,.66f,.90f,.48f,.96f,.57f,.83f,.69f,.72f,.74f,.50f,.69f,.28f,.57f,.17f},new[]{.08f,.48f,.86f,.48f,.86f,.39f,.99f,.50f,.86f,.61f,.86f,.52f,.08f,.52f}},
-            new[]{new[]{.05f,.03f,.23f,.12f,.77f,.71f,.85f,.63f,.90f,.68f,.73f,.85f,.68f,.80f,.75f,.73f,.12f,.22f},new[]{.95f,.03f,.88f,.22f,.25f,.73f,.32f,.80f,.27f,.85f,.10f,.68f,.15f,.63f,.23f,.71f,.77f,.12f}},
-            new[]{new[]{.50f,.03f,.75f,.17f,.75f,.44f,.50f,.58f,.25f,.44f,.25f,.17f},new[]{.27f,.42f,.52f,.56f,.52f,.83f,.27f,.97f,.02f,.83f,.02f,.56f},new[]{.73f,.42f,.98f,.56f,.98f,.83f,.73f,.97f,.48f,.83f,.48f,.56f}},
-            new[]{new[]{.04f,.25f,.20f,.12f,.50f,.08f,.76f,.18f,.98f,.42f,.74f,.29f,.51f,.22f,.27f,.22f},new[]{.49f,.19f,.60f,.24f,.27f,.98f,.13f,.98f}},
-            new[]{new[]{.25f,.68f,.10f,.59f,.03f,.42f,.08f,.25f,.22f,.19f,.31f,.26f,.35f,.11f,.50f,.04f,.65f,.11f,.69f,.26f,.78f,.19f,.92f,.25f,.97f,.42f,.90f,.59f,.75f,.68f,.75f,.95f,.25f,.95f}},
-            new[]{new[]{.48f,.90f,.48f,.49f,.41f,.44f,.17f,.40f,.06f,.24f,.04f,.04f,.25f,.08f,.43f,.19f,.50f,.44f,.57f,.19f,.75f,.08f,.96f,.04f,.94f,.24f,.83f,.40f,.59f,.44f,.52f,.49f,.52f,.90f,.80f,.93f,.80f,.97f,.20f,.97f,.20f,.93f}},
-            new[]{new[]{.06f,.80f,.17f,.53f,.32f,.26f,.48f,.04f,.58f,.26f,.65f,.10f,.75f,.34f,.97f,.48f,.94f,.65f,.72f,.70f,.63f,.83f,.64f,.96f,.36f,.89f}},
-            new[]{new[]{.02f,.22f,.98f,.20f,.92f,.37f,.75f,.46f,.62f,.61f,.65f,.75f,.78f,.93f,.22f,.93f,.35f,.75f,.38f,.61f,.25f,.46f,.10f,.39f}},
-            new[]{new[]{.48f,.08f,.29f,.12f,.10f,.26f,.04f,.46f,.08f,.71f,.23f,.88f,.48f,.91f,.64f,.78f,.48f,.64f,.55f,.48f,.75f,.34f,.69f,.15f},new[]{.89f,.03f,.94f,.11f,.61f,.76f,.56f,.91f,.45f,.96f,.49f,.80f}},
-            new[]{new[]{.34f,.04f,.66f,.04f,.66f,.34f,.96f,.34f,.96f,.66f,.66f,.66f,.66f,.96f,.34f,.96f,.34f,.66f,.04f,.66f,.04f,.34f,.34f,.34f}},
-            new[]{new[]{.08f,.88f,.14f,.66f,.05f,.48f,.08f,.24f,.24f,.08f,.43f,.12f,.52f,.36f,.60f,.48f,.47f,.55f,.46f,.66f,.34f,.67f,.36f,.93f},new[]{.65f,.24f,.88f,.19f,.98f,.32f,.97f,.47f,.86f,.58f,.72f,.57f,.64f,.65f,.67f,.51f,.59f,.41f}},
-            new[]{new[]{.50f,.29f,.28f,.13f,.04f,.05f,.04f,.79f,.27f,.82f,.50f,.97f,.73f,.82f,.96f,.79f,.96f,.05f,.72f,.13f}},
-            new[]{new[]{.50f,.04f,.96f,.50f,.50f,.96f,.04f,.50f}},
-            new[]{new[]{.05f,.91f,.18f,.66f,.35f,.36f,.55f,.26f,.78f,.17f,.98f,.03f,.95f,.28f,.83f,.45f,.63f,.54f,.88f,.56f,.76f,.69f,.52f,.76f,.67f,.85f,.40f,.95f}}
+        private static readonly int[][][] AtlasContours={
+            new[]{new[]{1,2,3,4,5,6,7,8,9,10,11,6,1},new[]{6,16,15,17}},
+            new[]{new[]{2,1,0,4,5,10},new[]{12,11,13,16,14}},
+            new[]{new[]{0,1,2,13,12,11,10,9,8,7,4,5}},
+            new[]{new[]{0,1,2,3,4,7,6,5},new[]{6,8,9,10,11,12,13,14,7}},
+            new[]{new[]{0,1,2,3,4,5,6,9,7,8,10,11,12,13}},
+            new[]{new[]{0,3,13,4,5,6},new[]{0,7,14,8,9,10}},
+            new[]{new[]{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14}},
+            new[]{new[]{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14}},
+            new[]{new[]{0,1,2,3,4,5,6,7,9},new[]{12,13,14}},
+            new[]{new[]{0,1,2,3,13,4,5,6,12,7,8,9,14,10,11}},
+            new[]{new[]{0,1,2,3,4,5,6,7,8,9},new[]{10,11,12,13,14}},
+            new[]{new[]{0,6,5,4,3,2},new[]{0,2,8,9,10,11}},
+            new[]{new[]{1,2,3,4}},
+            new[]{new[]{0,1,2,3,4,6,5,7,8,9,10,11,12,13,14}}
         };
-        private static bool EchoInside(float[] poly,float x,float y)
+        private static readonly int[][][] AtlasSmoothPaths={
+            new[]{new[]{1,2,3,4,5,6,7,8,9,10,11}},
+            new int[0][],
+            new int[0][],
+            new[]{new[]{0,1,2,3,4}},
+            new[]{new[]{4,3,2,1,0,13,12,11,10}},
+            new int[0][],
+            new int[0][],
+            new int[0][],
+            new[]{new[]{9,0,1,2,3,4,5,6,7}},
+            new int[0][],
+            new[]{new[]{1,2,3,4,5,6}},
+            new int[0][],
+            new int[0][],
+            new int[0][]
+        };
+        private static Vector2 AtlasNormalized(int g,int order)
+        {
+            var node=ConstellationCatalog.Group(g).FirstOrDefault(n=>n.order==order);
+            return node==null?Vector2.zero:new Vector2(node.x,node.y);
+        }
+        // Same interpolation for the guide edge and its temporary silhouette.
+        private static Vector2[] AtlasEdgeSamples(int g,int a,int b)
+        {
+            foreach(var path in AtlasSmoothPaths[g])
+                for(int i=0;i+1<path.Length;i++)
+                {
+                    bool reverse=path[i]==b&&path[i+1]==a;
+                    if(!reverse&&!(path[i]==a&&path[i+1]==b))continue;
+                    Vector2 p0=AtlasNormalized(g,path[Math.Max(0,i-1)]),p1=AtlasNormalized(g,path[i]),
+                        p2=AtlasNormalized(g,path[i+1]),p3=AtlasNormalized(g,path[Math.Min(path.Length-1,i+2)]);
+                    var result=new Vector2[13];
+                    for(int j=0;j<=12;j++)
+                    {
+                        float t=j/12f,t2=t*t,t3=t2*t;
+                        // Conservative Hermite tension avoids the large overshoots of a free spline.
+                        result[reverse?12-j:j]=(2*t3-3*t2+1)*p1+(t3-2*t2+t)*.34f*(p2-p0)+(-2*t3+3*t2)*p2+(t3-t2)*.34f*(p3-p1);
+                    }
+                    return result;
+                }
+            return new[]{AtlasNormalized(g,a),AtlasNormalized(g,b)};
+        }
+        private static bool EchoInside(Vector2[] poly,float x,float y)
         {
             bool inside=false;
-            for(int i=0,j=poly.Length-2;i<poly.Length;j=i,i+=2)
+            for(int i=0,j=poly.Length-1;i<poly.Length;j=i++)
             {
-                float xi=poly[i],yi=poly[i+1],xj=poly[j],yj=poly[j+1];
-                if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;
+                var a=poly[i];var b=poly[j];
+                if((a.y>y)!=(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)inside=!inside;
             }
             return inside;
         }
         private static Texture2D AtlasSilhouette(int g)
         {
             if(silhouettes.TryGetValue(g,out var cached))return cached;
-            const int n=192;
+            // Contours use the actual node positions, not an independent icon.
+            var polygons=AtlasContours[g].Select(path=>{
+                var pts=new System.Collections.Generic.List<Vector2>();
+                for(int i=0;i<path.Length;i++)pts.AddRange(AtlasEdgeSamples(g,path[i],path[(i+1)%path.Length]));
+                return pts.ToArray();
+            }).ToArray();
+            const int n=256;
             var pixels=new Color32[n*n];
             for(int y=0;y<n;y++)for(int x=0;x<n;x++)
             {
-                float xx=x/(float)(n-1),yy=1-y/(float)(n-1);
-                int cover=0;
-                // Four subpixel samples smooth the outline.
-                for(int sx=0;sx<2;sx++)for(int sy=0;sy<2;sy++)
-                {
-                    float dx=(sx-.5f)*.003f,dy=(sy-.5f)*.003f;
-                    foreach(var poly in EchoPolygons[g])if(EchoInside(poly,xx+dx,yy+dy)){cover++;break;}
-                }
-                byte opacity=(byte)(cover*40);
-                pixels[y*n+x]=new Color32(255,255,255,opacity);
+                float xx=(x+.5f)/n,yy=1-(y+.5f)/n;
+                bool inside=polygons.Any(poly=>EchoInside(poly,xx,yy));
+                pixels[y*n+x]=new Color32(255,255,255,(byte)(inside?160:0));
             }
             var tex=new Texture2D(n,n,TextureFormat.RGBA32,false);
             tex.name="AE_ConstellationEcho_"+g;tex.SetPixels32(pixels);tex.Apply(false,true);tex.filterMode=FilterMode.Bilinear;
@@ -303,10 +353,21 @@ namespace AdaptiveExperiment
                     if(a==null||b==null||a==b||a.group!=b.group)return;
                     int lo=Math.Min(a.order,b.order),hi=Math.Max(a.order,b.order);
                     if(!edges.Add(((long)lo<<32)|(uint)hi))return;
-                    Vector2 p=AtlasScreen(local,AtlasNode(g,a)),q=AtlasScreen(local,AtlasNode(g,b));
                     bool on=c.OwnsNode(a)&&c.OwnsNode(b);
-                    if(on)Widgets.DrawLine(p,q,new Color(.39f,.64f,.94f,.22f*opacity),focus?4f:2.3f);
-                    Widgets.DrawLine(p,q,on?new Color(.79f,.91f,1f,opacity):new Color(.49f,.58f,.70f,.82f*opacity),on?1.7f:.75f);
+                    var samples=AtlasEdgeSamples(g,a.order,b.order);
+                    for(int j=1;j<samples.Length;j++)
+                    {
+                        Vector2 p=AtlasScreen(local,AtlasCenter(g)+Vector2.Scale(samples[j-1]-new Vector2(.5f,.5f),size));
+                        Vector2 q=AtlasScreen(local,AtlasCenter(g)+Vector2.Scale(samples[j]-new Vector2(.5f,.5f),size));
+                        if(focus)
+                        {
+                            float elapsed=Time.realtimeSinceStartup-silhouetteStart;
+                            float fade=Mathf.Clamp01(elapsed/.22f)*Mathf.Clamp01((2.8f-elapsed)/1.5f);
+                            if(fade>0)Widgets.DrawLine(p,q,new Color(.68f,.76f,.86f,fade*.13f),Mathf.Clamp(scale*4,2,12));
+                        }
+                        if(on)Widgets.DrawLine(p,q,new Color(.39f,.64f,.94f,.22f*opacity),focus?4f:2.3f);
+                        Widgets.DrawLine(p,q,on?new Color(.79f,.91f,1f,opacity):new Color(.59f,.68f,.80f,.90f*opacity),on?1.7f:.95f);
+                    }
                 }
                 foreach(var n in list)
                 {
