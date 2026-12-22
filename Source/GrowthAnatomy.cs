@@ -225,7 +225,9 @@ namespace AdaptiveExperiment
                     Color col=status=="결손"?new Color(.85f,.32f,.35f):
                         status=="의체"?new Color(.70f,.62f,.88f):
                         Color.Lerp(GrowthColor(Efficiency(p,c,z)),new Color(.78f,.83f,.88f),.48f);
-                    if(z==Skin&&layer!=0)col=new Color(.39f,.46f,.54f,.76f);
+                    if(z==Skin&&layer!=0)col=new Color(.40f,.47f,.55f,.85f);
+                    // Keep the mannequin face neutral; small sensory masks remain interactive.
+                    if(layer==0&&(z.Def=="Eye"||z.Def=="Ear"||z.Def=="Nose"||z.Def=="Tongue"||z.Def=="Jaw")&&z!=pin&&z!=hover&&status=="")continue;
                     GUI.color=col;GUI.DrawTexture(LayerRect(r,z),z.Fill);
                 }
                 if(pin!=null&&zones.Contains(pin)&&Build(pin))
@@ -471,7 +473,7 @@ namespace AdaptiveExperiment
                     .Select(z=>(Zone:z,Point:GrowthAnatomy.IsSkin(z)?new Vector2(image.center.x,image.y+image.height*.30f):GrowthAnatomy.Anchor(image,z))).ToList();
                 var hover=local.Contains(mouse)?GrowthAnatomy.Hit(image,mouse,anatomyLayer,pawn):null;
                 var near=points.OrderBy(x=>(x.Point-mouse).sqrMagnitude).FirstOrDefault();
-                if(hover==null&&local.Contains(mouse)&&near.Zone!=null&&(near.Point-mouse).sqrMagnitude<25)hover=near.Zone;
+                if(hover==null&&local.Contains(mouse)&&near.Zone!=null&&(near.Point-mouse).sqrMagnitude<16)hover=near.Zone;
                 bodyHover=hover;
                 if(e.type==EventType.MouseDown&&e.button==0&&local.Contains(mouse)){anatomyDrag=true;anatomyMoved=false;anatomyDown=mouse;e.Use();}
                 if(e.type==EventType.MouseDrag&&anatomyDrag)
