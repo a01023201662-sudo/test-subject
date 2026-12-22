@@ -64,14 +64,14 @@ namespace AdaptiveExperiment
             new Vector2(184,200),
             new Vector2(180,180),
             new Vector2(175,175),
-            new Vector2(180,149),
+            new Vector2(180,162),
             new Vector2(200,162),
             new Vector2(170,151),
             new Vector2(189,178),
             new Vector2(200,120),
-            new Vector2(190,151),
+            new Vector2(185,153),
             new Vector2(150,150),
-            new Vector2(213,151),
+            new Vector2(213,140),
             new Vector2(188,132),
             new Vector2(144,144),
             new Vector2(186,142)};
@@ -225,32 +225,32 @@ namespace AdaptiveExperiment
         // from the node layout and fades out after selecting the constellation.
         private static readonly int[][][] AtlasContours={
             new[]{new[]{1,2,3,4,5,6,7,8,9,10,11,6,1},new[]{6,16,15,17}},
-            new[]{new[]{2,1,0,4,5,10},new[]{12,11,13,16,14}},
+            new[]{new[]{2,1,0,4,5,10},new[]{12,11,0,13,16,14}},
             new[]{new[]{0,1,2,13,12,11,10,9,8,7,4,5}},
             new[]{new[]{0,1,2,3,4,7,6,5},new[]{6,8,9,10,11,12,13,14,7}},
             new[]{new[]{0,1,2,3,4,5,6,9,7,8,10,11,12,13}},
             new[]{new[]{0,3,13,4,5,6},new[]{0,7,14,8,9,10}},
             new[]{new[]{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14}},
             new[]{new[]{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14}},
-            new[]{new[]{0,1,2,3,4,5,6,7,9},new[]{12,13,14}},
+            new[]{new[]{0,1,2,3,5,4,6,7},new[]{14,9,12,13},new[]{8,10,11}},
             new[]{new[]{0,1,2,3,13,4,5,6,12,7,8,9,14,10,11}},
-            new[]{new[]{0,1,2,3,4,5,6,7,8,9},new[]{10,11,12,13,14}},
+            new[]{new[]{0,1,2,3,4,5,7,6,8,9},new[]{10,11,12,13,14}},
             new[]{new[]{0,6,5,4,3,2},new[]{0,2,8,9,10,11}},
-            new[]{new[]{1,2,3,4}},
+            new[]{new[]{1,6,2,7,3,8,4,5}},
             new[]{new[]{0,1,2,3,4,6,5,7,8,9,10,11,12,13,14}}
         };
         private static readonly int[][][] AtlasSmoothPaths={
             new[]{new[]{1,2,3,4,5,6,7,8,9,10,11}},
             new int[0][],
             new int[0][],
-            new[]{new[]{0,1,2,3,4}},
+            new[]{new[]{0,1,2,3,4},new[]{4,7,6,5,0}},
             new[]{new[]{4,3,2,1,0,13,12,11,10}},
             new int[0][],
             new int[0][],
             new int[0][],
-            new[]{new[]{9,0,1,2,3,4,5,6,7}},
+            new[]{new[]{7,0,1,2,3,5,4,6,7,0},new[]{11,8,10,11,8}},
             new int[0][],
-            new[]{new[]{1,2,3,4,5,6}},
+            new[]{new[]{0,1,2,3,4,5},new[]{10,11,12,13}},
             new int[0][],
             new int[0][],
             new int[0][]
@@ -268,8 +268,27 @@ namespace AdaptiveExperiment
             if(edgeSamplesCache.TryGetValue(key,out var points))return points;
             points=AtlasBuildEdgeSamples(g,a,b);edgeSamplesCache[key]=points;return points;
         }
+        private static readonly System.Collections.Generic.Dictionary<(int,int,int),Vector2[]> atlasBends=new System.Collections.Generic.Dictionary<(int,int,int),Vector2[]>{
+            {(10,5,7),new[]{new Vector2(0.4319249f,0.3142857f),new Vector2(0.4741784f,0.3571429f)}},
+            {(10,7,6),new[]{new Vector2(0.4929577f,0.4285714f),new Vector2(0.4507042f,0.4428571f),new Vector2(0.4460094f,0.4714286f),new Vector2(0.4694836f,0.4928571f)}},
+            {(10,6,8),new[]{new Vector2(0.4600939f,0.5357143f),new Vector2(0.4507042f,0.5928571f),new Vector2(0.4319249f,0.6357143f)}},
+            {(10,8,9),new[]{new Vector2(0.3474178f,0.6285714f),new Vector2(0.3286385f,0.7928571f)}},
+            {(10,13,14),new[]{new Vector2(0.8732394f,0.5428571f),new Vector2(0.7370892f,0.5428571f),new Vector2(0.6854460f,0.5142857f),new Vector2(0.6291080f,0.5785714f)}},
+            {(10,14,10),new[]{new Vector2(0.5962441f,0.5000000f),new Vector2(0.5727700f,0.4285714f),new Vector2(0.5680751f,0.3285714f),new Vector2(0.5915493f,0.2285714f)}},
+            {(8,9,12),new[]{new Vector2(0.8378378f,0.1699346f),new Vector2(0.8864865f,0.0915033f),new Vector2(0.9621622f,0.0457516f)}},
+            {(8,12,13),new[]{new Vector2(1.0162162f,0.1045752f),new Vector2(1.0000000f,0.2091503f)}}
+        };
         private static Vector2[] AtlasBuildEdgeSamples(int g,int a,int b)
         {
+            bool reverseBend=false;
+            if(!atlasBends.TryGetValue((g,a,b),out var bends))reverseBend=atlasBends.TryGetValue((g,b,a),out bends);
+            if(bends!=null)
+            {
+                var points=new System.Collections.Generic.List<Vector2>{AtlasNormalized(g,a)};
+                if(reverseBend)points.AddRange(bends.Reverse());else points.AddRange(bends);
+                points.Add(AtlasNormalized(g,b));
+                return points.ToArray();
+            }
             foreach(var path in AtlasSmoothPaths[g])
                 for(int i=0;i+1<path.Length;i++)
                 {
@@ -313,6 +332,7 @@ namespace AdaptiveExperiment
             {
                 float xx=(x+.5f)/n,yy=1-(y+.5f)/n;
                 bool inside=polygons.Any(poly=>EchoInside(poly,xx,yy));
+                if(g==8&&polygons.Length>2&&EchoInside(polygons[2],xx,yy))inside=false;
                 pixels[y*n+x]=new Color32(255,255,255,(byte)(inside?160:0));
             }
             var tex=new Texture2D(n,n,TextureFormat.RGBA32,false);
@@ -470,7 +490,7 @@ namespace AdaptiveExperiment
             {
                 Label("전체 별자리",GrowthTheme.Teal,28,GameFont.Medium);
                 Label("훈련 레벨 "+c.TotalTrainedSkillLevels+"/360",Color.white);
-                Label("투자 "+c.InvestedPoints+" / 217",GrowthTheme.Muted);
+                Label("투자 "+c.InvestedPoints+" / "+Enumerable.Range(0,14).Sum(i=>ConstellationCatalog.Group(i).Count),GrowthTheme.Muted);
                 Label("기술 레벨 합계 5당 1P",GrowthTheme.Muted);
                 Label("기술 성장 최대 72P · 추가 수급 기획 중",GrowthTheme.Muted,42);
                 Label("별자리를 클릭하여 같은 성도에서 확대",GrowthTheme.Muted,42);
