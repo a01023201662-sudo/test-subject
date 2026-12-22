@@ -1,7 +1,5 @@
-"""Render authored, smooth monochrome artwork into aligned transparent PNG layers.
-Run during packaging, never during RimWorld gameplay. Pillow is the only dependency.
-The coordinates below are a 240 x 460 front-view drawing, at 2x output resolution.
-Each layer is cropped, retaining its exact location in manifest.tsv.
+"""Package crisp planar anatomy PNGs from one shared front-view geometry.
+Every outline and selection mask shares the same coordinates. No photographic raster assets.
 """
 from pathlib import Path
 import re
@@ -97,152 +95,82 @@ for i in range(7):
     y=111+i*9; outer=81+i*1.3; inner=116-i*.2
     curve=path(f"M {inner} {y} C {inner-10} {y-7} {outer+1} {y-9} {outer} {y+2} C {outer-2} {y+11} {inner-8} {y+13} {inner} {y+10} L {inner} {y+6} C {inner-9} {y+9} {outer+2} {y+7} {outer+4} {y+2} C {outer+6} {y-5} {inner-8} {y-3} {inner} {y+3} Z")
     ribs.extend([curve,curve.transpose(Image.Transpose.FLIP_LEFT_RIGHT)])
-put("Rib",union(*ribs))
+rib_lines=union(*ribs)
+# Treat the rib cage as a single selectable region, including the spaces
+# between ribs. The outer contour and hover edge use this exact region.
+rib_cage=path("M 120 105 C 102 100 80 105 79 123 C 76 143 82 164 93 178 Q 101 185 110 175 L 120 163 L 130 175 Q 139 185 147 178 C 158 164 164 143 161 123 C 160 105 138 100 120 105 Z")
+put("Rib",rib_cage)
 pair("Clavicle",path("M 118 96 C 104 92 94 95 83 100 Q 75 102 72 108 Q 78 111 84 106 C 96 100 108 101 118 101 Z"))
 put("Pelvis",cut(path("M 120 218 C 109 208 96 204 87 210 C 80 217 86 232 98 238 Q 106 241 110 252 L 120 247 L 130 252 Q 134 241 142 238 C 154 232 160 217 153 210 C 144 204 131 208 120 218 Z"),ellipse(101,229,8,7),ellipse(139,229,8,7),ellipse(120,238,7,8)))
-pair("Humerus",bone(65,118,47,165,4.1))
-pair("Radius",bone(42,173,29,220,2.8))
-pair("Ulna",bone(50,173,36,221,2.6))
-pair("Femur",bone(98,248,89,326,5.8))
-pair("Tibia",bone(90,342,88,420,4.6))
-pair("Fibula",bone(76,344,80,418,2.6))
-# Organs: flat silhouettes with a few negative spaces for readability.
-lung=path("M 111 105 C 102 98 94 105 88 118 C 81 132 76 149 79 162 C 82 171 93 171 103 166 C 112 160 113 144 113 129 Q 115 113 111 105 Z")
-lung=cut(lung,line([(114,120),(104,127),(95,140)],2.2))
+pair("Humerus",bone(65,118,47,167,4.0))
+pair("Radius",bone(43,170,29,219,2.5))
+pair("Ulna",bone(51,170,36,220,2.5))
+pair("Femur",bone(98,245,89,329,5.6))
+pair("Tibia",bone(90,333,88,420,4.4))
+pair("Fibula",bone(76,334,80,418,2.5))
+# Organ diagrams: no vessels, folds, tissue or shading. Each silhouette
+# has a single recognizable external boundary at the same body coordinates.
+lung=path("M 110 110 C 100 99 91 107 85 122 C 79 137 77 151 81 163 Q 87 171 103 166 C 111 160 113 147 113 131 Q 114 116 110 110 Z")
 pair("Lung",lung)
-heart=path("M 117 130 C 112 124 110 116 115 113 Q 119 111 121 122 L 124 127 L 126 117 Q 129 110 133 114 L 132 127 Q 138 120 141 125 L 137 136 C 148 143 143 157 137 165 Q 131 174 125 178 C 115 171 108 163 105 153 C 101 142 106 132 117 130 Z")
-put("Heart",cut(heart,line([(124,137),(128,148),(125,164)],1.5),line([(128,148),(136,150)],1.2)))
-put("Liver",path("M 81 174 C 92 166 112 169 126 174 Q 139 179 135 184 C 131 191 122 192 115 197 Q 101 203 87 198 C 81 195 78 185 81 174 Z"))
-put("Stomach",path("M 138 161 L 145 161 Q 144 171 150 174 C 162 171 170 183 165 196 C 160 210 146 215 135 212 Q 125 210 119 205 L 124 199 Q 134 206 142 198 C 149 190 146 184 140 179 Q 135 172 138 161 Z"))
-pair("Kidney",cut(path("M 90 193 C 80 192 76 204 80 215 C 84 226 96 223 99 214 C 100 209 92 211 92 205 Q 100 199 90 193 Z"),ellipse(98,207,4,5)))
-gut=path("M 102 212 C 94 212 92 218 95 224 L 95 236 Q 96 242 103 241 L 113 241 L 113 247 L 120 247 L 120 236 L 102 235 L 102 221 L 138 221 L 138 234 Q 138 239 130 238 L 124 238 L 124 245 L 135 245 Q 145 243 145 234 L 145 218 Q 144 212 137 212 Z")
-loops=union(line([(106,225),(132,225),(132,229),(108,229),(108,233),(129,233)],2.6))
-put("Intestines",union(gut,loops))
-brain=union(path("M 119 17 C 113 12 104 15 103 20 C 96 20 96 28 99 31 C 94 37 101 44 107 43 Q 112 48 119 43 Z"),path("M 121 17 C 127 12 136 15 137 20 C 144 20 144 28 141 31 C 146 37 139 44 133 43 Q 128 48 121 43 Z"))
-put("Brain",cut(brain,line([(103,23),(109,25),(112,20)],1.4),line([(104,35),(111,32),(115,37)],1.4),line([(137,23),(131,25),(128,20)],1.4),line([(136,35),(129,32),(125,37)],1.4)))
+heart=put("Heart",path("M 123 132 C 115 119 105 125 106 138 C 103 149 114 162 128 173 C 138 163 144 151 143 139 C 142 129 132 124 123 132 Z"))
+put("Liver",path("M 80 175 C 91 166 110 171 124 175 Q 132 180 126 186 Q 115 194 104 199 Q 88 204 82 195 Q 77 187 80 175 Z"))
+put("Stomach",path("M 137 167 L 143 166 Q 143 176 149 177 C 160 175 166 185 162 198 C 157 210 144 215 135 212 Q 126 210 123 205 L 127 200 Q 136 206 144 198 C 149 191 144 184 140 181 Q 134 176 137 167 Z"))
+# Entire kidneys remain inside the waist contour; left and right are mirrored.
+pair("Kidney",path("M 92 205 C 83 202 79 212 81 222 C 83 231 94 232 98 224 Q 100 219 94 217 Q 91 214 95 210 Q 97 207 92 205 Z"))
+put("Brain",path("M 120 18 Q 109 12 103 20 Q 95 23 98 32 Q 94 40 105 43 Q 111 48 120 43 Q 129 48 135 43 Q 146 40 142 32 Q 145 23 137 20 Q 131 12 120 18 Z"))
+# The heart is foreground; its visible border and the lung selection areas agree.
+for k in ("Lung_1","Lung_2"):
+    layers[k]=cut(layers[k],heart)
 pair("Eye",cut(path("M 100 48 Q 109 41 118 48 Q 109 55 100 48 Z"),ellipse(109,48,3.5,3.5)))
 put("Nose",path("M 120 51 Q 117 56 115 59 Q 120 64 125 59 Q 123 56 120 51 Z"))
 
+
+# Partition external limb surfaces rather than stretching cropped regions.
+# Small child regions (shoulder, hand, foot, eye etc.) are still selectable.
+for side in (1,2):
+    suffix="_"+str(side)
+    layers["Arm"+suffix]=cut(layers["Arm"+suffix],layers["Hand"+suffix],layers["Shoulder"+suffix])
+    layers["Leg"+suffix]=cut(layers["Leg"+suffix],layers["Foot"+suffix])
+layers["Torso_0"]=cut(layers["Torso_0"],layers["Head_0"],
+    *[layers[k] for k in ("Arm_1","Arm_2","Shoulder_1","Shoulder_2","Leg_1","Leg_2")])
 def rgba(alpha):
-    im=Image.new("RGBA",alpha.size,(255,255,255,255));im.putalpha(alpha);return im
-
-def shaded(alpha):
-    # Soft grayscale volume and rim lighting without changing the hit mask.
-    # Multiple erosion bands simulate distance to the silhouette edge.
-    inner=alpha.filter(ImageFilter.MinFilter(11)).filter(ImageFilter.GaussianBlur(5))
-    deep=alpha.filter(ImageFilter.MinFilter(27)).filter(ImageFilter.GaussianBlur(10))
-    rim=ImageChops.subtract(alpha,alpha.filter(ImageFilter.MinFilter(5))).filter(ImageFilter.GaussianBlur(1.2))
-    light=Image.new("L",alpha.size,105)
-    light=ImageChops.add(light,inner.point(lambda v:int(v*.27)))
-    light=ImageChops.add(light,deep.point(lambda v:int(v*.17)))
-    light=ImageChops.add(light,rim.point(lambda v:int(v*.37)))
-    im=Image.merge("RGBA",(light,light,light,alpha))
+    im=Image.new("RGBA",alpha.size,(255,255,255,255))
+    im.putalpha(alpha)
     return im
 
-# The visible mannequin is a committed PNG, independently extracted
-# from the accepted UI illustration. Shapes above are retained only as
-# fallback region/organ masks. They no longer determine the surface body.
-# All layer positions use the same 480 x 920 reference coordinate space.
-SOURCE_DIR = Path(__file__).resolve().parent
-TARGETS = {
-    "Head_0": (208, 27, 277, 119),
-    "Torso_0": (148, 110, 332, 437),
-    "Shoulder_2": (144, 150, 190, 218),
-    "Arm_2": (87, 153, 191, 429),
-    "Hand_2": (84, 416, 122, 503),
-    "Leg_2": (155, 388, 240, 864),
-    "Foot_2": (190, 849, 240, 895),
-    "Ear_2": (207, 63, 220, 93),
-    "Eye_2": (217, 64, 238, 77),
-    "Nose_0": (235, 75, 247, 91),
-    "Jaw_0": (216, 87, 267, 116),
-    "Tongue_0": (232, 96, 250, 104),
-    "Skull_0": (211, 30, 273, 111),
-    "Brain_0": (218, 37, 266, 80),
-    "Spine_0": (231, 113, 247, 417),
-    "Rib_0": (174, 168, 304, 274),
-    "Pelvis_0": (181, 367, 296, 450),
-    "Clavicle_2": (163, 151, 237, 179),
-    "Humerus_2": (143, 177, 174, 289),
-    "Radius_2": (110, 277, 151, 417),
-    "Ulna_2": (120, 281, 159, 421),
-    "Femur_2": (186, 435, 229, 607),
-    "Tibia_2": (199, 621, 224, 853),
-    "Fibula_2": (191, 623, 209, 850),
-    "Lung_2": (184, 172, 235, 265),
-    "Heart_0": (220, 216, 264, 277),
-    "Liver_0": (175, 271, 244, 314),
-    "Stomach_0": (246, 263, 298, 325),
-    "Kidney_2": (182, 315, 213, 355),
-    "Intestines_0": (203, 326, 276, 382),
-}
-for key, box in list(TARGETS.items()):
-    if key.endswith("_2"):
-        x0,y0,x1,y1=box
-        TARGETS[key[:-1]+"1"]=(OUT[0]-x1,y0,OUT[0]-x0,y1)
-
-def target_layer(alpha, key):
-    target=TARGETS.get(key)
-    if target is None:
-        return alpha
-    bbox=alpha.getbbox()
-    if not bbox:
-        raise ValueError("Empty anatomical region: "+key)
-    x0,y0,x1,y1=target
-    placed=Image.new("L",OUT)
-    placed.paste(alpha.crop(bbox).resize((x1-x0,y1-y0),Image.Resampling.LANCZOS),(x0,y0))
-    return placed
-
-def source_layer(key, mask):
-    # A completed independent transparent PNG can replace any artwork layer
-    # without altering selection data. Full-canvas sources are not stretched.
-    path=SOURCE_DIR/"AnatomyLayers"/(key+".png")
-    if not path.is_file():
-        return None
-    with Image.open(path) as opened:
-        im=opened.convert("RGBA")
-    if im.size != OUT:
-        raise ValueError("Replacement layer must share the 480x920 canvas: "+key)
-    im.putalpha(ImageChops.multiply(im.getchannel("A"),mask))
-    return im
+def outline(mask,width=3):
+    # Interior edge of the same exact mask used for hit-testing. No texture,
+    # grain, sharpening, photo extraction or per-part affine transforms.
+    return ImageChops.subtract(mask,mask.filter(ImageFilter.MinFilter(width*2+1)))
 
 def render(dest):
     dest.mkdir(parents=True,exist_ok=True)
-    path=SOURCE_DIR/"BodySurface.png"
-    if not path.is_file():
-        raise FileNotFoundError("Missing authored source PNG: "+str(path))
-    with Image.open(path) as opened:
-        original=opened.convert("RGBA").resize(OUT,Image.Resampling.LANCZOS)
-    # Smooth the compact grayscale source while preserving its exact alpha.
-    alpha=original.getchannel("A")
-    luminance=original.convert("L").filter(ImageFilter.GaussianBlur(.65))
-    original=Image.merge("RGBA",(luminance,luminance,luminance,alpha))
+    # Remove obsolete assets left by older manual overlay packs.
+    for old in dest.glob("*.png"):
+        old.unlink()
     records=[]
-    # Visible surface art and clickable region masks are independent.
-    for key,m in layers.items():
-        if key=="Skin_0":
-            a=alpha
-            art=original
-        else:
-            a=target_layer(m.resize(OUT,Image.Resampling.LANCZOS),key)
-            a=ImageChops.multiply(a,alpha)
-            art=source_layer(key,a)
-            if art is None:
-                # Existing schematic anatomical overlays are registered to
-                # the new PNG. New independent layer art can replace them.
-                is_internal=key.split("_")[0] in {"Skull","Jaw","Spine","Rib","Pelvis","Clavicle","Humerus","Radius","Ulna","Femur","Tibia","Fibula","Lung","Heart","Liver","Stomach","Kidney","Brain","Intestines"}
-                art=shaded(a) if is_internal else rgba(a)
+    masks={key:m.resize(OUT,Image.Resampling.LANCZOS) for key,m in layers.items()}
+    # Crop all three assets by one mask bbox so render/hit coordinates coincide.
+    skin=masks["Skin_0"]
+    for key,a in masks.items():
+        if key!="Skin_0":
+            a=ImageChops.multiply(a,skin)
         box=a.getbbox()
         if not box:
-            raise ValueError("Empty mask after registration: "+key)
-        outline=ImageChops.subtract(a,a.filter(ImageFilter.MinFilter(5)))
-        art.crop(box).save(dest/(key+".png"),optimize=True)
+            raise ValueError("Empty anatomy region: "+key)
+        edge=outline(a,3 if key=="Skin_0" else 2)
+        art=edge
+        if key=="Rib_0":
+            interior=rib_lines.resize(OUT,Image.Resampling.LANCZOS)
+            art=ImageChops.lighter(edge,ImageChops.multiply(outline(interior,1),a))
+        rgba(art.crop(box)).save(dest/(key+".png"),optimize=True)
         rgba(a.crop(box)).save(dest/(key+"_mask.png"),optimize=True)
-        rgba(outline.crop(box)).save(dest/(key+"_edge.png"),optimize=True)
+        rgba(edge.crop(box)).save(dest/(key+"_edge.png"),optimize=True)
         x,y,x2,y2=box
         records.append(f"{key}\t{x}\t{y}\t{x2-x}\t{y2-y}")
     (dest/"manifest.tsv").write_text("\n".join(records)+"\n",encoding="utf-8")
-    assert len(records)>=40 and all((dest/(k+"_mask.png")).is_file() for k in layers)
-    print(f"Prepared authored surface PNG, {len(records)} registered regions and independent selection masks to {dest}")
+    assert len(records)>=40 and all((dest/(k+"_mask.png")).is_file() for k in masks)
+    assert not any("Intestines" in k for k in masks)
+    print(f"Prepared {len(records)} clean planar anatomy outlines and aligned hit masks")
 if __name__=="__main__":
     render(Path(sys.argv[1]))
