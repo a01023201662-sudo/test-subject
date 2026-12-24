@@ -16,13 +16,14 @@ namespace AdaptiveExperiment
         {
             internal readonly string Name,Def;
             internal readonly int Side;
-            internal string Key=>Def+"_"+Side;
+            internal readonly string ArtKey;
+            internal string Key=>(ArtKey??Def)+"_"+Side;
             internal Texture2D Fill,Edge;
             internal byte[] Alpha;
             internal Rect Pixels;
             internal Vector2 MaskAnchor;
             internal bool Attempted;
-            internal Zone(string name,string def,int side=0){Name=name;Def=def;Side=side;}
+            internal Zone(string name,string def,int side=0,string artKey=null){Name=name;Def=def;Side=side;ArtKey=artKey;}
         }
         private static readonly Zone Skin=new Zone("피부","Skin");
         private static readonly Zone Bones=new Zone("골격","Skeleton");
@@ -43,7 +44,9 @@ namespace AdaptiveExperiment
             new Zone("오른척골","Ulna",2),new Zone("왼척골","Ulna",1),
             new Zone("오른대퇴골","Femur",2),new Zone("왼대퇴골","Femur",1),
             new Zone("오른경골","Tibia",2),new Zone("왼경골","Tibia",1),
-            new Zone("오른비골","Fibula",2),new Zone("왼비골","Fibula",1)
+            new Zone("오른비골","Fibula",2),new Zone("왼비골","Fibula",1),
+            new Zone("오른손","Hand",2,"BoneHand"),new Zone("왼손","Hand",1,"BoneHand"),
+            new Zone("오른발","Foot",2,"BoneFoot"),new Zone("왼발","Foot",1,"BoneFoot")
         };
         private static readonly Zone[] Organs={
             new Zone("오른폐","Lung",2),new Zone("왼폐","Lung",1),
@@ -224,14 +227,17 @@ namespace AdaptiveExperiment
                     string status=Status(p,z);
                     Color col=status=="결손"?new Color(.85f,.32f,.35f):
                         status=="의체"?new Color(.70f,.62f,.88f):
-                        Color.Lerp(GrowthColor(Efficiency(p,c,z)),new Color(.78f,.83f,.88f),.48f);
+                        Color.Lerp(GrowthColor(Efficiency(p,c,z)),new Color(.82f,.84f,.86f),layer==0?.57f:.72f);
                     if(z==Skin&&layer!=0)col=new Color(.40f,.47f,.55f,.85f);
                     // Keep the mannequin face neutral; small sensory masks remain interactive.
                     if(layer==0&&(z.Def=="Eye"||z.Def=="Ear"||z.Def=="Nose"||z.Def=="Tongue"||z.Def=="Jaw")&&z!=pin&&z!=hover&&status=="")continue;
                     GUI.color=col;GUI.DrawTexture(LayerRect(r,z),z.Fill);
                 }
                 if(pin!=null&&zones.Contains(pin)&&Build(pin))
-                {GUI.color=GrowthTheme.Teal;GUI.DrawTexture(LayerRect(r,pin),pin.Edge);}
+                {
+                    if(layer!=0&&pin!=Skin){GUI.color=GrowthTheme.Teal;GUI.DrawTexture(LayerRect(r,pin),pin.Fill);}
+                    GUI.color=GrowthTheme.Teal;GUI.DrawTexture(LayerRect(r,pin),pin.Edge);
+                }
                 if(hover!=null&&zones.Contains(hover)&&Build(hover))
                 {GUI.color=Color.white;GUI.DrawTexture(LayerRect(r,hover),hover.Edge);}
             }

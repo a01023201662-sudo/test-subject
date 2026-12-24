@@ -754,7 +754,7 @@
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot08</defName><label>사교 노드 8</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
-    <group>10</group><order>7</order><cost>1</cost><x>0.5301724</x><y>0.4312500</y><guideLinks><li>5</li></guideLinks><visualRole>최종</visualRole><visualBranch>사교</visualBranch><implemented>false</implemented>
+    <group>10</group><order>7</order><cost>1</cost><x>0.5180000</x><y>0.4350000</y><guideLinks><li>5</li></guideLinks><visualRole>최종</visualRole><visualBranch>사교</visualBranch><implemented>false</implemented>
   </AdaptiveExperiment.ConstellationNodeDef>
   <AdaptiveExperiment.ConstellationNodeDef>
     <defName>AE_Star_Social_Slot09</defName><label>사교 노드 9</label><description>세부 기예 및 요구 조건 재설계 대기. 투자할 수 없습니다.</description>
